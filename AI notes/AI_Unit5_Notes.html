@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Artificial Intelligence Unit 5 — Applications of AI Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">AI Notes<small>Unit 5 · Applications of AI</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#nlp">nlp</a><a href="#es">es</a><a href="#cv">cv</a><a href="#rob">rob</a><a href="#rec">rec</a><a href="#revision">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"><div class="unit-label">Start</div><a href="#cover">Cover</a><div class="unit-label">Topics</div><a href="#nlp">1. Natural Language Processing (NLP)</a><a href="#es">2. Expert Systems</a><a href="#cv">3. Computer Vision</a><a href="#rob">4. Robotics</a><a href="#rec">5. Recommendation Systems</a><a href="#revision">6. Revision Table</a></aside><main><section class="topic" id="cover"><div class="cover"><div class="sub">Definitions • Hinglish • Easy / Medium / Hard Examples • 6-Marks Ready</div><h1>ARTIFICIAL INTELLIGENCE</h1><div class="sub" style="color:var(--text-dim);font-weight:400;">Unit 5 · Applications of AI</div><div class="unitpills"><span>NLP</span><span>Expert Systems</span><span>Computer Vision</span><span>Robotics</span><span>Recommendation</span></div></div><div class="callout tip"><b>💡 How to use:</b> Har topic me pehle definition (6 marks), phir Hinglish, key points, aur Easy/Medium/Hard example.</div></section><section class="topic" id="nlp"><div class="topic-head"><span class="icon">💬</span><h2>1. Natural Language Processing (NLP)</h2><span class="topic-num">App · Language</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Natural Language Processing (NLP)</b> is the branch of AI that helps computers to understand, interpret and generate human language. Its stages are: <b>lexical analysis</b> (breaking the text into words, called tokenization), <b>syntactic analysis</b> (checking the grammar, called parsing), <b>semantic analysis</b> (finding the meaning), <b>discourse integration</b> (using the context of earlier sentences) and <b>pragmatic analysis</b> (finding the intended meaning). Applications: machine translation, chatbots, sentiment analysis, speech recognition and text summarization.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> NLP = computer ko bhasha samjhana. Pehle words todo, phir grammar dekho, phir matlab nikalo.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Ambiguity:</b> lexical, syntactic, semantic.</li><li><b>Techniques:</b> tokenization, stemming, POS tagging, parsing, TF-IDF, embeddings.</li><li><b>NLU</b> = samajhna, <b>NLG</b> = generate karna.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> NLP ka matlab hai computer ko insaan ki bhasha (Hindi, English) samjhana aur bolna sikhana. Computer sirf numbers samajhta hai, isliye pehle sentence ko tokens me todte hain, phir grammar aur matlab nikalte hain. Google Translate, chatbot aur Alexa isi se chalte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>5 stages:</b> Lexical, Syntactic (parsing), Semantic, Discourse, Pragmatic.</li><li><b>Tasks:</b> translation, sentiment analysis, chatbot, speech recognition, summarization.</li><li><b>Challenge:</b> ambiguity (ek sentence ke kai matlab).</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Find the sentiment of the sentence &quot;I love AI&quot; using tokenization and word sentiment.</p><ul><li><b>Sentence:</b> &quot;I love AI&quot;</li><li><b>Word sentiment:</b> &quot;love&quot; is positive (the other words carry no sentiment)</li><li><b>Find:</b> The tokens and the sentiment of the sentence</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Tokenization:</b> Sentence ko words me todo: [I, love, AI].<div class="why">&#128161; Computer pehle text ko chhote tukdon (tokens) me todta hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Check each word:</b> I aur AI ka koi sentiment nahi. &quot;love&quot; positive hai.</div>
+<div class="stp"><b>Step 3 &mdash; Combine:</b> Sentence me ek positive word hai aur koi negative nahi, to poora sentence positive hai.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Tokens = [I, love, AI]. Sentiment = <b>Positive</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Process the sentence &quot;The cat sat on the mat&quot; through the NLP stages: tokenization, POS tagging, parsing and semantics.</p><ul><li><b>Sentence:</b> &quot;The cat sat on the mat&quot;</li><li><b>Grammar rules:</b> given in the table below</li><li><b>Find:</b> Tokens, POS tags, parse tree and meaning</li></ul></div>
+<div class="table-wrap"><table><tr><th>Rule</th><th>Meaning</th></tr>
+<tr><td>S &rarr; NP VP</td><td>Sentence = noun phrase + verb phrase</td></tr>
+<tr><td>NP &rarr; Det N</td><td>for example: the cat, the mat</td></tr>
+<tr><td>VP &rarr; V PP</td><td>for example: sat on the mat</td></tr>
+<tr><td>PP &rarr; P NP</td><td>for example: on the mat</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Tokenization:</b> Sentence ko words me todo: [The, cat, sat, on, the, mat].</div>
+<div class="stp"><b>Step 2 &mdash; POS tagging:</b> Har word ka part of speech likho: The/Det (article), cat/Noun, sat/Verb, on/Prep (preposition), the/Det, mat/Noun.<div class="why">&#128161; POS tags batate hain ki grammar me word ka kya role hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Parsing with the grammar:</b> Upar se neeche jao. S &rarr; NP VP. Pehla NP = &quot;The cat&quot; (Det N). VP &rarr; V PP, yaani &quot;sat&quot; + PP. PP &rarr; P NP, yaani &quot;on&quot; + NP. Aakhri NP = &quot;the mat&quot; (Det N).<div class="why">&#128161; Parsing = rules lagake sentence ka grammar tree banana.</div></div>
+<div class="stp"><b>Step 4 &mdash; Parse tree:</b> Ye saari rules ka tree neeche diagram me dikhaya hai.</div>
+<div class="stp"><b>Step 5 &mdash; Semantic analysis:</b> Ab meaning nikalo: <code>Sat(cat) &and; On(cat, mat)</code>. Computer ko ab pata hai ki kaun kya kar raha hai aur kahan.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 730 290" style="width:100%;max-width:730px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><line x1="340" y1="40" x2="150" y2="70" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="340" y1="40" x2="460" y2="70" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="150" y1="100" x2="80" y2="130" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="150" y1="100" x2="220" y2="130" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="460" y1="100" x2="380" y2="130" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="460" y1="100" x2="540" y2="130" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="540" y1="160" x2="470" y2="190" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="540" y1="160" x2="610" y2="190" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="610" y1="220" x2="550" y2="250" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="610" y1="220" x2="670" y2="250" style="stroke:var(--text-dim);stroke-width:1.6"/><rect x="297.0" y="10" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="340.0" y="29.0" text-anchor="middle" style="font-size:12px">S</text><rect x="107.0" y="70" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="150.0" y="89.0" text-anchor="middle" style="font-size:12px">NP</text><rect x="417.0" y="70" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="460.0" y="89.0" text-anchor="middle" style="font-size:12px">VP</text><rect x="37.0" y="130" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="80.0" y="149.0" text-anchor="middle" style="font-size:12px">Det: The</text><rect x="177.0" y="130" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="220.0" y="149.0" text-anchor="middle" style="font-size:12px">N: cat</text><rect x="337.0" y="130" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="380.0" y="149.0" text-anchor="middle" style="font-size:12px">V: sat</text><rect x="497.0" y="130" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="540.0" y="149.0" text-anchor="middle" style="font-size:12px">PP</text><rect x="427.0" y="190" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="470.0" y="209.0" text-anchor="middle" style="font-size:12px">P: on</text><rect x="567.0" y="190" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="610.0" y="209.0" text-anchor="middle" style="font-size:12px">NP</text><rect x="507.0" y="250" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="550.0" y="269.0" text-anchor="middle" style="font-size:12px">Det: the</text><rect x="627.0" y="250" width="86" height="30" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="670.0" y="269.0" text-anchor="middle" style="font-size:12px">N: mat</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Tokens = [The, cat, sat, on, the, mat]. Meaning = <code>Sat(cat) &and; On(cat, mat)</code>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Calculate the TF-IDF of every word in document D1.</p><ul><li><b>Documents:</b> given in the table below</li><li><b>Formula:</b> TF-IDF(w,d) = tf(w,d) &times; log<sub>10</sub>(N / df(w)), where N = 3 (number of documents)</li><li>tf = (times the word appears in the document) / (total words in the document), df = number of documents that contain the word</li><li><b>Find:</b> TF-IDF of ai, is, fun in D1</li></ul></div>
+<div class="table-wrap"><table><tr><th>Document</th><th>Text</th></tr><tr><td>D1</td><td>ai is fun</td></tr><tr><td>D2</td><td>ai is hard</td></tr><tr><td>D3</td><td>math is hard</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Find tf in D1:</b> D1 = &quot;ai is fun&quot; me 3 words hain aur har word 1 baar aaya. To tf = 1/3 = 0.333 har word ke liye.</div>
+<div class="stp"><b>Step 2 &mdash; Find df:</b> ai D1 aur D2 me hai, to df = 2. fun sirf D1 me hai, to df = 1. is teeno documents me hai, to df = 3.<div class="why">&#128161; df = kitne documents me wo word aata hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Find idf:</b> idf = log<sub>10</sub>(N/df). ai: log(3/2) = 0.176. fun: log(3/1) = 0.477. is: log(3/3) = log(1) = 0.</div>
+<div class="stp"><b>Step 4 &mdash; Find TF-IDF in D1:</b> TF-IDF = tf &times; idf. ai = 0.333 &times; 0.176 = 0.059. fun = 0.333 &times; 0.477 = 0.159. is = 0.333 &times; 0 = 0.<div class="why">&#128161; Jo word har document me aata hai uska idf 0 hota hai, isliye uska score 0.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> TF-IDF in D1: ai = 0.059, fun = 0.159, is = 0. &quot;fun&quot; is the most important word of D1. TF-IDF removes common words like &quot;is&quot;.</div>
+</div>
+</section><section class="topic" id="es"><div class="topic-head"><span class="icon">🩺</span><h2>2. Expert Systems</h2><span class="topic-num">App · Knowledge</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>An <b>Expert System</b> is a computer program that copies the decision-making of a human expert in one narrow area. Its architecture has: <b>Knowledge Base</b> (facts and IF-THEN rules), <b>Inference Engine</b> (uses forward or backward chaining to reach conclusions), <b>User Interface</b> (to talk to the user), <b>Explanation Facility</b> (answers why and how) and a <b>Knowledge Acquisition</b> module (to add new knowledge). Examples: MYCIN, DENDRAL, XCON and PROSPECTOR.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Expert system = expert ka dimaag rules me. Rules se answer nikalta hai aur batata bhi hai kyun.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Fayde:</b> 24x7, consistent, expert ki kami door karta hai.</li><li><b>Kami:</b> common sense nahi, naya seekh nahi sakta.</li><li><b>Uncertainty:</b> Certainty Factor (MYCIN) ya fuzzy se handle hoti hai.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Expert system ek aisa program hai jo kisi ek field ke expert (jaise doctor) ki tarah decision leta hai. Isme expert ka knowledge rules ki form me store hota hai aur inference engine un rules se conclusion nikalta hai. Ye apna reason bhi bata sakta hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>5 parts:</b> Knowledge Base, Inference Engine, User Interface, Explanation Facility, Knowledge Acquisition.</li><li><b>Examples:</b> MYCIN (medical), DENDRAL (chemistry), XCON (computer configuration).</li><li><b>Kami:</b> sirf narrow domain me kaam, common sense nahi.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> An expert system has one rule and one fact. What conclusion will it give?</p><ul><li><b>Rule:</b> IF battery is dead THEN charge the battery</li><li><b>Fact:</b> battery is dead</li><li><b>Find:</b> The conclusion</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Match the rule:</b> Rule ki condition &quot;battery is dead&quot; hai. Ye fact knowledge base me hai, to rule match ho gaya.</div>
+<div class="stp"><b>Step 2 &mdash; Fire the rule:</b> Rule fire hua, to conclusion mila: charge the battery.<div class="why">&#128161; Inference engine isi tarah rule match karke conclusion nikalta hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Conclusion = <b>Charge the battery</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A car expert system diagnoses a car problem. Find its diagnosis and explain how it answers the question &quot;why?&quot;.</p><ul><li><b>R1:</b> IF the engine does not crank AND the lights are dim THEN the battery is weak</li><li><b>R2:</b> IF the battery is weak THEN charge or replace the battery</li><li><b>Facts:</b> the engine does not crank, the lights are dim</li><li><b>Find:</b> The diagnosis and the explanation</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Apply R1:</b> R1 ki dono conditions facts me sach hain (engine crank nahi, lights dim). To R1 fire hua aur naya fact bana: battery weak.<div class="why">&#128161; Facts se shuru karke naye facts banana forward chaining hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Apply R2:</b> Ab &quot;battery weak&quot; fact hai, to R2 ki condition sach hai. R2 fire hua: charge or replace the battery.</div>
+<div class="stp"><b>Step 3 &mdash; Explanation facility:</b> User poochta hai &quot;kyun?&quot;. System rules ki chain dikhata hai: engine crank nahi + lights dim &rarr; battery weak &rarr; charge/replace.<div class="why">&#128161; Explanation facility se user ko system par bharosa hota hai.</div></div>
+<div class="stp"><b>Step 4 &mdash; Architecture:</b> Ye saara kaam inference engine karta hai, knowledge base ke rules aur facts use karke. Poori architecture neeche diagram me hai.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 640 230" style="width:100%;max-width:640px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="30" width="90" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="55.0" y="56.0" text-anchor="middle" style="font-size:13px">Expert</text><rect x="130" y="30" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="195.0" y="48.5" text-anchor="middle" style="font-size:12px">Knowledge</text><text x="195.0" y="63.5" text-anchor="middle" style="font-size:12px">Acquisition</text><rect x="290" y="30" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="350.0" y="48.5" text-anchor="middle" style="font-size:12px">Knowledge</text><text x="350.0" y="63.5" text-anchor="middle" style="font-size:12px">Base</text><rect x="450" y="30" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="525.0" y="48.5" text-anchor="middle" style="font-size:12px">Inference</text><text x="525.0" y="63.5" text-anchor="middle" style="font-size:12px">Engine</text><line x1="100" y1="52" x2="130" y2="52" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="260" y1="52" x2="290" y2="52" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="410" y1="45" x2="450" y2="45" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="450" y1="62" x2="410" y2="62" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="450" y="150" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="525.0" y="168.5" text-anchor="middle" style="font-size:12px">Explanation</text><text x="525.0" y="183.5" text-anchor="middle" style="font-size:12px">Facility</text><line x1="525" y1="74" x2="525" y2="150" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="559.0" y="107.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">why / how</text><rect x="250" y="150" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="325.0" y="176.0" text-anchor="middle" style="font-size:12px">User Interface</text><line x1="450" y1="172" x2="400" y2="172" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="400" y1="182" x2="450" y2="182" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="60" y="150" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="120.0" y="176.0" text-anchor="middle" style="font-size:13px">User</text><line x1="180" y1="172" x2="250" y2="172" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="250" y1="182" x2="180" y2="182" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Diagnosis: <b>the battery is weak, so charge or replace it</b>. The expert system reached it by forward chaining.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Calculate the certainty factor (CF) of &quot;flu&quot; using two rules (MYCIN style).</p><ul><li><b>Rule 1:</b> IF fever AND cough THEN flu (CF = 0.7)</li><li><b>Rule 2:</b> IF body-ache THEN flu (CF = 0.6)</li><li><b>Evidence CF:</b> fever = 0.9, cough = 0.8, body-ache = 0.5</li><li><b>Find:</b> CF(flu)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Know the formulas:</b> Ek rule ka CF = CF(rule) &times; min(CF of conditions). Do rules ek hi conclusion dein to: CF = CF1 + CF2 &times; (1 &minus; CF1).<div class="why">&#128161; AND wali conditions me sabse kamzor condition (min) hi rule ki strength tay karti hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Condition CF of Rule 1:</b> Fever AND cough, to min(0.9, 0.8) = 0.8.</div>
+<div class="stp"><b>Step 3 &mdash; CF from Rule 1:</b> CF1 = 0.7 &times; 0.8 = 0.56.</div>
+<div class="stp"><b>Step 4 &mdash; CF from Rule 2:</b> Rule 2 me ek hi condition hai: CF2 = 0.6 &times; 0.5 = 0.30.</div>
+<div class="stp"><b>Step 5 &mdash; Combine the two:</b> CF = CF1 + CF2 &times; (1 &minus; CF1) = 0.56 + 0.30 &times; 0.44 = 0.56 + 0.132 = 0.692.<div class="why">&#128161; Dono rules flu ko support karte hain, to confidence badh jaata hai (0.56 se 0.692).</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> CF(flu) = <b>0.692</b>.</div>
+</div>
+</section><section class="topic" id="cv"><div class="topic-head"><span class="icon">👁️</span><h2>3. Computer Vision</h2><span class="topic-num">App · Images</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Computer Vision</b> is the field of AI that helps machines to get, process, analyze and understand digital images and videos, so that useful information can be taken out of them. A typical pipeline is: <b>image acquisition</b> (capturing the image), <b>preprocessing</b> (removing noise, resizing), <b>feature extraction</b> (finding edges and corners), <b>detection/segmentation</b> (finding and separating objects) and <b>recognition/classification</b> (naming the objects). Applications: face recognition, medical imaging, self-driving cars, OCR and surveillance.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Computer vision = computer ko aankhein dena. Image numbers ka grid hai, usse edges aur objects nikalte hain.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Tasks:</b> classification, detection, segmentation, tracking.</li><li><b>Edge detection:</b> Sobel, Prewitt, Canny.</li><li><b>CNN:</b> convolution, ReLU, pooling, fully connected.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Computer Vision me computer ko images aur videos dekhna aur samajhna sikhaya jata hai. Computer ke liye image ek grid hai numbers ki (pixels). Hum un numbers se edges, shapes aur objects nikalte hain. Face unlock, self-driving car aur X-ray analysis isi se hote hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Pipeline:</b> Acquisition &rarr; Preprocessing &rarr; Feature extraction &rarr; Detection/Segmentation &rarr; Recognition.</li><li><b>Pixel:</b> grayscale me 0 (black) se 255 (white).</li><li><b>CNN:</b> convolution + pooling + fully connected layers.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> How does a computer see a grayscale image?</p><ul><li><b>Image:</b> a grayscale image of 3&times;3 pixels</li><li>Each pixel is a number from 0 to 255 (0 = black, 255 = white)</li><li><b>Find:</b> How the image is stored and what the numbers mean</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Image as a grid:</b> 3&times;3 image me 9 pixels hote hain, yaani 3 rows aur 3 columns ka grid.</div>
+<div class="stp"><b>Step 2 &mdash; Meaning of each number:</b> Har pixel ek number hai jo brightness batata hai. 0 matlab black, 255 matlab white, aur beech ke numbers grey ke shades (jaise 128 = medium grey).</div>
+<div class="stp"><b>Step 3 &mdash; How the computer uses it:</b> Computer ke liye image bas numbers ka matrix hai. Saare vision algorithms (edge detection, CNN) isi matrix par calculation karte hain.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> A grayscale image is a <b>matrix of numbers</b> from 0 (black) to 255 (white).</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Detect a vertical edge in a 3&times;3 pixel patch using the Sobel Gx kernel.</p><ul><li><b>Pixel patch (left side dark, right side bright):</b> [10 10 90], [10 10 90], [10 10 90]</li><li><b>Sobel Gx kernel:</b> [&minus;1 0 1], [&minus;2 0 2], [&minus;1 0 1]</li><li><b>Find:</b> The convolution output at the centre, and whether there is an edge</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Idea:</b> Kernel ko patch par rakho, har pixel ko kernel ke number se multiply karo, phir sab jodo. Bada answer matlab edge.</div>
+<div class="stp"><b>Step 2 &mdash; Row 1:</b> (&minus;1 &times; 10) + (0 &times; 10) + (1 &times; 90) = &minus;10 + 0 + 90 = 80.</div>
+<div class="stp"><b>Step 3 &mdash; Row 2:</b> (&minus;2 &times; 10) + (0 &times; 10) + (2 &times; 90) = &minus;20 + 0 + 180 = 160.<div class="why">&#128161; Beech wali row ka weight 2 hai, isliye uska asar zyada hai.</div></div>
+<div class="stp"><b>Step 4 &mdash; Row 3:</b> (&minus;1 &times; 10) + (0 &times; 10) + (1 &times; 90) = 80.</div>
+<div class="stp"><b>Step 5 &mdash; Add all rows:</b> Total = 80 + 160 + 80 = 320.</div>
+<div class="stp"><b>Step 6 &mdash; Understand the result:</b> Bada number matlab left aur right me bada farak hai, yaani vertical edge hai. Agar poora patch 50 hota to answer 0 aata (edge nahi).</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 600 200" style="width:100%;max-width:600px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="75" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Pixel patch</text><rect x="20" y="30" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="45.0" y="59.0" text-anchor="middle" style="font-size:13px">10</text><rect x="70" y="30" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="95.0" y="59.0" text-anchor="middle" style="font-size:13px">10</text><rect x="120" y="30" width="50" height="50" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="145.0" y="59.0" text-anchor="middle" style="font-size:13px">90</text><rect x="20" y="80" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="45.0" y="109.0" text-anchor="middle" style="font-size:13px">10</text><rect x="70" y="80" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="95.0" y="109.0" text-anchor="middle" style="font-size:13px">10</text><rect x="120" y="80" width="50" height="50" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="145.0" y="109.0" text-anchor="middle" style="font-size:13px">90</text><rect x="20" y="130" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="45.0" y="159.0" text-anchor="middle" style="font-size:13px">10</text><rect x="70" y="130" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="95.0" y="159.0" text-anchor="middle" style="font-size:13px">10</text><rect x="120" y="130" width="50" height="50" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="145.0" y="159.0" text-anchor="middle" style="font-size:13px">90</text><text x="215" y="112" text-anchor="middle" style="font-size:26px;fill:var(--text);">&times;</text><text x="370" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Sobel Gx kernel</text><rect x="285" y="30" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="310.0" y="59.0" text-anchor="middle" style="font-size:13px">&minus;1</text><rect x="335" y="30" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="360.0" y="59.0" text-anchor="middle" style="font-size:13px">0</text><rect x="385" y="30" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="410.0" y="59.0" text-anchor="middle" style="font-size:13px">1</text><rect x="285" y="80" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="310.0" y="109.0" text-anchor="middle" style="font-size:13px">&minus;2</text><rect x="335" y="80" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="360.0" y="109.0" text-anchor="middle" style="font-size:13px">0</text><rect x="385" y="80" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="410.0" y="109.0" text-anchor="middle" style="font-size:13px">2</text><rect x="285" y="130" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="310.0" y="159.0" text-anchor="middle" style="font-size:13px">&minus;1</text><rect x="335" y="130" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="360.0" y="159.0" text-anchor="middle" style="font-size:13px">0</text><rect x="385" y="130" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="410.0" y="159.0" text-anchor="middle" style="font-size:13px">1</text><text x="490" y="112" text-anchor="middle" style="font-size:26px;fill:var(--text);">=</text><rect x="515" y="80" width="70" height="50" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="550.0" y="109.0" text-anchor="middle" style="font-size:20px">320</text><text x="550" y="150" text-anchor="middle" style="font-size:12px;fill:var(--accent);font-weight:700">Strong edge</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Output = <b>320</b>, a strong vertical edge.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Apply a convolution, ReLU and max pooling on a 4&times;4 image.</p><ul><li><b>Image (4 rows, all same):</b> [10 10 10 50]</li><li><b>Kernel (Prewitt):</b> [&minus;1 0 1] in each of the 3 rows (3&times;3 kernel)</li><li><b>Settings:</b> stride 1, no padding, so the output is 2&times;2, then ReLU, then 2&times;2 max pooling</li><li><b>Find:</b> The final value</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Top-left position (columns 0 to 2):</b> Har row me values 10, 10, 10. Row result = (&minus;1&times;10) + (0&times;10) + (1&times;10) = 0. Teeno rows ka total = 0.<div class="why">&#128161; Jahan image flat (same values) hai wahan edge nahi hota, to output 0.</div></div>
+<div class="stp"><b>Step 2 &mdash; Top-right position (columns 1 to 3):</b> Har row me values 10, 10, 50. Row result = (&minus;1&times;10) + (0&times;10) + (1&times;50) = 40. Teeno rows = 3 &times; 40 = 120.<div class="why">&#128161; Yahan 10 se 50 ka jump hai, to edge mili aur bada output aaya.</div></div>
+<div class="stp"><b>Step 3 &mdash; Bottom positions:</b> Neeche ki rows bhi bilkul waisi hi hain, to bottom-left = 0 aur bottom-right = 120. Conv output = [[0, 120], [0, 120]].</div>
+<div class="stp"><b>Step 4 &mdash; ReLU:</b> ReLU negative values ko 0 karta hai. Yahan koi negative nahi, to output waisa hi rehta hai.</div>
+<div class="stp"><b>Step 5 &mdash; Max pooling 2&times;2:</b> Chaaron values me se maximum lo: max(0, 120, 0, 120) = 120.<div class="why">&#128161; Pooling size chhota karta hai aur sabse strong feature rakhta hai.</div></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 700 230" style="width:100%;max-width:700px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="90" y="16" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Image 4&times;4</text><rect x="10" y="26" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="30.0" y="50.0" text-anchor="middle" style="font-size:13px">10</text><rect x="50" y="26" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="70.0" y="50.0" text-anchor="middle" style="font-size:13px">10</text><rect x="90" y="26" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="110.0" y="50.0" text-anchor="middle" style="font-size:13px">10</text><rect x="130" y="26" width="40" height="40" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="150.0" y="50.0" text-anchor="middle" style="font-size:13px">50</text><rect x="10" y="66" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="30.0" y="90.0" text-anchor="middle" style="font-size:13px">10</text><rect x="50" y="66" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="70.0" y="90.0" text-anchor="middle" style="font-size:13px">10</text><rect x="90" y="66" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="110.0" y="90.0" text-anchor="middle" style="font-size:13px">10</text><rect x="130" y="66" width="40" height="40" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="150.0" y="90.0" text-anchor="middle" style="font-size:13px">50</text><rect x="10" y="106" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="30.0" y="130.0" text-anchor="middle" style="font-size:13px">10</text><rect x="50" y="106" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="70.0" y="130.0" text-anchor="middle" style="font-size:13px">10</text><rect x="90" y="106" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="110.0" y="130.0" text-anchor="middle" style="font-size:13px">10</text><rect x="130" y="106" width="40" height="40" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="150.0" y="130.0" text-anchor="middle" style="font-size:13px">50</text><rect x="10" y="146" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="30.0" y="170.0" text-anchor="middle" style="font-size:13px">10</text><rect x="50" y="146" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="70.0" y="170.0" text-anchor="middle" style="font-size:13px">10</text><rect x="90" y="146" width="40" height="40" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="110.0" y="170.0" text-anchor="middle" style="font-size:13px">10</text><rect x="130" y="146" width="40" height="40" style="fill:var(--hard-bg);stroke:var(--border);stroke-width:1.4"/><text x="150.0" y="170.0" text-anchor="middle" style="font-size:13px">50</text><text x="235" y="16" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Kernel 3&times;3</text><rect x="190" y="26" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="208.0" y="48.0" text-anchor="middle" style="font-size:13px">&minus;1</text><rect x="226" y="26" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="244.0" y="48.0" text-anchor="middle" style="font-size:13px">0</text><rect x="262" y="26" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="280.0" y="48.0" text-anchor="middle" style="font-size:13px">1</text><rect x="190" y="62" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="208.0" y="84.0" text-anchor="middle" style="font-size:13px">&minus;1</text><rect x="226" y="62" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="244.0" y="84.0" text-anchor="middle" style="font-size:13px">0</text><rect x="262" y="62" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="280.0" y="84.0" text-anchor="middle" style="font-size:13px">1</text><rect x="190" y="98" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="208.0" y="120.0" text-anchor="middle" style="font-size:13px">&minus;1</text><rect x="226" y="98" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="244.0" y="120.0" text-anchor="middle" style="font-size:13px">0</text><rect x="262" y="98" width="36" height="36" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="280.0" y="120.0" text-anchor="middle" style="font-size:13px">1</text><line x1="175" y1="90" x2="190" y2="90" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="330" y="16" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Conv output 2&times;2</text><rect x="310" y="26" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="335.0" y="55.0" text-anchor="middle" style="font-size:13px">0</text><rect x="360" y="26" width="50" height="50" style="fill:var(--tip-bg);stroke:var(--border);stroke-width:1.4"/><text x="385.0" y="55.0" text-anchor="middle" style="font-size:13px">120</text><rect x="310" y="76" width="50" height="50" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.4"/><text x="335.0" y="105.0" text-anchor="middle" style="font-size:13px">0</text><rect x="360" y="76" width="50" height="50" style="fill:var(--tip-bg);stroke:var(--border);stroke-width:1.4"/><text x="385.0" y="105.0" text-anchor="middle" style="font-size:13px">120</text><line x1="425" y1="90" x2="495" y2="90" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="460.0" y="82.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">ReLU + Pool</text><text x="530" y="16" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Pooled</text><rect x="500" y="66" width="70" height="50" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="535.0" y="95.0" text-anchor="middle" style="font-size:20px">120</text><text x="350" y="200" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Edge (10 se 50) pakdi gayi, size 4&times;4 &rarr; 2&times;2 &rarr; 1</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Final value = <b>120</b>. The edge (10 to 50) was detected and the size went 4&times;4 &rarr; 2&times;2 &rarr; 1. A CNN repeats this again and again.</div>
+</div>
+</section><section class="topic" id="rob"><div class="topic-head"><span class="icon">🤖</span><h2>4. Robotics</h2><span class="topic-num">App · Machines</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Robotics</b> is the branch of engineering and AI that deals with the design, building and working of <b>robots</b>. A robot is a programmable machine that can <b>sense</b> its environment, <b>plan</b> and <b>act</b> on it. Main components: <b>sensors</b> (camera, lidar, IR, encoders), <b>actuators/effectors</b> (motors, grippers), <b>controller</b> (the brain of the robot) and <b>power supply</b>. Core problems: <i>kinematics</i> (motion of the arm or body), <i>path planning</i> (finding a route), <i>localization and mapping (SLAM)</i> (knowing where the robot is and building a map) and <i>obstacle avoidance</i>.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Robot = sensor se dekhta hai, controller se sochta hai, motor se kaam karta hai. Ye cycle chalta rehta hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Sense &rarr; Plan &rarr; Act</b> loop.</li><li><b>Types:</b> industrial arm, mobile robot, humanoid, drone.</li><li><b>Forward kinematics:</b> angles se position. <b>Inverse:</b> position se angles.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Robotics me aisi machines banate hain jo sense karti hain (sensors), sochti hain (controller) aur kaam karti hain (actuators). Robot ka cycle hota hai Sense &rarr; Plan &rarr; Act. Factory arm, drone, Roomba aur surgical robots iske examples hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Parts:</b> Sensors, Actuators, Controller, Power supply, End effector.</li><li><b>DOF (Degrees of Freedom):</b> robot kitni tarah se hil sakta hai.</li><li><b>Problems:</b> kinematics, path planning, localization, obstacle avoidance.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Explain how a line follower robot uses an IR sensor to stay on a black line.</p><ul><li><b>Sensor:</b> IR sensor that can see the black line</li><li><b>Behaviour:</b> if the sensor sees the black line, go straight; if the robot leaves the line, turn back</li><li><b>Find:</b> How the robot works in the sense-plan-act steps</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Sense:</b> IR sensor neeche zameen ko dekhta hai: kaali line dikh rahi hai ya nahi.</div>
+<div class="stp"><b>Step 2 &mdash; Decide (plan):</b> Line dikhi to seedha chalo. Line nahi dikhi to wapas line ki taraf mudo.</div>
+<div class="stp"><b>Step 3 &mdash; Act:</b> Controller motors ko command deta hai ki seedha chalo ya mudo.</div>
+<div class="stp"><b>Step 4 &mdash; Repeat:</b> Ye loop baar baar chalta hai, isliye robot line par bana rehta hai.<div class="why">&#128161; Robot ka basic kaam: sense, decide, act, phir repeat.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The robot repeats <b>sense &rarr; decide &rarr; act</b> and so follows the line.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Find the end point of a 2-link robot arm from its joint angles (forward kinematics).</p><ul><li><b>Link lengths:</b> l1 = 2, l2 = 1</li><li><b>Joint angles:</b> &theta;1 = 30&deg;, &theta;2 = 60&deg;</li><li><b>Meaning of symbols:</b> see the table below</li><li><b>Find:</b> The end point (x, y) of the arm</li></ul></div>
+<div class="table-wrap"><table><tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>l1, l2</td><td>Lengths of the two links</td></tr>
+<tr><td>&theta;1</td><td>Angle of the base joint</td></tr>
+<tr><td>&theta;2</td><td>Angle of the second joint (measured on top of &theta;1)</td></tr>
+<tr><td>(x, y)</td><td>Position of the end point</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write the formulas:</b> x = l1&middot;cos&theta;1 + l2&middot;cos(&theta;1+&theta;2) aur y = l1&middot;sin&theta;1 + l2&middot;sin(&theta;1+&theta;2).<div class="why">&#128161; Dusra link pehle link ke angle ke upar ghoomta hai, isliye angle &theta;1+&theta;2 aata hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Find the total angle:</b> &theta;1 + &theta;2 = 30&deg; + 60&deg; = 90&deg;.</div>
+<div class="stp"><b>Step 3 &mdash; Find x:</b> x = 2&middot;cos30&deg; + 1&middot;cos90&deg; = 2(0.866) + 0 = 1.732.</div>
+<div class="stp"><b>Step 4 &mdash; Find y:</b> y = 2&middot;sin30&deg; + 1&middot;sin90&deg; = 2(0.5) + 1 = 2.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 400 290" style="width:100%;max-width:400px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><line x1="30" y1="240" x2="380" y2="240" style="stroke:var(--text-dim)"/><line x1="80" y1="250" x2="80" y2="30" style="stroke:var(--text-dim)"/><line x1="80" y1="240" x2="218.6" y2="160.0" style="stroke:var(--accent-3);stroke-width:5;stroke-linecap:round"/><line x1="218.6" y1="160.0" x2="218.6" y2="80.0" style="stroke:var(--accent-2);stroke-width:5;stroke-linecap:round"/><circle cx="80" cy="240" r="7" style="fill:var(--text)"/><circle cx="218.6" cy="160.0" r="7" style="fill:var(--text)"/><circle cx="218.6" cy="80.0" r="7" style="fill:var(--mistake)"/><line x1="218.6" y1="80.0" x2="218.6" y2="240" style="stroke:var(--mistake);stroke-dasharray:4"/><text x="150" y="232" text-anchor="middle" style="font-size:12px;fill:var(--accent-3);font-weight:700">&theta;1 = 30&deg;</text><text x="140" y="170" text-anchor="middle" style="font-size:12px;fill:var(--accent-3);font-weight:700">l1 = 2</text><text x="278.5640646055102" y="140.0" text-anchor="middle" style="font-size:12px;fill:var(--accent-2);font-weight:700">&theta;2 = 60&deg; (l2 = 1)</text><text x="228.5640646055102" y="66.0" text-anchor="middle" style="font-size:13px;fill:var(--mistake);font-weight:700">End (1.732, 2)</text><text x="200" y="272" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">x = l1cos&theta;1 + l2cos(&theta;1+&theta;2), y = l1sin&theta;1 + l2sin(&theta;1+&theta;2)</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> End point = <b>(1.732, 2)</b>. This is forward kinematics: from angles to position.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Find the shortest path for a robot on a grid using A* search.</p><ul><li><b>Grid:</b> 3&times;3, positions are (row, column). S = start (0,0), G = goal (2,2), # = obstacle at (1,0) and (1,1)</li><li><b>Cost:</b> each move costs 1</li><li><b>A* formula:</b> f = g + h, where g = cost so far, h = Manhattan distance to G (heuristic)</li><li><b>Find:</b> The path and its cost</li></ul></div>
+<div class="table-wrap"><table><tr><th>Col 0</th><th>Col 1</th><th>Col 2</th></tr>
+<tr><td>S</td><td>.</td><td>.</td></tr>
+<tr><td>#</td><td>#</td><td>.</td></tr>
+<tr><td>.</td><td>.</td><td>G</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start cell (0,0):</b> g = 0, h = |2&minus;0| + |2&minus;0| = 4, f = 4. Neighbours: (1,0) obstacle hai (skip), (0,1) free hai.<div class="why">&#128161; Manhattan distance = row ka farak + column ka farak.</div></div>
+<div class="stp"><b>Step 2 &mdash; Cell (0,1):</b> g = 1, h = 2 + 1 = 3, f = 4. Neighbours: (1,1) obstacle (skip), (0,2) free.</div>
+<div class="stp"><b>Step 3 &mdash; Cell (0,2):</b> g = 2, h = 2 + 0 = 2, f = 4. Neighbour (1,2).</div>
+<div class="stp"><b>Step 4 &mdash; Cell (1,2):</b> g = 3, h = 1 + 0 = 1, f = 4. Neighbour (2,2).</div>
+<div class="stp"><b>Step 5 &mdash; Goal (2,2):</b> g = 4, h = 0. Goal mil gaya.<div class="why">&#128161; Obstacles ki wajah se is grid me sirf yahi ek raasta hai, aur har cell par f = 4 rehta hai (heuristic sahi hai).</div></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 280 250" style="width:100%;max-width:280px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="20" y="20" width="76" height="64" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="58.0" y="56.0" text-anchor="middle" style="font-size:15px">S</text><rect x="100" y="20" width="76" height="64" rx="6" style="fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.6"/><text x="138.0" y="56.0" text-anchor="middle" style="font-size:11px">g1 h3</text><rect x="180" y="20" width="76" height="64" rx="6" style="fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.6"/><text x="218.0" y="56.0" text-anchor="middle" style="font-size:11px">g2 h2</text><rect x="20" y="90" width="76" height="64" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="58.0" y="126.0" text-anchor="middle" style="font-size:15px">#</text><rect x="100" y="90" width="76" height="64" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="138.0" y="126.0" text-anchor="middle" style="font-size:15px">#</text><rect x="180" y="90" width="76" height="64" rx="6" style="fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.6"/><text x="218.0" y="126.0" text-anchor="middle" style="font-size:11px">g3 h1</text><rect x="20" y="160" width="76" height="64" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="58.0" y="196.0" text-anchor="middle" style="font-size:11px">.</text><rect x="100" y="160" width="76" height="64" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="138.0" y="196.0" text-anchor="middle" style="font-size:11px">.</text><rect x="180" y="160" width="76" height="64" rx="6" style="fill:var(--tip-bg);stroke:var(--accent-3);stroke-width:1.6"/><text x="218.0" y="196.0" text-anchor="middle" style="font-size:15px">G</text><polyline points="40,34 120,34 196,34 196,120 196,184" style="fill:none;stroke:var(--accent-2);stroke-width:3;stroke-dasharray:6 4" marker-end="url(#ar)"/><text x="140" y="240" text-anchor="middle" style="font-size:11px;fill:var(--text);font-weight:700">S &rarr; (0,1) &rarr; (0,2) &rarr; (1,2) &rarr; G, cost 4</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Path = (0,0) &rarr; (0,1) &rarr; (0,2) &rarr; (1,2) &rarr; (2,2), cost = <b>4</b>. If the sensor shows a new obstacle, the robot plans again (replanning).</div>
+</div>
+</section><section class="topic" id="rec"><div class="topic-head"><span class="icon">🎬</span><h2>5. Recommendation Systems</h2><span class="topic-num">App · Personalization</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>Recommendation System</b> is a system that filters information. It predicts the rating or preference that a user would give to an item, and suggests the most relevant items. Types: <b>content-based filtering</b> (recommends items similar to those the user liked, using the features of the items), <b>collaborative filtering</b> (uses the ratings of similar users or similar items) and <b>hybrid</b> methods (a mix of both). Similarity measures: cosine similarity and Pearson correlation. Main problems: <b>cold start</b> (no data for a new user or item), sparsity (very few ratings) and scalability (slow for huge data).</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Recommendation system = tumhari pasand guess karta hai. Ya to item ka jaisa tum pasand karte ho, ya tumhare jaise logon ki pasand.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Content-based:</b> naye item par chalta hai, par variety kam.</li><li><b>Collaborative:</b> variety achhi, par cold start problem.</li><li><b>Examples:</b> Netflix, Amazon, YouTube, Spotify.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Recommendation system ye guess karta hai ki aapko kaunsi cheez pasand aayegi, jaise Netflix movie ya Amazon product. Do mukhya tarike hain: content-based (item jaisa aapko pasand hai uske jaisa do) aur collaborative (aap jaise logon ko jo pasand aaya wo do). Dono mila do to hybrid.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Content-based:</b> item ke features aur user ki profile ka similarity.</li><li><b>Collaborative:</b> users ya items ki similarity (cosine, Pearson).</li><li><b>Cold start problem:</b> naye user ya naye item ka data nahi hota.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A user watched a sci-fi movie. What will a content-based recommender suggest?</p><ul><li><b>User history:</b> watched one sci-fi movie</li><li><b>Find:</b> The kind of movies the system suggests</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Find the feature:</b> Movie ka genre (feature) sci-fi hai.</div>
+<div class="stp"><b>Step 2 &mdash; Match other items:</b> Content-based system wo items dhundta hai jinke features isi movie jaise hon, yaani aur sci-fi movies.<div class="why">&#128161; Content-based = item ke apne features se similarity.</div></div>
+<div class="stp"><b>Step 3 &mdash; Recommend:</b> Un sci-fi movies ko user ko suggest karo.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The system suggests more <b>sci-fi movies</b>. This is the content-based idea.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Predict the rating of movie M4 for user A using user-based collaborative filtering with cosine similarity.</p><ul><li><b>Ratings:</b> given in the table below (? = unknown)</li><li><b>Similarity:</b> cosine similarity on the movies that A has rated (M1, M2, M3)</li><li><b>Find:</b> Predicted rating of M4 for A</li></ul></div>
+<div class="table-wrap"><table><tr><th>User</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th></tr><tr><td>A</td><td>5</td><td>3</td><td>4</td><td>?</td></tr><tr><td>B</td><td>4</td><td>3</td><td>5</td><td>4</td></tr><tr><td>C</td><td>1</td><td>5</td><td>2</td><td>2</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Plan:</b> A ne M4 nahi dekhi, par B aur C ne dekhi hai. Dekho A kis jaisa hai, phir uski rating ko zyada weight do.</div>
+<div class="stp"><b>Step 2 &mdash; Similarity of A and B:</b> A = (5,3,4), B = (4,3,5). Dot = 5&times;4 + 3&times;3 + 4&times;5 = 49. |A| = &radic;50, |B| = &radic;50. cos(A,B) = 49 / 50 = 0.98.<div class="why">&#128161; Cosine similarity jitni 1 ke paas, utne users similar.</div></div>
+<div class="stp"><b>Step 3 &mdash; Similarity of A and C:</b> C = (1,5,2). Dot = 5&times;1 + 3&times;5 + 4&times;2 = 28. |C| = &radic;30. cos(A,C) = 28 / (&radic;50 &times; &radic;30) = 28 / 38.73 = 0.723.</div>
+<div class="stp"><b>Step 4 &mdash; Weighted average:</b> Predicted = (sim(A,B)&times;rating of B + sim(A,C)&times;rating of C) / (sim(A,B) + sim(A,C)) = (0.98&times;4 + 0.723&times;2) / (0.98 + 0.723) = 5.366 / 1.703 = 3.15.<div class="why">&#128161; B zyada similar hai, isliye uski rating ka weight zyada hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Predicted rating of M4 for A = <b>3.15</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Rank the candidate items for a user using content-based filtering (user profile + cosine similarity).</p><ul><li><b>Genres (vector order):</b> [Action, Comedy, SciFi]</li><li><b>User liked:</b> X = [1,0,1] and Y = [1,1,0]</li><li><b>Candidates:</b> P = [1,0,1], Q = [0,1,0], R = [1,1,1], S = [0,0,1] (full table below)</li><li><b>Find:</b> The ranking of P, Q, R, S</li></ul></div>
+<div class="table-wrap"><table><tr><th>Item</th><th>Action</th><th>Comedy</th><th>SciFi</th><th>Note</th></tr>
+<tr><td>X</td><td>1</td><td>0</td><td>1</td><td>Liked</td></tr>
+<tr><td>Y</td><td>1</td><td>1</td><td>0</td><td>Liked</td></tr>
+<tr><td>P</td><td>1</td><td>0</td><td>1</td><td>Candidate</td></tr>
+<tr><td>Q</td><td>0</td><td>1</td><td>0</td><td>Candidate</td></tr>
+<tr><td>R</td><td>1</td><td>1</td><td>1</td><td>Candidate</td></tr>
+<tr><td>S</td><td>0</td><td>0</td><td>1</td><td>Candidate</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Build the user profile:</b> Pasand ki hui items ko jodo: X + Y = [1+1, 0+1, 1+0] = [2,1,1]. |profile| = &radic;(4+1+1) = &radic;6 = 2.449.<div class="why">&#128161; User profile = user ki pasand ke features ka total.</div></div>
+<div class="stp"><b>Step 2 &mdash; Score P:</b> Dot = 2&times;1 + 1&times;0 + 1&times;1 = 3. |P| = &radic;2 = 1.414. cos = 3 / (2.449 &times; 1.414) = 3 / 3.464 = 0.866.</div>
+<div class="stp"><b>Step 3 &mdash; Score Q:</b> Dot = 2&times;0 + 1&times;1 + 1&times;0 = 1. |Q| = 1. cos = 1 / 2.449 = 0.408.</div>
+<div class="stp"><b>Step 4 &mdash; Score R:</b> Dot = 2 + 1 + 1 = 4. |R| = &radic;3 = 1.732. cos = 4 / (2.449 &times; 1.732) = 4 / 4.243 = 0.943.</div>
+<div class="stp"><b>Step 5 &mdash; Score S:</b> Dot = 0 + 0 + 1 = 1. |S| = 1. cos = 1 / 2.449 = 0.408.</div>
+<div class="stp"><b>Step 6 &mdash; Rank:</b> Bade score se chhote ki taraf: R (0.943), P (0.866), Q = S (0.408).</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Ranking: <b>R, P, then Q = S</b>. Content-based filtering needs no data of other users, but the user never gets a completely new type of item.</div>
+</div>
+</section><section class="topic" id="revision"><div class="topic-head"><span class="icon">📋</span><h2>6. Revision Table</h2></div><div class="card" style=""><h3>Quick Revision</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Core idea</th><th>Remember</th></tr><tr><td>NLP</td><td>Computer language samajhta hai</td><td>Tokenize, POS, parse, TF-IDF</td></tr><tr><td>Expert Systems</td><td>Expert ka knowledge rules me</td><td>KB + Inference + Explanation, CF</td></tr><tr><td>Computer Vision</td><td>Images se information</td><td>Pipeline, convolution, CNN</td></tr><tr><td>Robotics</td><td>Sense, Plan, Act</td><td>Kinematics, A* path planning</td></tr><tr><td>Recommendation</td><td>Pasand predict karna</td><td>Cosine similarity, cold start</td></tr></table></div></div></section></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>AI Unit 5 · Applications of AI</footer><script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('ai5-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('ai5-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+</script></body></html>

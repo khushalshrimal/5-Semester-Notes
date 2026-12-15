@@ -1,0 +1,616 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Artificial Intelligence Unit 2 — Knowledge Representation Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.sol-intro{font-family:var(--sans);font-size:14px;margin:6px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">AI Notes<small>Unit 2 · Knowledge Representation</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#kr">KR</a><a href="#kagent">KBA</a><a href="#pred">FOL</a><a href="#res">RES</a><a href="#rbs">RBS</a><a href="#fwd">FWD</a><a href="#bwd">BWD</a><a href="#fuzzy">FUZZ</a><a href="#revision">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"><div class="unit-label">Start</div><a href="#cover">Cover</a><div class="unit-label">Topics</div><a href="#kr">1. Introduction to Knowledge Representation</a><a href="#kagent">2. Knowledge Based Agents</a><a href="#pred">3. Predicate (First-Order) Logic</a><a href="#res">4. Resolution</a><a href="#rbs">5. Rule-Based System (Production System)</a><a href="#fwd">6. Forward Reasoning &amp; Conflict Resolution</a><a href="#bwd">7. Backward Reasoning &amp; Its Use</a><a href="#fuzzy">8. Introduction to Fuzzy Logic</a><a href="#revision">9. Revision Table</a></aside><main><section class="topic" id="cover"><div class="cover"><div class="sub">Definitions • Hinglish • Easy / Medium / Hard Examples • 6-Marks Ready</div><h1>ARTIFICIAL INTELLIGENCE</h1><div class="sub" style="color:var(--text-dim);font-weight:400;">Unit 2 · Knowledge Representation</div><div class="unitpills"><span>KR</span><span>Predicate Logic</span><span>Resolution</span><span>Rule-Based</span><span>Fuzzy Logic</span></div></div><div class="callout tip"><b>💡 How to use:</b> Har topic me pehle definition (6 marks), phir Hinglish, key points, aur Easy/Medium/Hard example.</div></section><section class="topic" id="kr"><div class="topic-head"><span class="icon">🧠</span><h2>1. Introduction to Knowledge Representation</h2><span class="topic-num">KR · Basics</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Knowledge Representation (KR)</b> is the part of AI that deals with how to store facts, rules and relationships about the world in a form that a computer can understand and use to think and take decisions. A good KR scheme has 4 qualities: <i>representational adequacy</i> (it can express all the knowledge we need), <i>inferential adequacy</i> (it can create new knowledge from old knowledge), <i>inferential efficiency</i> (reasoning is fast) and <i>acquisitional efficiency</i> (new knowledge is easy to add).</p><div class="callout intuition"><b>🗣️ Hinglish:</b> KR = duniya ki information ko aise format me likhna ki computer usse samajh bhi sake aur usse naya result nikal bhi sake. Jaise hum diary me likhte hain, par computer ke liye logic/rules/graph me.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Types of knowledge:</b> declarative (facts: "Delhi is a capital"), procedural (how to do: steps/rules), meta-knowledge (knowledge about knowledge), heuristic (thumb rules).</li><li><b>Techniques:</b> Logical (propositional/predicate), Semantic Networks, Frames, Production Rules.</li><li><b>Issues:</b> choosing granularity, representing exceptions, incomplete/uncertain knowledge, keeping KB consistent.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> KR ka matlab hai computer ko duniya ki baatein aise likh ke dena ki wo unhe store kare aur sochkar naya result nikaal sake. Jaise hum notebook me notes likhte hain, computer logic, graph ya rules me likhta hai. Achhi KR ke 4 gun hote hain: sab kuch express kar sake, naya knowledge nikaal sake, fast ho, aur naya knowledge add karna aasan ho.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Knowledge ke 4 type:</b> facts (declarative), kaise karna hai (procedural), knowledge ke baare me knowledge (meta), thumb rules (heuristic).</li><li><b>4 techniques:</b> Logic, Semantic Network, Frames, Production Rules.</li><li><b>Dikkat:</b> exceptions (penguin udta nahi) aur adhoori ya uncertain information.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Write the following fact and rule in First-Order Logic (FOL).</p><ul><li><b>Fact:</b> &quot;Ram is a student&quot;</li><li><b>Rule:</b> &quot;Every student studies&quot;</li><li><b>Find:</b> The FOL form of both</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Fact likho:</b> Ram ek particular insaan hai (constant) aur &quot;student&quot; uski property hai (predicate). To likho <code>Student(Ram)</code>.<div class="why">&#128161; Predicate ka format hamesha Property(Object) hota hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Rule likho:</b> &quot;Har&quot; ka matlab sabke liye, yaani &forall;. &quot;Student hai to padhta hai&quot; ek condition se result hai, to &rarr; lagao: <code>&forall;x Student(x) &rarr; Studies(x)</code>.<div class="why">&#128161; &forall; ke saath hamesha &rarr; lagta hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Bonus check:</b> Rule me x = Ram rakho to <code>Student(Ram) &rarr; Studies(Ram)</code> milta hai. Fact se Student(Ram) sach hai, to <code>Studies(Ram)</code> bhi sach hai.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Fact: <code>Student(Ram)</code>. Rule: <code>&forall;x Student(x) &rarr; Studies(x)</code>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Represent the same knowledge using 4 different techniques.</p><ul><li><b>Knowledge:</b> Ram is a student and his age is 20</li><li><b>Techniques:</b> Logic, Semantic Network, Frame, Production Rule</li><li><b>Find:</b> The representation of Ram in each technique</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Pehle knowledge todo:</b> Isme 2 baatein hain: (1) Ram student hai, (2) Ram ki age 20 hai.<div class="why">&#128161; Pehle facts alag-alag kar lo, phir har technique me wahi facts likhne hain.</div></div>
+<div class="stp"><b>Step 2 &mdash; Logic:</b> Har fact ek predicate banta hai: <code>Student(Ram)</code>, <code>Age(Ram,20)</code>.<div class="why">&#128161; Logic me facts ko Predicate(object, value) ki tarah likhte hain.</div></div>
+<div class="stp"><b>Step 3 &mdash; Semantic network:</b> Ek graph banao: node Ram se link <code>is-a</code> lagake node Student, aur link <code>age</code> lagake node 20. Yaani Ram --is-a--&gt; Student, Ram --age--&gt; 20.<div class="why">&#128161; Semantic net me objects nodes hote hain aur unke relation labelled links.</div></div>
+<div class="stp"><b>Step 4 &mdash; Frame:</b> Ram ke liye ek frame banao: <code>Ram { type: Student, age: 20 }</code>.<div class="why">&#128161; Frame me ek object ke slots (type, age) aur unki values hoti hain, jaise form bharna.</div></div>
+<div class="stp"><b>Step 5 &mdash; Production rule:</b> Knowledge ko IF-THEN me likho: <code>IF Student(x) THEN HasIDCard(x)</code>.<div class="why">&#128161; Rule se hum naya knowledge (ID card) nikaal sakte hain.</div></div>
+<div class="stp"><b>Step 6 &mdash; Compare karo:</b> Chaaron me knowledge same hai, bas likhne ka shape alag hai. Jo kaam ke liye fit ho wahi technique chuno.</div>
+<div class="table-wrap"><table><tr><th>Technique</th><th>Idea</th><th>Example</th></tr><tr><td>Logic</td><td>Facts &amp; rules in formal syntax</td><td>Bird(x) &rarr; CanFly(x)</td></tr><tr><td>Semantic Net</td><td>Nodes + labelled links (graph)</td><td>Tweety --is-a--&gt; Bird</td></tr><tr><td>Frames</td><td>Object with slots &amp; values</td><td>Car{wheels:4, fuel:petrol}</td></tr><tr><td>Production rules</td><td>IF-THEN rules</td><td>IF fever THEN take rest</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Ram ka knowledge Logic, Semantic net, Frame aur Rule chaaron me likha ja sakta hai (upar ki table dekho).</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Study the semantic network (inheritance and exception) and answer the questions about Tweety.</p><ul><li><b>Animal:</b> can Breathe</li><li><b>Bird</b> is-a Animal: has Wings, can Fly (default)</li><li><b>Penguin</b> is-a Bird: can NOT Fly (exception)</li><li><b>Tweety</b> instance-of Penguin</li><li><b>Find:</b> Can Tweety fly? Does Tweety breathe?</li></ul></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 352" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="180" y="10" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="245.0" y="36.0" text-anchor="middle" style="font-size:13px">Animal</text><rect x="180" y="100" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="245.0" y="126.0" text-anchor="middle" style="font-size:13px">Bird</text><rect x="180" y="190" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="245.0" y="216.0" text-anchor="middle" style="font-size:13px">Penguin</text><rect x="180" y="278" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="245.0" y="304.0" text-anchor="middle" style="font-size:13px">Tweety</text><line x1="245" y1="100" x2="245" y2="54" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="263.0" y="72.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">is-a</text><line x1="245" y1="190" x2="245" y2="144" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="263.0" y="162.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">is-a</text><line x1="245" y1="278" x2="245" y2="234" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="279.0" y="251.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">instance-of</text><rect x="370" y="14" width="170" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="455.0" y="36.0" text-anchor="middle" style="font-size:13px">can: Breathe</text><rect x="370" y="92" width="170" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="455.0" y="118.0" text-anchor="middle" style="font-size:13px">has: Wings</text><text x="455.0" y="134.0" text-anchor="middle" style="font-size:13px">can: Fly (default)</text><rect x="370" y="194" width="170" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="455.0" y="216.0" text-anchor="middle" style="font-size:13px">can: NOT Fly (exception)</text><line x1="310" y1="32" x2="370" y2="32" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="310" y1="122" x2="370" y2="122" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="310" y1="212" x2="370" y2="212" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="280" y="345" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">Tweety: Fly ka jawab Penguin pe hi mil jata hai, Bird ka default ignore</text></svg></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Tweety se start karo:</b> Hamesha sabse neeche (jis object ke baare me poocha hai) se start karo. Tweety ek Penguin hai.<div class="why">&#128161; Search neeche se upar jaata hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Fly ka answer dhundo:</b> Penguin ke paas likha hai <b>Cannot Fly</b>. Jawab mil gaya, to yahin ruk jao.<div class="why">&#128161; Jo information object ke sabse paas ho wahi sabse specific hoti hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Bird ka default ignore karo:</b> Bird ke paas default <b>Fly</b> likha hai, par Penguin wali information usse upar chalti hai (exception ne default ko override kar diya).<div class="why">&#128161; Isi ko non-monotonic reasoning kehte hain: pehle jo default conclusion tha wo naye fact se badal jaata hai.</div></div>
+<div class="stp"><b>Step 4 &mdash; Breathe ka answer dhundo:</b> Tweety me, Penguin me, Bird me Breathe nahi likha. Upar Animal me mila: can Breathe. Ye <b>inheritance</b> hai (upar wale ki properties neeche ko milti hain). Wings bhi Bird se inherit hue.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Tweety <b>nahi ud sakta</b> (Penguin ka exception), par saans leta hai (Animal se) aur uske Wings hain (Bird se).</div>
+</div>
+</section><section class="topic" id="kagent"><div class="topic-head"><span class="icon">🤖</span><h2>2. Knowledge Based Agents</h2><span class="topic-num">KR · Agents</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>knowledge-based agent</b> is an agent that keeps a <i>Knowledge Base (KB)</i> (a collection of sentences written in a formal language) and an <i>inference engine</i> to draw conclusions from it. Every time it gets a percept, it first <b>TELLs</b> the KB what it sensed, then <b>ASKs</b> the KB which action to take, and finally <b>TELLs</b> the KB which action it performed. It can be described at the <i>knowledge level</i>, that is, by what it knows, without worrying about how it is built.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Ye agent apne dimaag (KB) me facts rakhta hai. Naya percept aaye to KB me daalta hai (TELL), phir KB se poochta hai kya karun (ASK), aur inference engine se answer nikalta hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Components:</b> Knowledge Base + Inference Engine (domain-independent algorithm).</li><li><b>Loop:</b> TELL(percept) &rarr; ASK(action) &rarr; TELL(action).</li><li><b>Approaches:</b> declarative (tell facts) vs procedural (hard-code behaviour).</li><li>Example environment: Wumpus World.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Knowledge-based agent ke paas ek dimaag jaisa KB hota hai jisme facts aur rules rakhe hote hain. Naya percept aaye to wo pehle KB ko batata hai (TELL), phir poochta hai ab kya karun (ASK), aur jo action kiya wo bhi KB ko batata hai. Inference engine KB se naya knowledge nikaalta hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>2 parts:</b> Knowledge Base + Inference Engine.</li><li><b>Loop:</b> TELL(percept) &rarr; ASK(action) &rarr; TELL(action).</li><li><b>Wumpus World</b> isko samajhne ka classic example hai.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> An agent has a percept and a KB rule. What will the agent do?</p><ul><li><b>Percept:</b> &quot;It is raining&quot;</li><li><b>KB rule:</b> Rain &rarr; ground wet</li><li><b>Find:</b> What the agent infers and which action it takes</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; TELL:</b> Agent percept ko KB me daalta hai: <code>Rain</code>.<div class="why">&#128161; Naya percept pehle KB me jaata hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Inference:</b> Inference engine rule <code>Rain &rarr; ground wet</code> dekhta hai. Rain KB me hai, to rule lag gaya aur naya fact mila: ground wet.<div class="why">&#128161; Ye hai KB se naya knowledge nikalna.</div></div>
+<div class="stp"><b>Step 3 &mdash; ASK / Action:</b> Agent KB se poochta hai ab kya karun? Ground wet hai, to jawab: umbrella lo.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Agent infer karta hai ki ground wet hai aur umbrella leta hai.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In the Wumpus World, the agent receives a percept. What conclusion will it draw?</p><ul><li><b>Agent position:</b> square (2,1)</li><li><b>Percept:</b> Breeze at (2,1)</li><li><b>KB rule:</b> <code>Breeze(x,y) &rarr; Pit in an adjacent square</code></li><li><b>Already known:</b> (1,1) is safe</li><li><b>Find:</b> Where the Pit can be and what the agent should do</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 600 190" style="width:100%;max-width:600px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="60" width="100" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="60.0" y="94.0" text-anchor="middle" style="font-size:13px">Environment</text><rect x="270" y="20" width="170" height="140" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="355.0" y="94.0" text-anchor="middle" style="font-size:13px"></text><text x="355" y="48" text-anchor="middle" style="font-size:12px;fill:var(--accent);font-weight:700">Knowledge-Based Agent</text><rect x="285" y="60" width="140" height="38" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="355.0" y="75.5" text-anchor="middle" style="font-size:12px">Knowledge Base</text><text x="355.0" y="90.5" text-anchor="middle" style="font-size:12px">(facts + rules)</text><rect x="285" y="108" width="140" height="38" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="355.0" y="131.0" text-anchor="middle" style="font-size:12px">Inference Engine</text><line x1="110" y1="80" x2="270" y2="80" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="190.0" y="72.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">1. Percept &rarr; TELL</text><line x1="270" y1="110" x2="110" y2="110" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="190.0" y="126.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">3. Action &larr; ASK</text><line x1="355" y1="98" x2="355" y2="108" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="355" y="180" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">TELL(percept) &rarr; ASK(action) &rarr; TELL(action)</text></svg></div>
+<div class="stp"><b>Step 1 &mdash; Agent ka loop yaad karo:</b> Har baar: percept &rarr; TELL, phir ASK, phir action &rarr; TELL. Diagram me yahi loop hai.<div class="why">&#128161; Ye loop har knowledge-based agent ka base hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; TELL:</b> Percept mila: (2,1) par Breeze. Agent KB me likhta hai <code>Breeze(2,1)</code>.</div>
+<div class="stp"><b>Step 3 &mdash; Rule lagao:</b> KB rule kehta hai: Breeze ka matlab aas-paas koi Pit hai. (2,1) ke aas-paas squares: (1,1), (3,1), (2,2).<div class="why">&#128161; Neighbours hamesha upar, neeche, left, right ke squares hote hain.</div></div>
+<div class="stp"><b>Step 4 &mdash; ASK:</b> Agent poochta hai: kahan jaana safe hai aur kahan nahi?</div>
+<div class="stp"><b>Step 5 &mdash; Inference:</b> (1,1) pehle se safe hai, to Pit uske baaki neighbours (2,2) ya (3,1) me hai. Pakka nahi pata kaunsa, par dono khatarnak maane jayenge.<div class="why">&#128161; Ek square ko hata do (safe), to bache hue me pit hona hi chahiye.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Pit <b>(2,2) ya (3,1)</b> me hai. Agent in dono unsafe squares ko avoid karega aur known safe squares se aage badhega.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In a 4x4 Wumpus grid, use the percepts below to find whether (2,2) is safe, and locate the Pit and the Wumpus.</p><ul><li><b>Start:</b> (1,1), which is safe</li><li><b>(1,1):</b> no percept</li><li><b>(2,1):</b> Breeze only (no Stench)</li><li><b>(1,2):</b> Stench only (no Breeze)</li><li><b>Rules:</b> Breeze &rarr; Pit in an adjacent square. Stench &rarr; Wumpus in an adjacent square. No Breeze &rarr; no Pit in adjacent squares. No Stench &rarr; no Wumpus in adjacent squares.</li><li><b>Find:</b> Is (2,2) safe? Where are the Pit and the Wumpus?</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; (1,1) ka percept:</b> (1,1) par koi percept nahi mila. Matlab uske neighbours (1,2) aur (2,1) me na Pit hai na Wumpus. Dono safe.<div class="why">&#128161; &quot;Kuch nahi mila&quot; bhi information hai, isse neighbours safe ho jaate hain.</div></div>
+<div class="stp"><b>Step 2 &mdash; (2,1) par Breeze:</b> (2,1) par gaye, Breeze mili. Iske neighbours: (1,1), (2,2), (3,1). (1,1) safe hai, to Pit <b>(2,2) ya (3,1)</b> me hai.</div>
+<div class="stp"><b>Step 3 &mdash; (1,2) par Stench:</b> Wapas (1,1) se (1,2) gaye, Stench mili. Neighbours: (1,1), (2,2), (1,3). (1,1) safe hai, to Wumpus <b>(1,3) ya (2,2)</b> me hai.</div>
+<div class="stp"><b>Step 4 &mdash; (1,2) par Breeze nahi thi:</b> Agar (2,2) me Pit hota to (1,2) par bhi Breeze aati. Breeze nahi aayi, to (2,2) me Pit nahi hai. Pehle Pit (2,2) ya (3,1) tha, ab bacha <b>(3,1)</b>.<div class="why">&#128161; Isko elimination kehte hain: ek option galat nikla, to doosra sahi.</div></div>
+<div class="stp"><b>Step 5 &mdash; (2,1) par Stench nahi thi:</b> Agar (2,2) me Wumpus hota to (2,1) par Stench aati. Stench nahi aayi, to (2,2) me Wumpus nahi. Pehle Wumpus (1,3) ya (2,2) tha, ab bacha <b>(1,3)</b>.</div>
+<div class="stp"><b>Step 6 &mdash; (2,2) check karo:</b> Pit (3,1) me hai aur Wumpus (1,3) me, to (2,2) me na Pit hai na Wumpus. Safe hai.</div>
+<p class="muted">Final grid (deduction ke baad):</p>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 380 310" style="width:100%;max-width:380px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="20" y="212" width="84" height="60" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="62.0" y="238.5" text-anchor="middle" style="font-size:12px">A  start</text><text x="62.0" y="253.5" text-anchor="middle" style="font-size:12px">safe</text><text x="62" y="225" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(1,1)</text><rect x="108" y="212" width="84" height="60" rx="6" style="fill:var(--tip-bg);stroke:var(--accent-3);stroke-width:1.6"/><text x="150.0" y="246.0" text-anchor="middle" style="font-size:12px">Breeze</text><text x="150" y="225" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(2,1)</text><rect x="196" y="212" width="84" height="60" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="238.0" y="238.5" text-anchor="middle" style="font-size:12px">PIT</text><text x="238.0" y="253.5" text-anchor="middle" style="font-size:12px">(deduced)</text><text x="238" y="225" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(3,1)</text><rect x="284" y="212" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="326.0" y="246.0" text-anchor="middle" style="font-size:12px">(4,1)</text><rect x="20" y="146" width="84" height="60" rx="6" style="fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.6"/><text x="62.0" y="180.0" text-anchor="middle" style="font-size:12px">Stench</text><text x="62" y="159" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(1,2)</text><rect x="108" y="146" width="84" height="60" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="150.0" y="172.5" text-anchor="middle" style="font-size:12px">SAFE</text><text x="150.0" y="187.5" text-anchor="middle" style="font-size:12px">(deduced)</text><text x="150" y="159" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(2,2)</text><rect x="196" y="146" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="238.0" y="180.0" text-anchor="middle" style="font-size:12px">(3,2)</text><rect x="284" y="146" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="326.0" y="180.0" text-anchor="middle" style="font-size:12px">(4,2)</text><rect x="20" y="80" width="84" height="60" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="62.0" y="106.5" text-anchor="middle" style="font-size:12px">WUMPUS</text><text x="62.0" y="121.5" text-anchor="middle" style="font-size:12px">(deduced)</text><text x="62" y="93" text-anchor="middle" style="font-size:9px;fill:var(--text-dim);">(1,3)</text><rect x="108" y="80" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="150.0" y="114.0" text-anchor="middle" style="font-size:12px">(2,3)</text><rect x="196" y="80" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="238.0" y="114.0" text-anchor="middle" style="font-size:12px">(3,3)</text><rect x="284" y="80" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="326.0" y="114.0" text-anchor="middle" style="font-size:12px">(4,3)</text><rect x="20" y="14" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="62.0" y="48.0" text-anchor="middle" style="font-size:12px">(1,4)</text><rect x="108" y="14" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="150.0" y="48.0" text-anchor="middle" style="font-size:12px">(2,4)</text><rect x="196" y="14" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="238.0" y="48.0" text-anchor="middle" style="font-size:12px">(3,4)</text><rect x="284" y="14" width="84" height="60" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="326.0" y="48.0" text-anchor="middle" style="font-size:12px">(4,4)</text><text x="190" y="284" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Breeze (2,1) + no breeze (1,2) &rArr; pit (3,1)</text><text x="190" y="300" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Stench (1,2) + no stench (2,1) &rArr; Wumpus (1,3)</text></svg></div>
+<div class="table-wrap"><table><tr><th>Square</th><th>Percept / Result</th><th>Matlab</th></tr><tr><td>(1,1)</td><td>Kuch nahi, start yahin</td><td>Safe</td></tr><tr><td>(2,1)</td><td>Breeze</td><td>Aas-paas pit hai</td></tr><tr><td>(1,2)</td><td>Stench</td><td>Aas-paas Wumpus hai</td></tr><tr><td>(2,2)</td><td>Deduction se</td><td>Safe (na pit, na Wumpus)</td></tr><tr><td>(3,1)</td><td>Deduction se</td><td>Pit</td></tr><tr><td>(1,3)</td><td>Deduction se</td><td>Wumpus</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> (2,2) <b>safe</b> hai, wahan jao. Pit (3,1) me hai aur Wumpus (1,3) me.</div>
+</div>
+</section><section class="topic" id="pred"><div class="topic-head"><span class="icon">∀</span><h2>3. Predicate (First-Order) Logic</h2><span class="topic-num">KR · Logic</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Predicate logic (FOL)</b> is an improved form of propositional logic. Along with simple statements, it also uses <i>objects (constants), variables, predicates, functions</i> and <i>quantifiers</i> (&forall; means "for all", &exist; means "there exists"), so it can describe objects and the relations between them. Syntax: Term (constant/variable/function), Atomic sentence = Predicate(terms), and Complex sentences are made by joining them with &not;, &and;, &or;, &rarr;, &harr; and quantifiers.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Propositional logic me "Ram aur Shyam dono padhte hain" ko alag-alag symbols lagte. FOL me Studies(x) likh ke ek hi baar me "sab" ya "koi ek" bol sakte hain, quantifier se.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>&forall;x P(x)</b>: P is true for all x. Usually with &rarr;: <code>&forall;x (Man(x) &rarr; Mortal(x))</code>.</li><li><b>&exist;x P(x)</b>: some x exists. Usually with &and;: <code>&exist;x (Cat(x) &and; Black(x))</code>.</li><li>Negation: &not;&forall;x P &equiv; &exist;x &not;P; &not;&exist;x P &equiv; &forall;x &not;P.</li><li>Common mistake: &forall; with &and; and &exist; with &rarr; (wrong).</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Predicate logic me hum cheezein (objects) aur unke beech ka relation likhte hain, jaise Loves(Ram,Sita). Quantifier &forall; ka matlab hai sabke liye, &exist; ka matlab hai kam se kam ek ke liye. Isse sab students ya koi ek student jaisi baat ek line me likh sakte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Yaad rakho:</b> &forall; ke saath hamesha &rarr; lagta hai, &exist; ke saath hamesha &and; lagta hai.</li><li><b>Negation:</b> &not;&forall; = &exist;&not; aur &not;&exist; = &forall;&not;.</li><li><b>Quantifier ka order matter karta hai</b> (neeche hard example me dekho).</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Using the two statements, prove that Socrates is mortal.</p><ul><li><b>Statement 1:</b> All men are mortal</li><li><b>Statement 2:</b> Socrates is a man</li><li><b>Prove:</b> Mortal(Socrates)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Statement 1 ko FOL me likho:</b> &quot;Sab&quot; = &forall;, to <code>&forall;x Man(x) &rarr; Mortal(x)</code>.</div>
+<div class="stp"><b>Step 2 &mdash; Statement 2 ko FOL me likho:</b> <code>Man(Socrates)</code>.</div>
+<div class="stp"><b>Step 3 &mdash; x ki jagah Socrates rakho:</b> Rule sabke liye hai, to Socrates ke liye bhi sach hai: <code>Man(Socrates) &rarr; Mortal(Socrates)</code>.<div class="why">&#128161; Ise Universal Instantiation kehte hain.</div></div>
+<div class="stp"><b>Step 4 &mdash; Modus Ponens:</b> Man(Socrates) sach hai aur Man(Socrates) &rarr; Mortal(Socrates) sach hai, to <code>Mortal(Socrates)</code> sach hai.<div class="why">&#128161; Modus Ponens: agar A sach hai aur A &rarr; B sach hai, to B sach hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> <code>Mortal(Socrates)</code> prove ho gaya.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Convert the following English sentences into FOL.</p><ul><li>1. Every student likes pizza</li><li>2. Some student failed</li><li>3. No student is lazy</li><li>4. Ram has a brother</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Sentence 1: Every student likes pizza:</b> &quot;Every&quot; matlab &forall;. Student ko condition banao aur Likes ko result: <code>&forall;x Student(x) &rarr; Likes(x,Pizza)</code>.<div class="why">&#128161; &forall; ke saath &rarr; lagta hai. Agar &and; lagate to matlab hota duniya ki har cheez student hai, jo galat hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Sentence 2: Some student failed:</b> &quot;Some&quot; matlab &exist;. Ek aisa x jo student bhi hai aur failed bhi: <code>&exist;x Student(x) &and; Failed(x)</code>.<div class="why">&#128161; &exist; ke saath &and; lagta hai. Agar &rarr; lagate to koi non-student bhi sentence ko sach bana deta.</div></div>
+<div class="stp"><b>Step 3 &mdash; Sentence 3: No student is lazy:</b> Matlab har student lazy nahi hai: <code>&forall;x Student(x) &rarr; &not;Lazy(x)</code>.<div class="why">&#128161; Ye bhi bol sakte ho: &not;&exist;x Student(x) &and; Lazy(x) (koi lazy student exist nahi karta). Dono same hain.</div></div>
+<div class="stp"><b>Step 4 &mdash; Sentence 4: Ram has a brother:</b> Ram ka koi ek brother hai: <code>&exist;x Brother(x,Ram)</code>.</div>
+<div class="stp"><b>Step 5 &mdash; Check karo:</b> &forall; ke saath &rarr; aur &exist; ke saath &and; lagaya, to chaaron sahi hain.</div>
+<div class="table-wrap"><table><tr><th>English</th><th>FOL</th></tr><tr><td>Every student likes pizza</td><td>&forall;x Student(x) &rarr; Likes(x,Pizza)</td></tr><tr><td>Some student failed</td><td>&exist;x Student(x) &and; Failed(x)</td></tr><tr><td>No student is lazy</td><td>&forall;x Student(x) &rarr; &not;Lazy(x)</td></tr><tr><td>Ram has a brother</td><td>&exist;x Brother(x,Ram)</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Final FOL upar ki table me diya hai.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> There are two parts. In Part A, understand the order of quantifiers. In Part B, prove the result using a chain of rules.</p><ul><li><b>Part A:</b> Write in FOL: (a) &quot;Everyone loves someone&quot; (b) &quot;Someone is loved by all&quot;. Then state the difference between them.</li><li><b>Part B facts:</b> <code>&forall;x (Dog(x) &rarr; Animal(x))</code>, <code>&forall;x (Animal(x) &rarr; Mortal(x))</code>, <code>Dog(Tommy)</code></li><li><b>Part B prove:</b> <code>Mortal(Tommy)</code></li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Part A (a) likho:</b> &quot;Everyone&quot; pehle aata hai, to &forall;x pehle. Phir &quot;loves someone&quot;: <code>&forall;x &exist;y Loves(x,y)</code>. Matlab har insaan kisi na kisi ko love karta hai, aur har ek ka y alag ho sakta hai.<div class="why">&#128161; Jo quantifier pehle likha hota hai wahi pehle choose hota hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Part A (b) likho:</b> Pehle ek y chuno jise sab love karte hain: <code>&exist;y &forall;x Loves(x,y)</code>. Matlab ek hi insaan hai jise sab love karte hain (jaise celebrity).</div>
+<div class="stp"><b>Step 3 &mdash; Example se farak dekho:</b> Maan lo sirf Ram aur Sita hain: Ram love karta hai Sita ko, Sita love karti hai Ram ko. (a) sach hai, kyunki dono kisi ko love karte hain. (b) jhoot hai, kyunki koi ek bhi aisa nahi jise dono love karte hon.</div>
+<div class="stp"><b>Step 4 &mdash; Part A ka nateeja:</b> (b) sach ho to (a) automatically sach hota hai, par (a) sach hone se (b) sach nahi hota. Yaani (b) zyada strong hai.<div class="why">&#128161; Order badalne se matlab badal jaata hai, isliye &forall; aur &exist; ka order dhyan se likho.</div></div>
+<div class="stp"><b>Step 5 &mdash; Part B: pehla rule Tommy par lagao:</b> Rule 1 me x = Tommy rakho (Universal Instantiation): <code>Dog(Tommy) &rarr; Animal(Tommy)</code>. Dog(Tommy) given hai, to Modus Ponens se <code>Animal(Tommy)</code>.</div>
+<div class="stp"><b>Step 6 &mdash; Part B: doosra rule Tommy par lagao:</b> Rule 2 me x = Tommy rakho: <code>Animal(Tommy) &rarr; Mortal(Tommy)</code>. Animal(Tommy) abhi mila hai, to Modus Ponens se <code>Mortal(Tommy)</code>.<div class="why">&#128161; Pehle result (Animal) ko agle step me fact ki tarah use kiya, isko chain kehte hain.</div></div>
+<div class="table-wrap"><table><tr><th>Sentence</th><th>FOL</th><th>Matlab (Hinglish)</th></tr><tr><td>Everyone loves someone</td><td>&forall;x &exist;y Loves(x,y)</td><td>Har insaan kisi na kisi ko love karta hai (har ek ka alag ho sakta hai)</td></tr><tr><td>Someone is loved by all</td><td>&exist;y &forall;x Loves(x,y)</td><td>Ek hi insaan hai jise sab love karte hain (jaise celebrity)</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Part A: &forall;x&exist;y Loves(x,y) kamzor hai, &exist;y&forall;x Loves(x,y) strong hai. Part B: <code>Mortal(Tommy)</code> prove hua.</div>
+</div>
+</section><section class="topic" id="res"><div class="topic-head"><span class="icon">⚔️</span><h2>4. Resolution</h2><span class="topic-num">KR · Inference</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Resolution</b> is an inference rule that is <i>sound</i> (it never gives a wrong answer) and <i>refutation-complete</i> (if the goal really follows from the KB, it can always prove it by finding a contradiction). When two clauses contain opposite literals (like P and &not;P), we cancel them and join the remaining parts to make a new clause called the <i>resolvent</i>. To prove a goal <i>G</i> from the KB, we add <b>&not;G</b> (the opposite of the goal) to the KB, convert everything into <b>CNF clauses</b> and keep resolving. If we get the <b>empty clause</b> (a contradiction), then G is proved. This is called <i>proof by refutation</i>. In FOL, literals are matched using <b>unification</b>.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Resolution = "contradiction se proof". Goal ka ulta maan lo, aur agar andar se galti (empty clause) nikal aaye to goal sach tha.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Steps to CNF:</b> 1) remove &rarr;/&harr; 2) push &not; inward 3) standardize variable names 4) Skolemize (replace &exist; by constant/function) 5) drop &forall; 6) distribute &or; over &and;.</li><li><b>Resolution rule:</b> (A &or; B), (&not;A &or; C) &vdash; (B &or; C).</li><li><b>Unification:</b> find substitution making two literals identical, e.g. Loves(x,Ram) &amp; Loves(Sita,y) &rarr; {x/Sita, y/Ram}.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Resolution ek proof ka tarika hai jisme hum ulta maan lete hain. Jo prove karna hai uska opposite KB me daalo, phir clauses ko jodkar (opposite literals cancel karke) naya clause banao. Agar khali clause [ ] mil gaya, matlab contradiction aa gaya, to original goal sach tha.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Flow:</b> sab kuch CNF me badlo &rarr; goal negate karke add karo &rarr; resolve karo &rarr; [ ] aaya to proved.</li><li><b>CNF steps:</b> &rarr; hatao, &not; andar lao, &exist; ko Skolem se hatao, &forall; hatao, &or; ko distribute karo.</li><li><b>Unification:</b> variable ko aisi value do ki dono literals bilkul same ho jayen.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Prove using resolution that Q is true.</p><ul><li><b>KB:</b> <code>P &or; Q</code> and <code>&not;P</code></li><li><b>Goal:</b> Q</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Goal ka ulta add karo:</b> Goal Q hai, to <code>&not;Q</code> ko KB me daalo.<div class="why">&#128161; Resolution me hum goal ko galat maan ke contradiction dhundte hain.</div></div>
+<div class="stp"><b>Step 2 &mdash; P wale clauses resolve karo:</b> <code>P &or; Q</code> me P hai aur <code>&not;P</code> me &not;P hai. Dono opposite hain, to cancel ho jaate hain. Bachta hai <code>Q</code>.</div>
+<div class="stp"><b>Step 3 &mdash; Q aur &not;Q resolve karo:</b> Q aur &not;Q opposite hain, cancel hone par kuch nahi bachta. Ye khali clause <b>[ ]</b> hai.<div class="why">&#128161; Khali clause = contradiction.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Contradiction mil gaya, to goal <b>Q proved</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Using the resolution method, prove that Socrates is mortal.</p><ul><li><b>KB:</b> All men are mortal. Socrates is a man.</li><li><b>Prove:</b> <code>Mortal(Socrates)</code></li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; FOL me likho:</b> <code>&forall;x Man(x) &rarr; Mortal(x)</code> aur <code>Man(Socrates)</code>. Goal: <code>Mortal(Socrates)</code>.</div>
+<div class="stp"><b>Step 2 &mdash; CNF me badlo:</b> A &rarr; B ko &not;A &or; B likhte hain, aur &forall; hata dete hain. C1: <code>&not;Man(x) &or; Mortal(x)</code>, C2: <code>Man(Socrates)</code>.<div class="why">&#128161; CNF me sirf OR se jude literals hote hain, &rarr; nahi hota.</div></div>
+<div class="stp"><b>Step 3 &mdash; Goal ka ulta add karo:</b> C3: <code>&not;Mortal(Socrates)</code>.</div>
+<div class="stp"><b>Step 4 &mdash; C1 aur C2 resolve karo:</b> C1 me <code>&not;Man(x)</code> hai, C2 me <code>Man(Socrates)</code>. Pehle x = Socrates rakho (unification), phir ye cancel ho jaate hain. Bachta hai C4: <code>Mortal(Socrates)</code>.</div>
+<div class="stp"><b>Step 5 &mdash; C4 aur C3 resolve karo:</b> <code>Mortal(Socrates)</code> aur <code>&not;Mortal(Socrates)</code> opposite hain, cancel hone par khali clause <b>[ ]</b> milta hai.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 250" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="10" width="190" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="105.0" y="34.0" text-anchor="middle" style="font-size:12px">&not;Man(x) &or; Mortal(x)</text><rect x="230" y="10" width="130" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="295.0" y="34.0" text-anchor="middle" style="font-size:12px">Man(Socrates)</text><rect x="390" y="10" width="160" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="470.0" y="34.0" text-anchor="middle" style="font-size:12px">&not;Mortal(Socrates)</text><line x1="105" y1="50" x2="200" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="122.5" y="73.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">{x/Socrates}</text><line x1="295" y1="50" x2="230" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="120" y="100" width="200" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="220.0" y="124.0" text-anchor="middle" style="font-size:12px">Mortal(Socrates)</text><line x1="220" y1="140" x2="300" y2="190" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="470" y1="50" x2="330" y2="190" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="250" y="190" width="100" height="44" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="300.0" y="208.5" text-anchor="middle" style="font-size:12px">[ ] empty</text><text x="300.0" y="223.5" text-anchor="middle" style="font-size:12px">PROVED</text></svg></div>
+<div class="table-wrap"><table><tr><th>Clause</th><th>Symbols</th><th>Matlab</th><th>Kaise mila</th></tr><tr><td>C1</td><td>&not;Man(x) &or; Mortal(x)</td><td>Har insaan mortal hai</td><td>Premise</td></tr><tr><td>C2</td><td>Man(Socrates)</td><td>Socrates insaan hai</td><td>Premise</td></tr><tr><td>C3</td><td>&not;Mortal(Socrates)</td><td>Socrates mortal nahi hai</td><td>Goal ka ulta</td></tr><tr><td>C4</td><td>Mortal(Socrates)</td><td>Socrates mortal hai</td><td>C1 + C2, x = Socrates</td></tr><tr><td>[ ]</td><td>Khali clause</td><td>Contradiction, to goal proved</td><td>C4 + C3</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Contradiction mil gaya, to <code>Mortal(Socrates)</code> <b>proved</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Prove using resolution that Ravi studies some subject.</p><ul><li><b>Statement 1:</b> Every student likes some subject.</li><li><b>Statement 2:</b> Ravi is a student.</li><li><b>Statement 3:</b> If x likes a subject y, then x studies y.</li><li><b>Prove:</b> <code>&exist;z Studies(Ravi,z)</code></li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; FOL me likho:</b> S1: <code>&forall;x Student(x) &rarr; &exist;y (Subject(y) &and; Likes(x,y))</code>. S2: <code>Student(Ravi)</code>. S3: <code>&forall;x&forall;y (Likes(x,y) &and; Subject(y) &rarr; Studies(x,y))</code>.</div>
+<div class="stp"><b>Step 2 &mdash; Skolemize karo:</b> S1 me &exist;y hai, aur wo &forall;x ke andar hai. Kaunsa subject pasand hai wo har student ke liye alag ho sakta hai, to y ko <code>f(x)</code> se badlo. Ab S1 ban gaya: Student(x) &rarr; Subject(f(x)) &and; Likes(x,f(x)).<div class="why">&#128161; Skolem function f(x) matlab &quot;x ka jo bhi pasandida subject ho&quot;.</div></div>
+<div class="stp"><b>Step 3 &mdash; CNF clauses banao:</b> S1 ko &and; par todne se C1: <code>&not;Student(x) &or; Subject(f(x))</code> aur C2: <code>&not;Student(x) &or; Likes(x,f(x))</code>. S2 se C3: <code>Student(Ravi)</code>. S3 se C4: <code>&not;Likes(x,y) &or; &not;Subject(y) &or; Studies(x,y)</code>.</div>
+<div class="stp"><b>Step 4 &mdash; Goal ka ulta add karo:</b> Goal &exist;z Studies(Ravi,z) ka ulta hai &forall;z &not;Studies(Ravi,z). C5: <code>&not;Studies(Ravi,z)</code>.<div class="why">&#128161; &not;&exist; = &forall;&not;, isliye z variable hi rehta hai.</div></div>
+<div class="stp"><b>Step 5 &mdash; C3 se C1 aur C2 resolve karo:</b> C3 (Student(Ravi)) aur C1 me x = Ravi rakho, to C6: <code>Subject(f(Ravi))</code>. C3 aur C2 se C7: <code>Likes(Ravi,f(Ravi))</code>.</div>
+<div class="stp"><b>Step 6 &mdash; C4 ko C7 aur C6 se resolve karo:</b> C4 me x = Ravi, y = f(Ravi) rakho. C7 se Likes wala literal cancel hua, C8: <code>&not;Subject(f(Ravi)) &or; Studies(Ravi,f(Ravi))</code>. Phir C6 se Subject wala cancel hua, C9: <code>Studies(Ravi,f(Ravi))</code>.</div>
+<div class="stp"><b>Step 7 &mdash; C9 aur C5 resolve karo:</b> C5 me z = f(Ravi) rakho (unification). <code>Studies(Ravi,f(Ravi))</code> aur <code>&not;Studies(Ravi,f(Ravi))</code> cancel hote hain, khali clause <b>[ ]</b> milta hai.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 640 380" style="width:100%;max-width:640px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="10" width="170" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="95.0" y="31.0" text-anchor="middle" style="font-size:11px">C3: Student(Ravi)</text><rect x="200" y="10" width="200" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="300.0" y="31.0" text-anchor="middle" style="font-size:11px">C1: &not;St(x)&or;Sub(f(x))</text><rect x="420" y="10" width="210" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="525.0" y="31.0" text-anchor="middle" style="font-size:11px">C2: &not;St(x)&or;Likes(x,f(x))</text><line x1="95" y1="44" x2="160" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="300" y1="44" x2="190" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="80" y="92" width="210" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="185.0" y="113.0" text-anchor="middle" style="font-size:11px">C6: Subject(f(Ravi))</text><line x1="95" y1="44" x2="430" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="520" y1="44" x2="480" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="360" y="92" width="230" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="475.0" y="113.0" text-anchor="middle" style="font-size:11px">C7: Likes(Ravi,f(Ravi))</text><rect x="330" y="170" width="300" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="480.0" y="191.0" text-anchor="middle" style="font-size:11px">C4: &not;Likes(x,y)&or;&not;Subject(y)&or;Studies(x,y)</text><line x1="475" y1="126" x2="475" y2="170" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="400" y1="204" x2="360" y2="232" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="120" y="232" width="300" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="270.0" y="253.0" text-anchor="middle" style="font-size:11px">C8: &not;Subject(f(Ravi))&or;Studies(Ravi,f(Ravi))</text><line x1="185" y1="126" x2="200" y2="232" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="470" y="232" width="160" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="550.0" y="253.0" text-anchor="middle" style="font-size:11px">C9: Studies(Ravi,f(Ravi))</text><line x1="420" y1="250" x2="470" y2="250" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="430" y="300" width="200" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="530.0" y="321.0" text-anchor="middle" style="font-size:11px">C5: &not;Studies(Ravi,z)</text><line x1="550" y1="266" x2="520" y2="300" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="250" y="310" width="120" height="40" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="310.0" y="334.0" text-anchor="middle" style="font-size:12px">[ ] PROVED</text><line x1="430" y1="317" x2="370" y2="330" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="320" y="374" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">C9 aur C5 resolve {z/f(Ravi)}</text></svg></div>
+<div class="table-wrap"><table><tr><th>Clause</th><th>Symbols</th><th>Matlab (Hinglish)</th><th>Kaise mila</th></tr><tr><td>C1</td><td>&not;Student(x) &or; Subject(f(x))</td><td>Agar x student hai to f(x) ek subject hai</td><td>Premise 1 (Skolem)</td></tr><tr><td>C2</td><td>&not;Student(x) &or; Likes(x,f(x))</td><td>Agar x student hai to use f(x) pasand hai</td><td>Premise 1 (Skolem)</td></tr><tr><td>C3</td><td>Student(Ravi)</td><td>Ravi student hai</td><td>Premise 2</td></tr><tr><td>C4</td><td>&not;Likes(x,y) &or; &not;Subject(y) &or; Studies(x,y)</td><td>Agar x ko subject y pasand hai to x use padhta hai</td><td>Premise 3</td></tr><tr><td>C5</td><td>&not;Studies(Ravi,z)</td><td>Ravi kuch bhi nahi padhta</td><td>Goal ka ulta</td></tr><tr><td>C6</td><td>Subject(f(Ravi))</td><td>f(Ravi) ek subject hai</td><td>C3 + C1, x = Ravi</td></tr><tr><td>C7</td><td>Likes(Ravi,f(Ravi))</td><td>Ravi ko f(Ravi) pasand hai</td><td>C3 + C2, x = Ravi</td></tr><tr><td>C8</td><td>&not;Subject(f(Ravi)) &or; Studies(Ravi,f(Ravi))</td><td>Agar f(Ravi) subject hai to Ravi use padhta hai</td><td>C4 + C7, x = Ravi, y = f(Ravi)</td></tr><tr><td>C9</td><td>Studies(Ravi,f(Ravi))</td><td>Ravi f(Ravi) padhta hai</td><td>C8 + C6</td></tr><tr><td>[ ]</td><td>Khali clause</td><td>Contradiction aa gaya, goal proved</td><td>C9 + C5, z = f(Ravi)</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Contradiction mil gaya, to <code>&exist;z Studies(Ravi,z)</code> <b>proved</b> (z = f(Ravi)).</div>
+</div>
+</section><section class="topic" id="rbs"><div class="topic-head"><span class="icon">📜</span><h2>5. Rule-Based System (Production System)</h2><span class="topic-num">KR · Rules</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>rule-based system</b> stores knowledge in the form of <b>IF (condition) THEN (action/conclusion)</b> rules. It has three parts: a <i>Rule Base</i> (permanent knowledge, i.e. all the rules), a <i>Working Memory</i> (the facts that are true right now) and an <i>Inference Engine</i> that again and again checks which rules match the working memory, picks one and fires (runs) it. Expert systems like MYCIN are built this way.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Rule-based system = bahut saare IF-THEN rules + abhi ke facts + ek engine jo dekhta hai kaunsa rule lag sakta hai aur use chalata hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Cycle:</b> Match &rarr; Conflict set &rarr; Select (conflict resolution) &rarr; Act &rarr; repeat.</li><li><b>Advantages:</b> modular, easy to explain (why/how), knowledge separate from control.</li><li><b>Limits:</b> slow with many rules, cannot learn, hard with uncertainty.</li><li>Two reasoning modes: forward and backward chaining.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Rule-based system me knowledge IF-THEN rules ki shape me hota hai. Isme 3 parts hote hain: Rule Base (saare rules), Working Memory (abhi ke facts) aur Inference Engine (jo rule match karke chalata hai). Doctor jaise expert systems aise hi bante hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Cycle:</b> Match &rarr; Select &rarr; Act, phir repeat.</li><li><b>Fayda:</b> samajhna aasan, aur system bata sakta hai ki conclusion kyun aaya.</li><li><b>Kami:</b> rules bahut hon to slow, aur khud seekh nahi sakta.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A rule-based system has one rule. What action will it give?</p><ul><li><b>Rule:</b> IF signal = red THEN action = stop</li><li><b>Working memory:</b> signal = red</li><li><b>Find:</b> The action</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Match:</b> Rule ki condition <code>signal = red</code> hai. Working memory me yahi fact hai, to rule match ho gaya.</div>
+<div class="stp"><b>Step 2 &mdash; Fire:</b> Match hone par rule fire hota hai, yaani uska THEN part chalta hai: action = stop.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Action = <b>stop</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> The loan rules and the applicant's facts are given. Find the loan decision.</p><ul><li><b>Facts (working memory):</b> income = 60k, credit = good</li><li><b>Rules:</b> given in the table below</li><li><b>Find:</b> The loan decision</li></ul></div>
+<div class="table-wrap"><table><tr><th>Rule</th><th>IF</th><th>THEN</th></tr><tr><td>R1</td><td>income &ge; 50k AND credit = good</td><td>loan = approve</td></tr><tr><td>R2</td><td>income &lt; 50k AND guarantor = yes</td><td>loan = review</td></tr><tr><td>R3</td><td>credit = bad</td><td>loan = reject</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Facts likho:</b> Working memory me: income = 60k, credit = good.</div>
+<div class="stp"><b>Step 2 &mdash; R1 check karo:</b> Condition: income &ge; 50k (60k &ge; 50k, sahi) AND credit = good (sahi). Dono sahi, to R1 <b>match</b>.<div class="why">&#128161; AND me dono condition sahi honi chahiye.</div></div>
+<div class="stp"><b>Step 3 &mdash; R2 check karo:</b> Condition: income &lt; 50k. 60k &lt; 50k galat hai, to R2 match nahi.</div>
+<div class="stp"><b>Step 4 &mdash; R3 check karo:</b> Condition: credit = bad. Hamara credit good hai, to R3 match nahi.</div>
+<div class="stp"><b>Step 5 &mdash; Conflict set:</b> Match hone wale rules ki list = {R1}. Ek hi rule hai, to koi conflict nahi, R1 hi fire hoga.</div>
+<div class="stp"><b>Step 6 &mdash; Fire R1:</b> THEN part chala: loan = approve. Ye naya fact working memory me add ho gaya.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Loan = <b>approve</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Run a rule-based system on the medical rules and the patient's symptoms.</p><ul><li><b>R1:</b> Fever &and; Cough &rarr; FluSuspect</li><li><b>R2:</b> FluSuspect &and; BodyAche &rarr; Flu</li><li><b>R3:</b> Flu &rarr; Rest + Medicine</li><li><b>Facts (working memory):</b> Fever, Cough, BodyAche</li><li><b>Find:</b> The final action. Show the Match-Select-Act cycles.</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Cycle 1: Match:</b> R1 ko Fever aur Cough chahiye, dono hain, to match. R2 ko FluSuspect chahiye, abhi nahi hai. R3 ko Flu chahiye, abhi nahi hai. Conflict set = {R1}.</div>
+<div class="stp"><b>Step 2 &mdash; Cycle 1: Act:</b> R1 fire hua, naya fact <b>FluSuspect</b> working memory me add hua. Ab WM = {Fever, Cough, BodyAche, FluSuspect}.<div class="why">&#128161; Naya fact add hone se agle cycle me naye rule match ho sakte hain.</div></div>
+<div class="stp"><b>Step 3 &mdash; Cycle 2:</b> Ab R2 match karta hai (FluSuspect aur BodyAche dono hain). R2 fire hua, naya fact <b>Flu</b> mila.</div>
+<div class="stp"><b>Step 4 &mdash; Cycle 3:</b> Ab R3 match karta hai (Flu hai). R3 fire hua, action: <b>Rest + Medicine</b>.</div>
+<div class="stp"><b>Step 5 &mdash; Explanation:</b> Agar koi poochhe WHY (ye sawal kyun?) ya HOW (ye conclusion kaise aaya?), to system rules ki ye chain dikha deta hai: R1 &rarr; R2 &rarr; R3.<div class="why">&#128161; Isse expert system ko trust karna aasan hota hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Action = <b>Rest + Medicine</b> (Fever, Cough &rarr; FluSuspect &rarr; Flu).</div>
+<p class="muted">Real expert system me rule ke saath certainty factor bhi hota hai, jaise: IF fever AND cough AND body-ache THEN flu (CF 0.8). Neeche expert system ke parts ka diagram aur table hai.</p>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 230" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="20" y="20" width="150" height="50" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="95.0" y="41.5" text-anchor="middle" style="font-size:12px">Rule Base</text><text x="95.0" y="56.5" text-anchor="middle" style="font-size:12px">(IF-THEN rules)</text><rect x="20" y="150" width="150" height="50" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="95.0" y="171.5" text-anchor="middle" style="font-size:12px">Working Memory</text><text x="95.0" y="186.5" text-anchor="middle" style="font-size:12px">(current facts)</text><rect x="230" y="70" width="150" height="80" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="305.0" y="99.0" text-anchor="middle" style="font-size:12px">Inference Engine</text><text x="305.0" y="114.0" text-anchor="middle" style="font-size:12px">Match &rarr; Select</text><text x="305.0" y="129.0" text-anchor="middle" style="font-size:12px">&rarr; Act</text><line x1="170" y1="45" x2="230" y2="95" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="200.0" y="65.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">rules</text><line x1="170" y1="175" x2="230" y2="125" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="200.0" y="145.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">facts</text><line x1="230" y1="115" x2="170" y2="165" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="192.0" y="154.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">new facts</text><rect x="430" y="40" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="490.0" y="66.0" text-anchor="middle" style="font-size:12px">User / Sensors</text><line x1="430" y1="70" x2="380" y2="95" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="405.0" y="77.5" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">input</text><rect x="430" y="140" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="490.0" y="158.5" text-anchor="middle" style="font-size:12px">Conclusion</text><text x="490.0" y="173.5" text-anchor="middle" style="font-size:12px">/ Action</text><line x1="380" y1="120" x2="430" y2="155" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/></svg></div>
+<div class="table-wrap"><table><tr><th>Part</th><th>Kaam</th></tr><tr><td>Rule Base</td><td>Saare IF-THEN rules (long-term knowledge)</td></tr><tr><td>Working Memory</td><td>Abhi ke facts, naye facts yahin add hote hain</td></tr><tr><td>Inference Engine</td><td>Match, Select, Act ka cycle chalata hai</td></tr><tr><td>User / Sensors</td><td>Input facts dete hain</td></tr><tr><td>Explanation module</td><td>WHY aur HOW ka jawab deta hai</td></tr><tr><td>Knowledge acquisition</td><td>Expert se naye rules leta hai</td></tr></table></div>
+</div>
+</section><section class="topic" id="fwd"><div class="topic-head"><span class="icon">➡️</span><h2>6. Forward Reasoning &amp; Conflict Resolution</h2><span class="topic-num">KR · Data-driven</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Forward chaining (forward reasoning)</b> is a <i>data-driven</i> method of inference. It starts from the known facts and fires every rule whose IF part is true, adds the conclusions to working memory as new facts, and repeats this until the goal is reached or no more rules can fire. When many rules can fire at the same time (called the <i>conflict set</i>), a <b>conflict resolution strategy</b> decides which one rule fires first.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Forward = facts se shuru karo, rules lagao, naye facts banao, goal tak pahuncho. Jab ek saath kayi rules lag sakte hon to conflict resolution batata hai pehle kaunsa chale.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Strategies:</b> Specificity (rule with more conditions first), Recency (rule using newest facts), Rule order (first listed), Priority/Salience, Refraction (same rule+facts never fires twice), Random.</li><li><b>Good for:</b> monitoring, planning, configuration, where many results come from few facts.</li><li>Can derive irrelevant facts (not goal-focused).</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Forward chaining me hum facts se shuru karte hain. Jis rule ki condition poori ho wo fire hota hai aur naya fact deta hai. Ye tab tak chalta hai jab tak goal na mil jaye. Agar ek saath kai rules lag sakte hon (conflict set), to conflict resolution decide karta hai pehle kaunsa chale.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Strategies:</b> Specificity (zyada conditions wala pehle), Recency (naye facts wala), Rule order, Priority, Refraction (same rule same fact par dobara nahi).</li><li><b>Data-driven</b> hai: facts se goal ki taraf.</li><li>Kabhi kabhi bekaar facts bhi ban jaate hain.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Reach the goal using forward chaining.</p><ul><li><b>Rules:</b> R1: A &rarr; B, R2: B &rarr; C</li><li><b>Fact:</b> A</li><li><b>Goal:</b> C</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start:</b> Working memory = {A}.</div>
+<div class="stp"><b>Step 2 &mdash; R1 fire karo:</b> R1 ko A chahiye, A hai. Fire hua, naya fact B. Ab WM = {A, B}.</div>
+<div class="stp"><b>Step 3 &mdash; R2 fire karo:</b> R2 ko B chahiye, B ab hai. Fire hua, naya fact C. Ab WM = {A, B, C}.<div class="why">&#128161; Facts se shuru karke naye facts banate gaye, ye forward chaining hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> C working memory me aa gaya, to goal mil gaya.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Prove using forward chaining that F can be derived.</p><ul><li><b>Rules:</b> R1: A&and;B &rarr; C, R2: C &rarr; D, R3: D&and;E &rarr; F</li><li><b>Facts:</b> A, B, E</li><li><b>Goal:</b> F</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start:</b> Working memory = {A, B, E}. Goal F abhi memory me nahi hai.</div>
+<div class="stp"><b>Step 2 &mdash; Cycle 1:</b> R1 ko A aur B chahiye, dono hain, to match. R2 ko C chahiye (nahi hai), R3 ko D chahiye (nahi hai). Conflict set = {R1}. R1 fire hua, naya fact <b>C</b>. WM = {A,B,E,C}.</div>
+<div class="stp"><b>Step 3 &mdash; Cycle 2:</b> R2 ko C chahiye, ab hai, to match. R3 ko abhi bhi D nahi mila. R1 dobara nahi chalega kyunki wo pehle fire ho chuka hai (refraction). R2 fire hua, naya fact <b>D</b>. WM = {A,B,E,C,D}.<div class="why">&#128161; Refraction: ek rule same facts par dobara fire nahi hota.</div></div>
+<div class="stp"><b>Step 4 &mdash; Cycle 3:</b> R3 ko D aur E chahiye, dono hain, to match. R3 fire hua, naya fact <b>F</b>.</div>
+<div class="stp"><b>Step 5 &mdash; Goal check:</b> F working memory me aa gaya, to goal mil gaya aur ruk jao.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 620 200" style="width:100%;max-width:620px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="10" width="60" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="40.0" y="31.0" text-anchor="middle" style="font-size:13px">A</text><rect x="80" y="10" width="60" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="110.0" y="31.0" text-anchor="middle" style="font-size:13px">B</text><rect x="150" y="10" width="60" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="180.0" y="31.0" text-anchor="middle" style="font-size:13px">E</text><rect x="10" y="100" width="100" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="60.0" y="124.0" text-anchor="middle" style="font-size:12px">R1: A&and;B&rarr;C</text><line x1="40" y1="44" x2="50" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="110" y1="44" x2="80" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="150" y="100" width="60" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="180.0" y="124.0" text-anchor="middle" style="font-size:13px">C</text><line x1="110" y1="120" x2="150" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="240" y="100" width="100" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="290.0" y="124.0" text-anchor="middle" style="font-size:12px">R2: C&rarr;D</text><line x1="210" y1="120" x2="240" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="360" y="100" width="60" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="390.0" y="124.0" text-anchor="middle" style="font-size:13px">D</text><line x1="340" y1="120" x2="360" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="450" y="100" width="110" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="505.0" y="124.0" text-anchor="middle" style="font-size:12px">R3: D&and;E&rarr;F</text><line x1="420" y1="120" x2="450" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="180" y1="44" x2="500" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="530" y="10" width="80" height="40" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="570.0" y="34.0" text-anchor="middle" style="font-size:13px">F (goal)</text><line x1="505" y1="100" x2="560" y2="50" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="110" y="170" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Cycle 1</text><text x="290" y="170" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Cycle 2</text><text x="505" y="170" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Cycle 3</text></svg></div>
+<div class="table-wrap"><table><tr><th>Cycle</th><th>Working Memory</th><th>Conflict set</th><th>Fire hua</th><th>Naya fact</th></tr><tr><td>1</td><td>A, B, E</td><td>R1</td><td>R1</td><td>C</td></tr><tr><td>2</td><td>A, B, E, C</td><td>R2</td><td>R2</td><td>D</td></tr><tr><td>3</td><td>A, B, E, C, D</td><td>R3</td><td>R3</td><td>F</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> <b>F prove ho gaya</b>, 3 cycles me (A,B &rarr; C &rarr; D, phir D,E &rarr; F).</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Three rules apply at the same time and give different results. Choose the correct rule using conflict resolution.</p><ul><li><b>Facts:</b> Bird(Tweety), Penguin(Tweety)</li><li><b>R1:</b> Bird(x) &rarr; Fly(x)</li><li><b>R2:</b> Penguin(x) &rarr; &not;Fly(x)</li><li><b>R3:</b> Bird(x) &and; Penguin(x) &rarr; &not;Fly(x)</li><li><b>Find:</b> Can Tweety fly?</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Match karo:</b> R1 ko Bird chahiye (hai). R2 ko Penguin chahiye (hai). R3 ko dono chahiye (dono hain). Teeno match, to conflict set = {R1, R2, R3}.</div>
+<div class="stp"><b>Step 2 &mdash; Problem samjho:</b> R1 kehta hai Fly, R2 aur R3 kehte hain NOT Fly. Dono sach nahi ho sakte, to sirf ek rule chalana hai.<div class="why">&#128161; Isi liye conflict resolution strategy chahiye.</div></div>
+<div class="stp"><b>Step 3 &mdash; Rule order try karo:</b> Rule order me R1 sabse pehle likha hai, wo chalta aur galat answer (Fly) aata.<div class="why">&#128161; Sirf order dekhna hamesha sahi nahi hota.</div></div>
+<div class="stp"><b>Step 4 &mdash; Specificity lagao:</b> Specificity me jis rule ki zyada conditions ho wo jeetta hai. R3 ki 2 conditions hain, R1 ki sirf 1. To R3 jeetta hai.<div class="why">&#128161; Zyada specific rule zyada exact situation ko cover karta hai.</div></div>
+<div class="stp"><b>Step 5 &mdash; R3 fire karo:</b> R3 fire hua, naya fact <b>&not;Fly(Tweety)</b>. Refraction ki wajah se wahi rule wahi fact par dobara nahi chalega.</div>
+<div class="table-wrap"><table><tr><th>Strategy</th><th>Winner</th><th>Reason</th></tr><tr><td>Rule order</td><td>R1</td><td>Sabse pehle likha hai (galat answer: Fly)</td></tr><tr><td>Specificity</td><td>R3</td><td>2 conditions, R1 ki sirf 1</td></tr><tr><td>Priority</td><td>R2 / R3</td><td>Agar penguin rules ko zyada priority di ho</td></tr><tr><td>Refraction</td><td>-</td><td>Fire hua rule wahi fact par dobara nahi chalta</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Tweety <b>nahi ud sakta</b>. <span class="muted">Exam tip: hamesha conflict set likho, phir strategy ka naam lekar justify karo.</span></div>
+</div>
+</section><section class="topic" id="bwd"><div class="topic-head"><span class="icon">⬅️</span><h2>7. Backward Reasoning &amp; Its Use</h2><span class="topic-num">KR · Goal-driven</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Backward chaining (backward reasoning)</b> is a <i>goal-driven</i> method. It starts from the goal, finds the rules whose THEN part gives that goal, and makes the IF conditions of that rule the new sub-goals. This is repeated until all sub-goals match known facts (success) or fail (then we backtrack, i.e. go back and try another rule). It works like a depth-first search on an AND-OR tree and is the basis of <b>Prolog</b>.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Backward = goal se ulta chalo: "F prove karna hai to kya chahiye?" Phir uski conditions ko sub-goals bana ke facts tak pahuncho. Sirf kaam ke rules use hote hain.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Uses:</b> diagnosis (MYCIN), question answering, Prolog, theorem proving, "why" queries.</li><li><b>Advantage:</b> goal-focused, asks only relevant questions.</li><li><b>Forward vs Backward:</b> forward = data-driven, breadth, many goals; backward = goal-driven, depth-first, one specific goal.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Backward chaining me hum goal se ulta chalte hain. Jis rule ka THEN part goal de, uski IF conditions ko naye sub-goals bana lo. Jab saare sub-goals facts se mil jayen to goal prove ho jata hai. Prolog isi tarike se chalta hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Goal-driven</b> aur depth-first hai, sirf kaam ke rules use hote hain.</li><li><b>Use:</b> diagnosis, Prolog, question answering.</li><li><b>Forward vs Backward:</b> forward = facts se goal, backward = goal se facts.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Check using backward chaining whether C is true.</p><ul><li><b>Rules:</b> A &rarr; B, B &rarr; C</li><li><b>Fact:</b> A</li><li><b>Goal:</b> C</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Goal se start karo:</b> Goal C hai. Kaunsa rule C deta hai? <code>B &rarr; C</code>. To naya sub-goal: B.</div>
+<div class="stp"><b>Step 2 &mdash; Sub-goal B:</b> B kaunsa rule deta hai? <code>A &rarr; B</code>. To naya sub-goal: A.</div>
+<div class="stp"><b>Step 3 &mdash; Sub-goal A:</b> A ek fact hai, to A TRUE.<div class="why">&#128161; Jab sub-goal fact se mil jaye to wahi rukna hai.</div></div>
+<div class="stp"><b>Step 4 &mdash; Wapas aao:</b> A TRUE &rarr; B TRUE &rarr; C TRUE.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> C <b>TRUE</b> hai.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Prove using backward chaining that F is true.</p><ul><li><b>Rules:</b> R1: A&and;B &rarr; C, R2: C &rarr; D, R3: D&and;E &rarr; F</li><li><b>Facts:</b> A, B, E</li><li><b>Goal:</b> F</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Goal F:</b> Kaunsa rule F deta hai? R3 (D&and;E &rarr; F). To sub-goals: <b>D</b> aur <b>E</b>.<div class="why">&#128161; Backward chaining me goal ke THEN part wala rule dhundte hain.</div></div>
+<div class="stp"><b>Step 2 &mdash; Sub-goal E:</b> E ek fact hai, TRUE.</div>
+<div class="stp"><b>Step 3 &mdash; Sub-goal D:</b> D kaunsa rule deta hai? R2 (C &rarr; D). To naya sub-goal: <b>C</b>.</div>
+<div class="stp"><b>Step 4 &mdash; Sub-goal C:</b> C kaunsa rule deta hai? R1 (A&and;B &rarr; C). To sub-goals <b>A</b> aur <b>B</b>. Dono facts hain, TRUE.</div>
+<div class="stp"><b>Step 5 &mdash; Wapas upar aao:</b> A, B TRUE &rarr; C TRUE &rarr; D TRUE. D aur E dono TRUE &rarr; F TRUE.<div class="why">&#128161; Saare sub-goals TRUE hon tabhi AND wala goal TRUE hota hai.</div></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 330" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="220" y="10" width="120" height="36" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="280.0" y="32.0" text-anchor="middle" style="font-size:13px">Goal: F</text><line x1="280" y1="46" x2="280" y2="80" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="280.0" y="58.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">R3</text><rect x="210" y="80" width="140" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="280.0" y="102.0" text-anchor="middle" style="font-size:13px">D &and; E (AND)</text><line x1="250" y1="116" x2="150" y2="160" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="310" y1="116" x2="430" y2="160" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="80" y="160" width="140" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="150.0" y="182.0" text-anchor="middle" style="font-size:13px">D  (R2)</text><rect x="380" y="160" width="100" height="36" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="430.0" y="182.0" text-anchor="middle" style="font-size:13px">E = fact &#10003;</text><line x1="150" y1="196" x2="150" y2="226" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="80" y="226" width="140" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="150.0" y="248.0" text-anchor="middle" style="font-size:13px">C  (R1)</text><line x1="120" y1="262" x2="90" y2="292" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="180" y1="262" x2="210" y2="292" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><rect x="30" y="292" width="100" height="32" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="80.0" y="312.0" text-anchor="middle" style="font-size:12px">A fact &#10003;</text><rect x="170" y="292" width="100" height="32" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="220.0" y="312.0" text-anchor="middle" style="font-size:12px">B fact &#10003;</text></svg></div>
+<div class="table-wrap"><table><tr><th>Level</th><th>Goal / Sub-goal</th><th>Rule</th><th>Result</th></tr><tr><td>1</td><td>F</td><td>R3 (D &and; E &rarr; F)</td><td>Sub-goals: D aur E</td></tr><tr><td>2</td><td>E</td><td>-</td><td>Fact, TRUE</td></tr><tr><td>2</td><td>D</td><td>R2 (C &rarr; D)</td><td>Sub-goal: C</td></tr><tr><td>3</td><td>C</td><td>R1 (A &and; B &rarr; C)</td><td>Sub-goals: A aur B</td></tr><tr><td>4</td><td>A, B</td><td>-</td><td>Dono facts, TRUE</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> <b>F proved.</b> Sirf zaroori 3 rules (R3, R2, R1) hi chhue gaye.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Find the grandchildren using Prolog-style backward chaining.</p><ul><li><b>Facts:</b> parent(Amit,Raj), parent(Raj,Sita), parent(Raj,Mohan)</li><li><b>Rule:</b> <code>grandparent(X,Z) :- parent(X,Y), parent(Y,Z).</code> (<code>:-</code> means IF, a comma means AND)</li><li><b>Query:</b> <code>grandparent(Amit,Z)?</code></li><li><b>Find:</b> All values of Z</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Query lo:</b> Poochha hai: Amit ka grandchild Z kaun hai?</div>
+<div class="stp"><b>Step 2 &mdash; Rule se sub-goals banao:</b> Rule ke hisaab se grandparent(Amit,Z) tab sach hai jab <code>parent(Amit,Y)</code> AND <code>parent(Y,Z)</code> dono sach hon. Ye 2 sub-goals bane.<div class="why">&#128161; Backward chaining me rule ki conditions hi naye sub-goals ban jaati hain.</div></div>
+<div class="stp"><b>Step 3 &mdash; Sub-goal 1:</b> <code>parent(Amit,Y)</code> facts se match karo. Sirf <code>parent(Amit,Raj)</code> match hota hai, to Y = Raj.</div>
+<div class="stp"><b>Step 4 &mdash; Sub-goal 2: pehla answer:</b> Ab <code>parent(Raj,Z)</code> dekho. Pehla match <code>parent(Raj,Sita)</code>, to Z = <b>Sita</b>. Answer 1.</div>
+<div class="stp"><b>Step 5 &mdash; Backtrack karo:</b> Saare answers chahiye, to pichle choice par wapas jao. <code>parent(Raj,Z)</code> ka agla match <code>parent(Raj,Mohan)</code>, to Z = <b>Mohan</b>. Answer 2.<div class="why">&#128161; Backtracking = pichle choice point par wapas jaake doosra option try karna.</div></div>
+<div class="stp"><b>Step 6 &mdash; Aakhri backtrack:</b> <code>parent(Amit,Y)</code> ka koi aur match nahi hai (sirf Raj tha), to aur kuch try karne ko nahi bacha. Ruk jao.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Z = <b>Sita</b> aur Z = <b>Mohan</b>.</div>
+</div>
+</section><section class="topic" id="fuzzy"><div class="topic-head"><span class="icon">🌫️</span><h2>8. Introduction to Fuzzy Logic</h2><span class="topic-num">KR · Uncertainty</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Fuzzy logic</b> (Lotfi Zadeh, 1965) is a type of logic with many truth values, in which a statement can be true by a <b>degree between 0 and 1</b>, instead of being only true or false. A <i>fuzzy set</i> A is defined by a <b>membership function &mu;<sub>A</sub>(x) &isin; [0,1]</b>, which tells how much x belongs to the set. It is used to handle vague human words like "tall", "hot" and "young", and is widely used in control systems. A fuzzy system works in three steps: <b>Fuzzification &rarr; Rule evaluation (inference) &rarr; Defuzzification</b>.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Crisp logic me ya to 0 ya 1. Fuzzy me beech ke values bhi: "thanda 0.3, garam 0.7". Insaan "bahut garam" jaise vague words use karta hai, fuzzy logic unko numbers deta hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Operations:</b> AND = min(&mu;A,&mu;B); OR = max(&mu;A,&mu;B); NOT = 1 &minus; &mu;A.</li><li><b>Membership shapes:</b> triangular, trapezoidal, Gaussian.</li><li><b>Defuzzification:</b> centroid (centre of gravity), weighted average, max-membership.</li><li><b>Applications:</b> washing machine, AC, ABS brakes, camera focus. <b>Crisp vs fuzzy set:</b> crisp has sharp boundary, fuzzy has gradual boundary.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Normal logic me sirf True ya False hota hai. Fuzzy logic me batate hain kitna true hai, 0 se 1 ke beech. Jaise garam = 0.7 ho sakta hai. Membership function batata hai ki koi value set me kitna belong karti hai. Kaam 3 steps me hota hai: Fuzzification, Rules lagana, Defuzzification.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Operations:</b> AND = min, OR = max, NOT = 1 &minus; &mu;.</li><li><b>Defuzzification:</b> fuzzy output ko wapas ek asli number banana.</li><li><b>Use:</b> AC, washing machine, ABS brakes.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Look at the same situation in crisp logic and in fuzzy logic.</p><ul><li><b>Height of the person:</b> 170 cm</li><li><b>Fuzzy Tall membership:</b> &mu;Tall(170) = 0.6</li><li><b>Find:</b> How crisp logic and fuzzy logic describe this person</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Crisp logic me:</b> Crisp logic me ya to Tall hota hai ya Not Tall (0 ya 1). 170 cm ko ek line ke hisaab se kisi ek side me daalna padta.</div>
+<div class="stp"><b>Step 2 &mdash; Fuzzy logic me:</b> Fuzzy logic bolta hai: ye person 0.6 degree tak Tall hai, yaani kaafi tall hai par poora nahi.<div class="why">&#128161; Fuzzy me beech ke values (0 se 1) bhi allowed hain.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Fuzzy me 170 cm ka person <b>0.6 Tall</b> hai, crisp me sirf Tall ya Not Tall milta.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> The membership functions of temperature are shown in the diagram. Find the required values at 32&deg;C.</p><ul><li><b>Input:</b> 32&deg;C</li><li><b>Warm:</b> triangle 15 &rarr; 25 (peak) &rarr; 35. The falling side is from 25 to 35 (1 to 0).</li><li><b>Hot:</b> the rising side is from 30 to 40 (0 to 1).</li><li><b>Find:</b> &mu;Warm(32), &mu;Hot(32), Warm AND Hot, Warm OR Hot, NOT Warm</li></ul></div>
+<div class="diagram-wrap"><svg viewBox="0 0 420 170" width="420" role="img"><line x1="30" y1="130" x2="400" y2="130" stroke="currentColor"/><line x1="30" y1="20" x2="30" y2="130" stroke="currentColor"/><polyline points="30,30 90,30 170,130" fill="none" stroke="#b5541a" stroke-width="2.5"/><polyline points="130,130 210,30 290,130" fill="none" stroke="#0f6e5c" stroke-width="2.5"/><polyline points="250,130 330,30 400,30" fill="none" stroke="#1c4f8c" stroke-width="2.5"/><text x="60" y="24" font-size="12">Cold</text><text x="195" y="24" font-size="12">Warm</text><text x="340" y="24" font-size="12">Hot</text><text x="12" y="34" font-size="11">1</text><text x="12" y="134" font-size="11">0</text><text x="30" y="150" font-size="11">0</text><text x="125" y="150" font-size="11">15</text><text x="205" y="150" font-size="11">25</text><text x="285" y="150" font-size="11">35</text><text x="395" y="150" font-size="11">40°C</text></svg></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Warm ki side pehchano:</b> 32 hai 25 aur 35 ke beech, to Warm ki girti hui side par hai. Is side par membership 25 par 1 hai aur 35 par 0.</div>
+<div class="stp"><b>Step 2 &mdash; &mu;Warm(32) nikalo:</b> Formula: (35 &minus; 32) / (35 &minus; 25) = 3 / 10 = <b>0.3</b>.<div class="why">&#128161; Line par kitna door tak chadhe/utre wo ratio hi membership hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Hot ki side pehchano:</b> 32 hai 30 aur 40 ke beech, to Hot ki badhti hui side par hai. Is side par membership 30 par 0 hai aur 40 par 1.</div>
+<div class="stp"><b>Step 4 &mdash; &mu;Hot(32) nikalo:</b> Formula: (32 &minus; 30) / (40 &minus; 30) = 2 / 10 = <b>0.2</b>.</div>
+<div class="stp"><b>Step 5 &mdash; Fuzzy operations lagao:</b> AND = min: min(0.3, 0.2) = <b>0.2</b>. OR = max: max(0.3, 0.2) = <b>0.3</b>. NOT Warm = 1 &minus; 0.3 = <b>0.7</b>.<div class="why">&#128161; AND = min, OR = max, NOT = 1 &minus; &mu; (ye yaad rakho).</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> &mu;Warm = 0.3, &mu;Hot = 0.2, Warm AND Hot = 0.2, Warm OR Hot = 0.3, NOT Warm = 0.7.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Design a fan speed controller that decides the fan speed from the temperature.</p><ul><li><b>R1:</b> IF temp is Warm THEN speed = Medium (peak 50%)</li><li><b>R2:</b> IF temp is Hot THEN speed = Fast (peak 80%)</li><li><b>Input:</b> 32&deg;C (use the same Warm and Hot memberships as the previous example)</li><li><b>Find:</b> The fan speed</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Fuzzification:</b> Crisp input 32&deg;C ko membership me badlo: &mu;Warm(32) = 0.3 aur &mu;Hot(32) = 0.2.<div class="why">&#128161; Fuzzification = asli number ko fuzzy degree me badalna.</div></div>
+<div class="stp"><b>Step 2 &mdash; Rules evaluate karo:</b> R1 ki strength = 0.3 (Warm 0.3 hai), to Medium 0.3 par fire. R2 ki strength = 0.2 (Hot 0.2 hai), to Fast 0.2 par fire.<div class="why">&#128161; Ek condition wale rule ki strength = us condition ki membership.</div></div>
+<div class="stp"><b>Step 3 &mdash; Clipping:</b> Medium set ko 0.3 ki height par kaat do aur Fast set ko 0.2 ki height par. Diagram me yahi dikhaya hai.</div>
+<div class="stp"><b>Step 4 &mdash; Defuzzification (weighted average):</b> Fuzzy output ko ek asli number banana hai. Har peak ko uski strength se multiply karo aur strengths ke total se divide karo: (0.3 &times; 50 + 0.2 &times; 80) / (0.3 + 0.2).<div class="why">&#128161; Centroid method me clipped area ka centre nikalte hain, weighted average uska simple version hai.</div></div>
+<div class="stp"><b>Step 5 &mdash; Calculate karo:</b> (15 + 16) / 0.5 = 31 / 0.5 = <b>62</b>.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 580 215" style="width:100%;max-width:580px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><line x1="30" y1="170" x2="280" y2="170" style="stroke:var(--text-dim)"/><line x1="30" y1="170" x2="30" y2="40" style="stroke:var(--text-dim)"/><polyline points="70,170 150,50 230,170" style="fill:none;stroke:var(--accent-3);stroke-width:2.4"/><polyline points="190,170 270,50" style="fill:none;stroke:var(--accent-2);stroke-width:2.4"/><line x1="206" y1="170" x2="206" y2="40" style="stroke:var(--mistake);stroke-dasharray:4"/><circle cx="206" cy="134.0" r="4" style="fill:var(--accent-3)"/><circle cx="206" cy="146.0" r="4" style="fill:var(--accent-2)"/><text x="212" y="128.0" text-anchor="start" style="font-size:12px;fill:var(--accent-3);font-weight:700">0.3</text><text x="212" y="162.0" text-anchor="start" style="font-size:12px;fill:var(--accent-2);font-weight:700">0.2</text><text x="150" y="44" text-anchor="middle" style="font-size:12px;fill:var(--accent-3);font-weight:700">Warm</text><text x="262" y="44" text-anchor="middle" style="font-size:12px;fill:var(--accent-2);font-weight:700">Hot</text><text x="70" y="184" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">15</text><text x="150" y="184" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">25</text><text x="230" y="184" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">35</text><text x="206" y="198" text-anchor="middle" style="font-size:12px;fill:var(--mistake);font-weight:700">32&deg;C</text><text x="155" y="28" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Input: Fuzzification</text><line x1="310" y1="170" x2="555" y2="170" style="stroke:var(--text-dim)"/><line x1="310" y1="170" x2="310" y2="40" style="stroke:var(--text-dim)"/><polygon points="382.0,170 396.4,134.0 463.6,134.0 478.0,170" style="fill:var(--accent-3);fill-opacity:.35;stroke:var(--accent-3);stroke-width:2"/><polygon points="454.0,170 463.6,146.0 540.4,146.0 550.0,170" style="fill:var(--accent-2);fill-opacity:.35;stroke:var(--accent-2);stroke-width:2"/><line x1="458.79999999999995" y1="170" x2="458.79999999999995" y2="60" style="stroke:var(--mistake);stroke-width:2"/><text x="430.0" y="128.0" text-anchor="middle" style="font-size:11px;fill:var(--accent-3);font-weight:700">Medium (cut 0.3)</text><text x="506.79999999999995" y="138.0" text-anchor="middle" style="font-size:11px;fill:var(--accent-2);font-weight:700">Fast (cut 0.2)</text><text x="458.79999999999995" y="54" text-anchor="middle" style="font-size:13px;fill:var(--mistake);font-weight:700">62%</text><text x="430.0" y="186" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">Fan speed (%)</text><text x="430" y="28" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Output: Defuzzification</text></svg></div>
+<div class="table-wrap"><table><tr><th>Step</th><th>Kaam</th><th>Result</th></tr><tr><td>1. Fuzzification</td><td>&mu;Warm(32), &mu;Hot(32)</td><td>0.3 aur 0.2</td></tr><tr><td>2. Inference</td><td>R1: Warm &rarr; Medium, R2: Hot &rarr; Fast</td><td>Medium 0.3 par, Fast 0.2 par cut</td></tr><tr><td>3. Defuzzification</td><td>(0.3&times;50 + 0.2&times;80) / (0.3 + 0.2)</td><td>(15 + 16) / 0.5 = 62</td></tr><tr><td>Answer</td><td>Fan speed</td><td>Lagbhag 62%</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Fan lagbhag <b>62%</b> speed par chalega.</div>
+</div>
+</section><section class="topic" id="revision"><div class="topic-head"><span class="icon">📋</span><h2>9. Revision Table</h2></div><div class="card" style=""><h3>Quick Revision</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Core idea</th><th>Remember</th></tr><tr><td>Intro to KR</td><td>Store knowledge so machine can reason</td><td>Logic, semantic net, frames, rules</td></tr><tr><td>Knowledge agent</td><td>KB + inference; TELL/ASK/TELL</td><td>Wumpus world deduction</td></tr><tr><td>Predicate logic</td><td>Objects, predicates, &forall; &exist;</td><td>&forall;&rarr;, &exist;&and;</td></tr><tr><td>Resolution</td><td>Refutation on CNF clauses</td><td>Negate goal, unify, reach [ ]</td></tr><tr><td>Rule-based system</td><td>Rule base + WM + engine</td><td>Match-select-act</td></tr><tr><td>Forward chaining</td><td>Facts &rarr; goal (data-driven)</td><td>Conflict: specificity, recency, priority</td></tr><tr><td>Backward chaining</td><td>Goal &rarr; facts (goal-driven)</td><td>Prolog, sub-goals, backtrack</td></tr><tr><td>Fuzzy logic</td><td>Degree of truth in [0,1]</td><td>min / max / 1&minus;&mu;, centroid</td></tr></table></div></div></section></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>AI Unit 2 · Knowledge Representation</footer><script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('ai2-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('ai2-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+</script></body></html>

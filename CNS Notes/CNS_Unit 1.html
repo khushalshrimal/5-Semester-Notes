@@ -1,0 +1,1578 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cryptography and Network Security Unit 1 — Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+
+/* ===== CNS Unit 1 content mapped to the AI notes design ===== */
+section.topic{padding-bottom:20px;}
+section.topic .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin:0 0 4px;}
+section.topic h1.pt{font-size:24px;margin:0 0 6px;color:var(--text);}
+section.topic .sub{font-family:var(--sans);font-size:14.5px;color:var(--text-dim);margin:0 0 16px;max-width:none;}
+section.topic h2{font-size:18px;margin:26px 0 10px;color:var(--accent-2);border-top:1px solid var(--border);padding-top:16px;}
+section.topic h3{font-size:15px;margin:18px 0 8px;color:var(--accent);}
+section.topic p{margin:0 0 12px;}
+section.topic ul,section.topic ol{padding-left:22px;}
+section.topic li{margin-bottom:6px;}
+section.topic .mono,section.topic code{font-family:var(--mono);background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+section.topic .toclist{columns:2;gap:24px;max-width:640px;margin:20px auto 0;text-align:left;}
+section.topic .toclist div{font-family:var(--sans);font-size:14px;margin-bottom:7px;break-inside:avoid;}
+section.topic .toclist .num{font-family:var(--mono);color:var(--accent);margin-right:8px;}
+@media (max-width:640px){section.topic .toclist{columns:1;}}
+.cover .kicker{font-family:var(--sans);font-size:13px;color:var(--accent-2);font-weight:700;margin-bottom:10px;}
+.cover .big{font-size:clamp(26px,5vw,42px);margin:0 0 8px;line-height:1.2;}
+.cover .accent{color:var(--accent);}
+.cover .lead{font-family:var(--sans);font-size:15px;color:var(--text-dim);max-width:62ch;margin:0 auto 18px;}
+.cover{padding-top:40px;}
+
+/* Hinglish box -> intuition callout */
+.hinglish{border-left:4px solid var(--accent-3);background:var(--remember-bg);padding:12px 16px;margin:14px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.hinglish .tag{display:block;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.6px;color:var(--accent-3);margin-bottom:6px;}
+.hinglish p{margin:0;max-width:none;}
+/* highlight boxes -> tip callout */
+.hi{border-left:4px solid var(--accent);background:var(--tip-bg);padding:12px 16px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid2 .hi{margin:0;}
+/* examples -> cards with given/solution look */
+.example{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);margin:16px 0;box-shadow:var(--shadow);overflow:hidden;}
+.example .exh{display:flex;align-items:center;gap:10px;background:var(--panel-2);padding:9px 16px;font-family:var(--sans);font-weight:800;font-size:13.5px;color:var(--accent);border-bottom:1px solid var(--border);}
+.example .exh .lvl{font-size:10.5px;background:var(--hard-bg);color:var(--accent-2);padding:2px 9px;border-radius:20px;border:1px solid var(--accent-2);letter-spacing:.5px;}
+.example .exb{padding:14px 16px;}
+.example .exb>p:first-child{border-left:5px solid var(--accent-3);background:var(--remember-bg);padding:10px 14px;margin:0 0 12px;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;max-width:none;}
+details.reveal{margin:0;border:none;padding:0;}
+details.reveal summary{display:inline-block;cursor:pointer;background:var(--accent);color:#fff;border-radius:3px;padding:6px 12px;font-family:var(--sans);font-weight:700;font-size:13px;list-style:none;user-select:none;}
+details.reveal summary::-webkit-details-marker{display:none;}
+details.reveal[open] summary{margin-bottom:12px;background:var(--accent-2);}
+ol.solution-steps{list-style:none;counter-reset:stp;margin:0;padding:0;max-width:none;}
+ol.solution-steps>li{counter-increment:stp;border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+ol.solution-steps>li::before{content:counter(stp) ".";font-weight:800;color:var(--accent);margin-right:8px;font-family:var(--mono);}
+ol.solution-steps>li.calc{background:var(--code-bg);color:var(--code-text);border-left-color:var(--accent-2);font-family:var(--mono);font-size:13.5px;overflow-x:auto;}
+ol.solution-steps>li.calc::before{color:var(--accent-2);}
+ol.solution-steps>li.answer{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);}
+ol.solution-steps>li.answer::before{content:"\2705";margin-right:8px;font-family:var(--sans);}
+ol.solution-steps .calc{display:block;background:var(--code-bg);color:var(--code-text);border-radius:3px;padding:7px 10px;margin-top:6px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;}
+ol.solution-steps .mono,ol.solution-steps li.calc .mono{background:var(--panel);}
+/* cipher grids -> diagram block */
+.cipher-grid{display:block;background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:13.5px;white-space:pre;overflow-x:auto;padding:14px 16px;border-radius:var(--radius);margin:12px 0;line-height:1.5;}
+/* live tool -> card */
+.tool{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent-3);border-radius:var(--radius);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow);font-family:var(--sans);}
+.tool label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;font-family:var(--sans);font-weight:700;}
+.tool input[type=text],.tool input[type=number]{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-family:var(--mono);font-size:14px;margin-bottom:10px;}
+.tool .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.tool .row>div{flex:1;min-width:140px;}
+.tool .out{font-family:var(--mono);background:var(--code-bg);color:var(--code-text);border-left:4px solid var(--accent);padding:10px 12px;border-radius:3px;word-break:break-all;min-height:20px;}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;}
+.badge{font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+section.topic table th{text-align:left;color:var(--text);}
+section.topic table td{text-align:left;}
+@media print{details.reveal summary{display:none;} .example .exb>p:first-child{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">CNS Notes<small>Unit 1 · Network Security &amp; Cryptography</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#t1">Security Concepts</a><a href="#t10">Cryptography Concepts</a><a href="#t19">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"></aside><main id="stage"></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>Cryptography and Network Security · Unit 1</footer><script>
+const pages = [];
+
+/* ---------------- PAGE 1 : COVER ---------------- */
+pages.push({
+  group:"A", title:"Cover",
+  html:`
+  <div class="cover">
+    <div class="kicker">CS / IT — SEMESTER 4 · STUDY NOTES</div>
+    <h1 class="big">Network Security<br><span class="accent">&amp; Cryptography</span></h1>
+    <p class="lead">Easy-language field notes for 2nd year engineering students — English + Hinglish explanations, worked hard-level examples on every topic, and a live cipher tool to play with. Just scroll down, or jump to any topic from the sidebar. Toggle light/dark mode from the sidebar too.</p>
+    <div class="toclist">
+      <div><span class="num">01</span>Need for Security</div>
+      <div><span class="num">02</span>Security Goals</div>
+      <div><span class="num">03</span>Security Services</div>
+      <div><span class="num">04</span>Security Mechanisms</div>
+      <div><span class="num">05</span>Passive Attacks</div>
+      <div><span class="num">06</span>Active Attacks</div>
+      <div><span class="num">07</span>Network Security Model</div>
+      <div><span class="num">08</span>Malware — Overview</div>
+      <div><span class="num">09</span>Viruses &amp; Worms</div>
+      <div><span class="num">10</span>Cryptography — Intro</div>
+      <div><span class="num">11</span>Encryption &amp; Decryption</div>
+      <div><span class="num">12</span>Substitution I — Caesar</div>
+      <div><span class="num">13</span>Substitution II — Playfair, Hill</div>
+      <div><span class="num">14</span>Substitution III — Vigenère, OTP</div>
+      <div><span class="num">15</span>Transposition I — Rail Fence, Columnar</div>
+      <div><span class="num">16</span>Transposition II — Double, Cryptanalysis</div>
+      <div><span class="num">17</span>Symmetric Key Cryptography</div>
+      <div><span class="num">18</span>Asymmetric Key Cryptography</div>
+      <div><span class="num">19</span>Symmetric vs Asymmetric + Hybrid</div>
+      <div><span class="num">20</span>Quick Revision Sheet</div>
+    </div>
+  </div>`
+});
+
+/* ---------------- PAGE 2 : NEED FOR SECURITY ---------------- */
+pages.push({group:"A", title:"Need for Security", html:`
+  <div class="kicker">SECURITY CONCEPTS · 01</div>
+  <h1 class="pt">The Need for Security</h1>
+  <div class="sub">Why can't we just leave computers open the way we used to?</div>
+
+  <p>In the early days, computers were mostly <strong>standalone machines</strong> — no networks, no internet. The only way to steal data was to physically access the machine. Once computers got connected through networks and then the internet, data started travelling through shared, public infrastructure that anyone could tap into. That single change — <strong>connectivity</strong> — is the root reason security became a subject of its own.</p>
+
+  <h3>Main reasons security is needed today</h3>
+  <ul>
+    <li><strong>Value of data:</strong> personal data, financial records, trade secrets, medical history — all are valuable to attackers (to sell, misuse, or hold for ransom).</li>
+    <li><strong>Open, shared networks:</strong> the internet was designed for connectivity, not security — packets can be read, copied, or altered anywhere on the path.</li>
+    <li><strong>Rise in online transactions:</strong> banking, shopping, digital payments mean money moves as data, and data can be stolen or forged.</li>
+    <li><strong>Increasing attacker sophistication:</strong> automated tools, botnets, and even AI now let low-skill attackers launch large attacks.</li>
+    <li><strong>Legal &amp; compliance requirements:</strong> laws (IT Act, GDPR, etc.) require organisations to protect user data or face penalties.</li>
+    <li><strong>Business continuity:</strong> a security failure (like ransomware) can stop an organisation from functioning entirely, not just leak data.</li>
+    <li><strong>Trust:</strong> users only use a system (bank app, e-commerce site) if they trust it will protect them.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Pehle computers akele (standalone) hote the, koi network nahi tha, isliye data churana matlab physically us machine tak jaana padta tha. Ab har cheez internet se connected hai — bank, college portal, mobile app — sab data network ke through travel karta hai. Is wajah se koi bhi beech me data ko dekh sakta hai, badal sakta hai, ya copy kar sakta hai. Isi problem ko solve karne ke liye "Security" ek alag subject ban gaya — taaki data safe, sahi, aur available rahe, chahe network kितna bhi open kyun na ho.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A hospital's patient record system gets hit by ransomware. All records are encrypted by the attacker and doctors cannot access patient history during emergencies. No data was copied or leaked — just locked.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check what actually happened: attacker did not read or copy any data, only encrypted (locked) it.</li>
+          <li>Since nothing was disclosed, <strong>confidentiality</strong> was not broken.</li>
+          <li>Since doctors could not access patient history when needed, <strong>availability</strong> was broken.</li>
+          <li class="answer">Answer: this is purely an <strong>availability</strong> violation — proof that security isn't only "hide data from attackers", it's equally about legitimate users being able to use the system when they need to (a hospital losing availability can cost lives).</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A startup skips security testing to launch faster. Three months later, an attacker uses SQL injection on the login form and steals the entire customer card-details table.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Identify the root cause: security testing was skipped before launch, so the login form's input was never validated.</li>
+          <li>Identify the exploit: attacker uses SQL injection on the unvalidated login field to reach the database directly.</li>
+          <li>Identify the impact: the entire card-details table is stolen — a full confidentiality breach.</li>
+          <li>Trace the business chain: breach → loss of customer trust → legal penalties (e.g. PCI-DSS) → possible shutdown.</li>
+          <li class="answer">Answer: the "need for security" is a business-survival issue, not just a technical one — prevention (testing) is always cheaper than the breach it prevents.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 3 : SECURITY GOALS ---------------- */
+pages.push({group:"A", title:"Security Goals", html:`
+  <div class="kicker">SECURITY CONCEPTS · 02</div>
+  <h1 class="pt">Security Goals</h1>
+  <div class="sub">The CIA triad, and why real systems need more than just those three.</div>
+
+  <h3>The CIA Triad</h3>
+  <div class="grid2">
+    <div class="hi"><strong>Confidentiality</strong><br>Information is only visible to authorised people. Achieved using encryption, access control.</div>
+    <div class="hi"><strong>Integrity</strong><br>Information is not altered by unauthorised parties, in transit or storage. Achieved using hashing, checksums, digital signatures.</div>
+    <div class="hi"><strong>Availability</strong><br>Systems and data are accessible to authorised users when needed. Achieved using redundancy, backups, DoS protection.</div>
+  </div>
+
+  <h3>Extended goals used in practice</h3>
+  <ul>
+    <li><strong>Authenticity:</strong> confirming that a message/user really is who they claim to be.</li>
+    <li><strong>Accountability:</strong> actions can be traced back to the entity responsible (via logs, audit trails).</li>
+    <li><strong>Non-repudiation:</strong> a sender cannot later deny having sent a message (used with digital signatures).</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>CIA triad ka matlab: <strong>Confidentiality</strong> — sirf authorised banda hi data dekh sake; <strong>Integrity</strong> — data beech me koi badle nahi, jaisa bheja waisa hi pahunche; <strong>Availability</strong> — jab authorised user ko system chahiye, tab wo available ho, kisi attack ki wajah se down na ho. Inke alawa <strong>Authenticity</strong> (banda wahi hai jo claim kar raha hai), <strong>Non-repudiation</strong> (baad me "maine bheja hi nahi" bol ke mukarna na ho paaye) bhi practical systems me zaroori goals hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>During a wire transfer, an attacker intercepts the request "Transfer ₹1,000 to Account A" and changes it to "Transfer ₹1,00,000 to Account B" before it reaches the bank server.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check confidentiality: did the attacker need to "read" any secret data? No — they just changed a value in transit.</li>
+          <li>Check integrity: was the message content altered without authorisation? Yes — the amount and recipient were changed.</li>
+          <li class="answer">Answer: this is an <strong>integrity</strong> violation, not confidentiality.</li>
+          <li>Fix: attach a Message Authentication Code (MAC) or digital signature to the transaction data.</li>
+          <li>If the attacker changes even one digit, the MAC/signature check fails at the bank's end and the transaction is rejected.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Case A: A student manages to download the question paper of an online exam one hour before it starts. Case B: the exam server crashes exactly when the exam begins and no student can log in.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Case A: the question paper (sensitive data) reached someone not authorised to see it yet.</li>
+          <li class="answer">Case A answer: this breaks <strong>confidentiality</strong>.</li>
+          <li>Case B: the server is down, so no legitimate student can log in when the exam starts.</li>
+          <li class="answer">Case B answer: this breaks <strong>availability</strong>.</li>
+          <li>Same "security incident" category, but two completely different goals violated — which is why controls must cover all three CIA goals, not just secrecy.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 4 : SECURITY SERVICES ---------------- */
+pages.push({group:"A", title:"Security Services", html:`
+  <div class="kicker">SECURITY CONCEPTS · 03</div>
+  <h1 class="pt">Security Services (X.800)</h1>
+  <div class="sub">The ITU-T X.800 standard defines services that a system should provide to enforce the security goals.</div>
+
+  <table>
+    <tr><th>Service</th><th>What it does</th></tr>
+    <tr><td>Authentication</td><td>Verifies identity of the communicating party (peer-entity) and origin of data (data-origin).</td></tr>
+    <tr><td>Access Control</td><td>Prevents unauthorised use of a resource — who can do what.</td></tr>
+    <tr><td>Data Confidentiality</td><td>Protects data from unauthorised disclosure.</td></tr>
+    <tr><td>Data Integrity</td><td>Assures data received is exactly as sent, with no modification, insertion, deletion, or replay.</td></tr>
+    <tr><td>Non-repudiation</td><td>Prevents sender/receiver from denying a transmitted message.</td></tr>
+    <tr><td>Availability</td><td>Ensures the system/resource is accessible &amp; usable on demand.</td></tr>
+  </table>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Security services matlab wo "services" jo system provide karta hai taaki security goals actually implement ho sakein. Jaise <strong>Authentication</strong> — confirm karna ki sender/receiver wahi hai jo bol raha hai; <strong>Access Control</strong> — kaun kya operation kar sakta hai decide karna; <strong>Data Integrity</strong> — data beech me tamper na ho; <strong>Non-repudiation</strong> — baad me deny na kar paaye ki maine bheja hi nahi tha. Ye sab goals (CIA etc.) ko real duniya me lagu karne ke tools/services hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A contractor emails a digitally signed PDF invoice to a client. Two months later the client claims "I never received this invoice" to delay payment.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>The signature was created using the contractor's private key — only the contractor could have produced it.</li>
+          <li>So the client cannot truthfully claim the invoice wasn't authored by the contractor.</li>
+          <li class="answer">Answer: the digital signature provides <strong>non-repudiation</strong> of origin.</li>
+          <li>Caveat: a signature proves authorship, not delivery — proving "you received it" needs extra proof like a timestamped delivery receipt.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>In a hospital system, a nurse account (meant only to view patient vitals) is found to also be able to open the billing/insurance records.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check authentication: is the nurse a genuine, logged-in user? Yes — authentication worked fine.</li>
+          <li>Check authorisation: should this role be allowed to see billing records? No.</li>
+          <li class="answer">Answer: this is a failure of the <strong>Access Control</strong> service (role-based access control wasn't enforced), not authentication.</li>
+          <li>Takeaway: authentication answers "who are you?"; access control answers "what are you allowed to do?" — a system can pass one and still fail the other.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 5 : SECURITY MECHANISMS ---------------- */
+pages.push({group:"A", title:"Security Mechanisms", html:`
+  <div class="kicker">SECURITY CONCEPTS · 04</div>
+  <h1 class="pt">Security Mechanisms (X.800)</h1>
+  <div class="sub">Mechanisms are the actual tools/techniques used to implement the services above.</div>
+
+  <ul>
+    <li><strong>Encipherment:</strong> using cryptography (encryption) to hide data content.</li>
+    <li><strong>Digital Signature:</strong> cryptographic proof of origin + integrity, using a private key.</li>
+    <li><strong>Access Control:</strong> mechanisms (passwords, ACLs, RBAC) enforcing who can access what.</li>
+    <li><strong>Data Integrity Mechanism:</strong> hash functions / checksums that detect modification.</li>
+    <li><strong>Authentication Exchange:</strong> a protocol exchange (e.g. challenge-response) to prove identity.</li>
+    <li><strong>Traffic Padding:</strong> inserting dummy/junk traffic so an eavesdropper can't infer patterns from traffic volume.</li>
+    <li><strong>Routing Control:</strong> choosing secure, trusted physical/network paths for sensitive data.</li>
+    <li><strong>Notarization:</strong> using a trusted third party to guarantee properties (like timestamp, origin) of an exchange.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Agar "services" ye bataati hain ki <em>kya</em> chahiye (jaise confidentiality), to "mechanisms" bataate hain ki wo <em>kaise</em> achieve hoga. Jaise Encipherment (encryption use karke data chhupana), Digital Signature (private key se proof dena ki message genuine hai), Traffic Padding (fake traffic bhejna taaki attacker real pattern na samajh paaye), Notarization (ek trusted third-party jo guarantee de ki exchange sahi hua). Ek service ke liye ek se zyada mechanisms use ho sakte hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Design the mechanism combination needed to secure a video-conferencing app end-to-end: participants must be verified, video must stay private, and no one should be able to tamper with the stream.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Requirement 1 — verify each participant: use <strong>Authentication Exchange</strong> (login + certificate) at call start.</li>
+          <li>Requirement 2 — keep video private: use <strong>Encipherment</strong> to encrypt the media stream (e.g. SRTP).</li>
+          <li>Requirement 3 — stop tampering: use a <strong>Data Integrity mechanism</strong> (per-packet authentication tags) to reject injected/modified packets.</li>
+          <li class="answer">Answer: three mechanisms working together — this is exactly why real protocols like TLS bundle several mechanisms into one "handshake".</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An attacker cannot decrypt VoIP calls (they're encrypted) but by watching encrypted packet sizes and timing, they can still guess which words are being spoken.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Content is already encrypted, so this is not a content-reading problem.</li>
+          <li>The attacker is analysing metadata only — packet size and timing — not the content itself.</li>
+          <li class="answer">Answer: this is a traffic-analysis attack; the fix is <strong>Traffic Padding</strong>.</li>
+          <li>How the fix works: pad every packet to a constant size and add dummy packets during silence, removing the size/timing signal the attacker was exploiting.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 6 : PASSIVE ATTACKS ---------------- */
+pages.push({group:"A", title:"Passive Attacks", html:`
+  <div class="kicker">SECURITY CONCEPTS · 05</div>
+  <h1 class="pt">Types of Attacks — Passive Attacks</h1>
+  <div class="sub">Attacks are broadly split into Passive and Active. This page covers Passive.</div>
+
+  <p><strong>Passive attacks</strong> involve only <em>monitoring or eavesdropping</em> — the attacker does not alter data or system state. They are hard to detect because nothing visibly changes, so the focus of defence is <strong>prevention</strong> (mainly encryption) rather than detection.</p>
+
+  <h3>Two main types</h3>
+  <ul>
+    <li><strong>Release of message contents:</strong> attacker reads the actual content of a message (e.g. reading an email, a file, a phone call) that should have stayed private.</li>
+    <li><strong>Traffic analysis:</strong> even if content is encrypted, attacker studies the <em>pattern</em> — frequency, length, source/destination, timing of messages — and infers useful information from that pattern alone.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Passive attack me attacker sirf "sunta/dekhta" hai, data ko chhedta ya badalta nahi — isliye pakadna mushkil hota hai kyunki system me kuch visibly change nahi hota. Do types: <strong>Release of message contents</strong> — seedha content padh lena (jaise email ya call sun lena); <strong>Traffic analysis</strong> — content encrypted ho tab bhi, kitna data, kab, kahan se kahan jaa raha hai — is pattern se hi useful info nikal lena (jaise "in dono companies ke beech achanak zyada traffic hai, shayad merger ho raha hai").</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Two companies' servers exchange fully-encrypted traffic, but an attacker watching the network notices the traffic volume between them suddenly triples right before a public merger announcement.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check if the attacker ever decrypts the traffic — no, the content stays fully encrypted throughout.</li>
+          <li>Notice what they observe instead: pure traffic <em>volume</em>, which triples right before the announcement.</li>
+          <li class="answer">Answer: this is a <strong>traffic analysis</strong> attack — sensitive business information (likely a merger) is inferred purely from the volume pattern, no decryption involved.</li>
+          <li>Fix: stronger encryption won't help (content is already secure). Use <strong>traffic padding</strong> or route traffic through a mix/VPN to hide the volume pattern.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A user logs into their college portal over a hotel's open Wi-Fi. The login page still uses plain HTTP. An attacker on the same Wi-Fi runs a packet sniffer.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check the protocol used: plain HTTP, meaning the login form data travels unencrypted.</li>
+          <li>The sniffer captures these packets and reads the username/password directly — no cryptanalysis needed.</li>
+          <li class="answer">Answer: this is <strong>release of message contents</strong>, a passive attack.</li>
+          <li>Fix: enforce HTTPS/TLS everywhere (encipherment) so even captured packets are ciphertext the attacker can't read.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 7 : ACTIVE ATTACKS ---------------- */
+pages.push({group:"A", title:"Active Attacks", html:`
+  <div class="kicker">SECURITY CONCEPTS · 06</div>
+  <h1 class="pt">Types of Attacks — Active Attacks</h1>
+  <div class="sub">Active attacks change data or system behaviour — and are usually detectable, but hard to prevent completely.</div>
+
+  <ul>
+    <li><strong>Masquerade:</strong> attacker pretends to be a different, legitimate entity (e.g. faking a source address, stealing a session).</li>
+    <li><strong>Replay:</strong> attacker captures a valid data transmission and re-sends it later to produce an unauthorised effect.</li>
+    <li><strong>Modification of messages:</strong> part of a legitimate message is altered, delayed, or reordered.</li>
+    <li><strong>Denial of Service (DoS):</strong> attacker prevents normal use of a service, e.g. by flooding it with traffic or crashing it.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Active attack me attacker data ya system state ko actually badal deta hai. <strong>Masquerade</strong> — koi aur banke identity fake karna. <strong>Replay</strong> — pehle se capture kiya hua valid message dobara bhej dena (jaise ek baar ka "payment request" dobara bhej ke dobara paisa nikalwana). <strong>Modification</strong> — message ka content beech me change kar dena. <strong>DoS</strong> — service ko itna traffic bhej dena ya crash kar dena ki asli users use hi na kar paayein. Ye sab detect ho sakte hain (kyunki kuch change hota hai), lekin fully prevent karna mushkil hota hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An attacker captures an encrypted "transfer ₹100 to X" request sent by a user to a banking server, and — without ever decrypting it — resends the exact same captured packet 10 times.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check if the attacker broke the encryption — no, they never decrypted anything, just captured a valid ciphertext.</li>
+          <li>They resend that same captured packet 10 times, and the server processes each one as a fresh, valid request.</li>
+          <li class="answer">Answer: this is a pure <strong>replay attack</strong> — ₹100 gets transferred 10 times.</li>
+          <li>Fix: add a timestamp or one-time sequence number/nonce inside the encrypted message.</li>
+          <li>The server rejects anything already seen or too old — encryption alone doesn't stop replay, freshness checks are required.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>During a university's online exam, a botnet floods the exam server with junk requests from thousands of IP addresses right at the exam start time, and no student can load the exam page.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check what was stolen or decrypted — nothing; the server was just overwhelmed with junk requests.</li>
+          <li>Identify the goal violated: <strong>availability</strong>, since legitimate students can't load the exam page.</li>
+          <li class="answer">Answer: this is a <strong>Distributed Denial of Service (DDoS)</strong> attack.</li>
+          <li>Mitigation: rate-limiting, traffic filtering/scrubbing (e.g. via a CDN), and autoscaling/backup servers.</li>
+          <li>Note: blocking "one attacker IP" is useless here since thousands of distinct sources are involved.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 8 : NETWORK SECURITY MODEL ---------------- */
+pages.push({group:"A", title:"Network Security Model", html:`
+  <div class="kicker">SECURITY CONCEPTS · 07</div>
+  <h1 class="pt">Network Security Model</h1>
+  <div class="sub">Stallings' general model for secure communication over an insecure channel.</div>
+
+  <h3>Model for Network Security</h3>
+  <p>Two parties (sender, receiver) want to communicate over an insecure channel while an <strong>opponent</strong> (attacker) may try to threaten confidentiality, authenticity, etc. To achieve secure communication:</p>
+  <ol>
+    <li>A <strong>security-related transformation</strong> is applied to the information before sending (e.g. encryption, adding a code based on message content).</li>
+    <li>Some <strong>secret information</strong> is shared between sender and receiver, unknown to the opponent (e.g. an encryption key).</li>
+    <li>A <strong>trusted third party</strong> may be needed — e.g. to distribute the secret key, or to arbitrate disputes between sender and receiver.</li>
+  </ol>
+
+  <h3>Model for Network Access Security</h3>
+  <p>This second model deals with protecting a system from <strong>unwanted access</strong> — hackers, and unwanted software (viruses, worms). It uses:</p>
+  <ul>
+    <li><strong>Gatekeeper functions:</strong> login IDs, passwords, firewalls — controlling who/what gets into the system.</li>
+    <li><strong>Internal security controls:</strong> once inside, monitor for and remove unwanted programs/access (antivirus, auditing, intrusion detection).</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Network Security Model batata hai ki do parties (sender-receiver) insecure channel pe kaise safely baat kar sakte hain jab beech me ek "opponent" (attacker) ho sakta hai. Isके liye: (1) message pe ek security transformation lagayi jaati hai (jaise encryption), (2) sender-receiver ke beech ek secret (key) share hoti hai jo attacker ko pata nahi hoti, (3) kabhi-kabhi ek trusted third party bhi chahiye hoti hai (jaise key distribute karne ke liye). Doosra model — Network <em>Access</em> Security Model — batata hai ki system ko unwanted access (hackers) aur unwanted software (viruses) se kaise bachaya jaaye: bahar se "gatekeeper" (login, firewall) aur andar "internal controls" (antivirus, monitoring).</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Map a TLS (HTTPS) connection between a browser and a web server onto Stallings' Network Security Model.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Sender / Receiver = the browser and the web server.</li>
+          <li>Security transformation = TLS record-layer encryption + MAC applied to the HTTP data.</li>
+          <li>Secret information = the session keys generated during the TLS handshake.</li>
+          <li>Trusted third party = the <strong>Certificate Authority (CA)</strong> that issued the server's certificate, letting the browser trust the server's public key.</li>
+          <li class="answer">Answer: all three parts of Stallings' model map directly onto TLS — the same structure fits SSH, IPsec, and almost every secure protocol.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A worm enters a college LAN through an infected USB drive plugged into one lab PC, and tries to spread to other PCs on the same network.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Identify which model applies: this is about unwanted software getting in, so it's the Network <em>Access</em> Security Model, not the communication-security model.</li>
+          <li>Find where the gatekeeper layer failed: USB ports weren't restricted and there was no endpoint policy.</li>
+          <li class="answer">Answer: gatekeeper failure let the worm in — internal controls must now catch it.</li>
+          <li>Internal controls to apply: antivirus on each PC to detect the worm.</li>
+          <li>Network segmentation/IDS to catch abnormal spreading traffic (e.g. one PC suddenly scanning the whole subnet).</li>
+          <li>Disable autorun on removable media to prevent this kind of entry in future.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 9 : MALWARE OVERVIEW ---------------- */
+pages.push({group:"A", title:"Malware — Overview", html:`
+  <div class="kicker">SECURITY CONCEPTS · 08</div>
+  <h1 class="pt">Malware and Viruses — Overview</h1>
+  <div class="sub">Malware = "malicious software" — a broad umbrella term. Viruses are just one type.</div>
+
+  <h3>Classification of malware</h3>
+  <table>
+    <tr><th>Needs a host program?</th><th>Type</th><th>Description</th></tr>
+    <tr><td>Yes (attaches to something)</td><td>Virus</td><td>Attaches itself to a program/file, needs human action (running the file) to activate and spread.</td></tr>
+    <tr><td>Yes</td><td>Logic Bomb</td><td>Hidden code that triggers a malicious action when a specific condition is met (date, event).</td></tr>
+    <tr><td>Yes</td><td>Trojan Horse</td><td>Disguised as a useful program, but performs hidden malicious actions.</td></tr>
+    <tr><td>No (independent)</td><td>Worm</td><td>Self-replicating, spreads across a network on its own, no host file/human action needed.</td></tr>
+    <tr><td>No</td><td>Ransomware</td><td>Encrypts victim's files and demands payment for the decryption key.</td></tr>
+    <tr><td>No</td><td>Spyware / Keylogger</td><td>Secretly monitors and reports user activity (keystrokes, screen, browsing).</td></tr>
+    <tr><td>No</td><td>Rootkit</td><td>Hides its own presence and that of other malware deep in the OS.</td></tr>
+    <tr><td>No</td><td>Bot / Botnet</td><td>Infected machine ("bot") controlled remotely, often as part of a large network (botnet) used for DDoS, spam etc.</td></tr>
+  </table>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Malware ek umbrella term hai — "malicious software" — jisके andar Virus, Worm, Trojan, Ransomware, Spyware, Rootkit, Bots sab aate hain. Sabse important difference: <strong>Virus</strong> ko ek host file chahiye hoti hai aur spread hone ke liye human action (file run karna) chahiye. <strong>Worm</strong> independent hota hai, khud hi network me phail jaata hai, kisi file ya insaan ki zaroorat nahi. <strong>Trojan</strong> ek useful software ka bhes badal ke andar aata hai. <strong>Ransomware</strong> files ko encrypt kar deta hai aur paise maangta hai. <strong>Rootkit</strong> apne aap ko OS ke andar chhupa leta hai taaki antivirus bhi pakad na sake.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A piece of malware exploits an unpatched network vulnerability to spread from machine to machine across the internet with no user having to open any file, and while spreading, also encrypts each victim's files for ransom.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Look at the spreading mechanism: no host file, no user action, exploits a network vulnerability directly.</li>
+          <li class="answer">This spreading behaviour classifies it as a <strong>worm</strong>.</li>
+          <li>Now look at the payload: it encrypts files and demands payment.</li>
+          <li class="answer">This payload behaviour is <strong>ransomware</strong>.</li>
+          <li>Combine both: correctly described as a "worm with a ransomware payload" — a hybrid, since spreading and payload are two independent axes of classification.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A student downloads a free "PDF to Word converter" tool from an untrusted site. The tool converts files fine, but silently also installs a background program that logs every keystroke and sends it to a remote server.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Look at the delivery method: a normal-looking "useful" program hiding malicious behaviour.</li>
+          <li class="answer">This delivery method makes it a <strong>Trojan Horse</strong>.</li>
+          <li>Look at the hidden component's job: it secretly logs keystrokes and sends them out.</li>
+          <li class="answer">This hidden behaviour is <strong>Spyware</strong>, specifically a <strong>keylogger</strong>.</li>
+          <li>Key distinction from a virus: it does not attach to other files or self-replicate — it's a standalone payload delivered via social engineering, not infection.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 10 : VIRUSES & WORMS DETAIL ---------------- */
+pages.push({group:"A", title:"Viruses & Worms", html:`
+  <div class="kicker">SECURITY CONCEPTS · 09</div>
+  <h1 class="pt">Viruses in Detail</h1>
+  <div class="sub">Life-cycle phases and common virus types.</div>
+
+  <h3>Phases of a virus</h3>
+  <ol>
+    <li><strong>Dormant phase:</strong> the virus is idle, waiting for a triggering event (date, action, presence of a file).</li>
+    <li><strong>Propagation phase:</strong> the virus copies itself into other programs/disk areas — each copy can itself propagate.</li>
+    <li><strong>Triggering phase:</strong> the virus is activated to perform the function it was designed for, by some event.</li>
+    <li><strong>Execution phase:</strong> the actual malicious function (the "payload") is carried out — this could be harmless (a message) or destructive (deleting files).</li>
+  </ol>
+
+  <h3>Common types of viruses</h3>
+  <ul>
+    <li><strong>Parasitic virus:</strong> attaches to executable files, spreads when the infected program runs.</li>
+    <li><strong>Memory-resident virus:</strong> lodges in main memory, infects every program that subsequently executes.</li>
+    <li><strong>Boot sector virus:</strong> infects the boot sector of a disk, spreads when system is booted from that disk.</li>
+    <li><strong>Stealth virus:</strong> designed to hide itself from detection by antivirus software (e.g. intercepting disk-read requests).</li>
+    <li><strong>Polymorphic virus:</strong> mutates its own code/appearance on each infection, keeping its function but changing its "signature".</li>
+    <li><strong>Macro virus:</strong> written in a macro language (e.g. inside Word/Excel documents), infects documents rather than executables — platform independent.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Virus ka life-cycle 4 phases me chalta hai: <strong>Dormant</strong> (chup chaap wait karna), <strong>Propagation</strong> (khud ki copies banake dusre files/disk me phailna), <strong>Triggering</strong> (kisi condition/event se activate hona), <strong>Execution</strong> (asli kaam karna — jo harmless bhi ho sakta hai ya destructive bhi). Types me — <strong>Boot sector virus</strong> disk ke boot area ko infect karta hai, <strong>Stealth virus</strong> khud ko antivirus se chhupata hai, <strong>Polymorphic virus</strong> har baar apna code thoda change kar leta hai taaki signature-based detection dhoka kha jaaye, aur <strong>Macro virus</strong> Word/Excel jaisi documents ke andar chhupa hota hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An antivirus tool relies purely on matching known virus "signatures" (fixed byte patterns). A new virus changes its own encryption key and rewrites its code slightly every time it infects a new file, while its underlying malicious function stays exactly the same.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check what changes on every infection: the byte pattern (code/appearance) changes each time.</li>
+          <li>Check what stays the same: the underlying malicious function stays identical.</li>
+          <li class="answer">Answer: this is a <strong>polymorphic virus</strong> — a static signature database has no fixed pattern to match, so each infected copy "looks" different despite behaving identically.</li>
+          <li>Defence: move beyond signatures to <strong>behavioural/heuristic detection</strong> — watch what the code does at runtime (e.g. attempts to modify system files) rather than what it looks like on disk.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An employee receives "invoice.docx" by email. Opening it (with macros enabled) silently runs an embedded macro that infects the system's macro template, so every new document the employee creates afterward is also infected, and forwards itself when the file is emailed to others.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li class="answer">Classification: this is a <strong>macro virus</strong>.</li>
+          <li><em>Dormant phase</em> — the file sits unopened in the inbox.</li>
+          <li><em>Triggering phase</em> — the user opens it with macros enabled.</li>
+          <li><em>Propagation phase</em> — it infects the macro template, so future documents carry it too.</li>
+          <li><em>Execution phase</em> — it emails itself onward to others.</li>
+          <li>Note: it spreads by infecting documents, not executables — this is exactly why macro viruses are "platform independent": any system with the same document software (regardless of OS) can be infected.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 11 : CRYPTOGRAPHY INTRO ---------------- */
+pages.push({group:"B", title:"Cryptography — Intro", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 01</div>
+  <h1 class="pt">Introduction to Cryptography</h1>
+  <div class="sub">The science of secret writing — and its two "opposite" companion fields.</div>
+
+  <h3>Basic terms</h3>
+  <ul>
+    <li><strong>Plaintext:</strong> the original, readable message.</li>
+    <li><strong>Ciphertext:</strong> the scrambled, unreadable form of the message.</li>
+    <li><strong>Cipher / Algorithm:</strong> the mathematical procedure used to transform plaintext ↔ ciphertext.</li>
+    <li><strong>Key:</strong> a secret value that controls exactly how the cipher transforms the text.</li>
+    <li><strong>Cryptography:</strong> the practice/science of designing ciphers to protect information.</li>
+    <li><strong>Cryptanalysis:</strong> the science of breaking ciphers without knowing the key.</li>
+    <li><strong>Cryptology:</strong> the umbrella field covering both cryptography and cryptanalysis.</li>
+  </ul>
+
+  <h3>Kerckhoffs's Principle</h3>
+  <p>A cryptosystem should be secure even if <strong>everything about the system, except the key, is public knowledge</strong>. In other words: security should depend only on keeping the <em>key</em> secret, never on keeping the <em>algorithm</em> secret. "Security through obscurity" (hiding how the algorithm works, instead of using a strong key) is considered a weak and unreliable design.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Cryptography ka matlab hai secret messages banane ki science — <strong>Plaintext</strong> asli readable message hota hai, <strong>Ciphertext</strong> uska scrambled/unreadable form. <strong>Cryptanalysis</strong> iska ulta hai — bina key jaane cipher ko todne ki koshish. <strong>Kerckhoffs's Principle</strong> kehta hai ki system ki security sirf <em>key</em> ke secret hone par depend honi chahiye, algorithm public hone se koi farq nahi padna chahiye — "algorithm ko chhupa ke rakhna" ek weak strategy maana jaata hai, real strong systems (jaise AES) ka algorithm public hai, sirf key secret hoti hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A company designs its own "secret" custom encryption algorithm and refuses to publish or explain it, believing that since nobody knows how it works, it must be unbreakable.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Check the assumption behind the design: "if nobody knows how it works, it must be unbreakable".</li>
+          <li class="answer">This directly violates <strong>Kerckhoffs's Principle</strong> — it relies on "security through obscurity".</li>
+          <li>History shows homemade, unreviewed algorithms almost always have flaws that professional cryptanalysts find quickly once the algorithm becomes known (leaks, reverse engineering, etc.).</li>
+          <li>Compare with AES/RSA: they're trusted more, not less, because thousands of experts have tried and failed to break them — security rests entirely on the key, a far smaller, more manageable secret.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A system uses an 8-character alphanumeric key (letters + digits, ~62 possible characters per position). Estimate roughly how large the keyspace is, and why brute force is (or isn't) practical against it today.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Compute the keyspace: 62 characters per position, 8 positions → 62<sup>8</sup>.</li>
+          <li class="calc">62<sup>8</sup> ≈ 2.18 × 10<sup>14</sup> possible keys</li>
+          <li>Compare with attack speed: a modern high-end GPU rig attempts roughly 10<sup>10</sup>–10<sup>11</sup> guesses/second for simple hashes.</li>
+          <li class="answer">Answer: this keyspace could be exhausted in roughly hours to a couple of days in the worst case — brute force is practical.</li>
+          <li>Now compare with a 256-bit cryptographic key: 2<sup>256</sup> is astronomically larger than 62<sup>8</sup> (60+ orders of magnitude more).</li>
+          <li>Takeaway: short human-friendly passwords and long random cryptographic keys need very different security assumptions — which is why password systems add salting, slow hashing, and rate-limiting.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 12 : ENCRYPTION & DECRYPTION ---------------- */
+pages.push({group:"B", title:"Encryption & Decryption", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 02</div>
+  <h1 class="pt">Encryption and Decryption</h1>
+  <div class="sub">The core process, and Shannon's two design principles behind every good cipher.</div>
+
+  <p><strong>Encryption</strong> converts plaintext into ciphertext using an algorithm and a key. <strong>Decryption</strong> reverses the process, converting ciphertext back to plaintext (needs the correct key). Symbolically: <span class="mono">C = E(K, P)</span> and <span class="mono">P = D(K, C)</span>.</p>
+
+  <h3>Block cipher vs Stream cipher</h3>
+  <table>
+    <tr><th></th><th>Block Cipher</th><th>Stream Cipher</th></tr>
+    <tr><td>Unit processed</td><td>Fixed-size blocks (e.g. 128 bits)</td><td>One bit/byte at a time</td></tr>
+    <tr><td>Speed</td><td>Slower, more complex</td><td>Faster, simpler</td></tr>
+    <tr><td>Example</td><td>AES, DES</td><td>RC4</td></tr>
+    <tr><td>Typical use</td><td>File/disk encryption</td><td>Real-time streams</td></tr>
+  </table>
+
+  <h3>Shannon's design principles</h3>
+  <ul>
+    <li><strong>Confusion:</strong> makes the relationship between the key and the ciphertext as complex as possible — so it's hard to work backwards from ciphertext to key (achieved via substitution).</li>
+    <li><strong>Diffusion:</strong> spreads the influence of a single plaintext bit over many ciphertext bits — so statistical patterns in plaintext get "smeared out" in the ciphertext (achieved via permutation/transposition).</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Encryption me plaintext ko key aur algorithm use karke ciphertext banaya jaata hai; decryption isका ulta process hai. <strong>Block cipher</strong> data ko fixed-size blocks me process karta hai (jaise AES 128-bit blocks), <strong>stream cipher</strong> ek-ek bit/byte karke process karta hai (jaise RC4) — isliye stream cipher generally fast hota hai real-time cheezon (jaise live video) ke liye. Shannon ne do design principles diye: <strong>Confusion</strong> — key aur ciphertext ka relation itna complex ho ki samajhna mushkil ho (substitution se aata hai), <strong>Diffusion</strong> — ek plaintext bit ka effect poore ciphertext me phaila do (transposition/permutation se aata hai). Achhe ciphers (jaise AES) dono use karte hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>DES internally uses S-boxes (substitution boxes) and P-boxes (permutation boxes) in each of its 16 rounds. Identify which Shannon property each one primarily provides.</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Look at what S-boxes do: replace small groups of input bits with different output bits in a non-linear way — that's <strong>substitution</strong>.</li>
+          <li class="answer">S-boxes → primarily provide <strong>confusion</strong> (hide the relationship between key and ciphertext).</li>
+          <li>Look at what P-boxes do: rearrange (permute) bit positions without changing their values — that's <strong>transposition</strong>.</li>
+          <li class="answer">P-boxes → primarily provide <strong>diffusion</strong> (spread each input bit's influence across the output).</li>
+          <li>DES alternates S-boxes and P-boxes across 16 rounds specifically to combine both properties strongly.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>You are designing encryption for a live video call (must be fast, real-time, tolerate some packet loss) versus encrypting a large backup file at rest (can take longer, must be complete and exact). Which cipher type suits each, and why?</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>List the live-call requirements: low latency, must tolerate packet loss.</li>
+          <li class="answer">Pick: a <strong>stream cipher</strong> (or a block cipher in a stream-friendly mode like CTR) — encrypts continuously with low latency, and in CTR mode losing one packet doesn't block decrypting the next.</li>
+          <li>List the backup-file requirements: file already fully exists, must stay exactly correct long-term.</li>
+          <li class="answer">Pick: a <strong>block cipher</strong> (e.g. AES in CBC/GCM mode) — fixed-block processing is fine since the whole file is present, and GCM mode adds authentication for strong integrity guarantees.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 13 : SUBSTITUTION I ---------------- */
+pages.push({group:"B", title:"Substitution I — Caesar", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 03</div>
+  <h1 class="pt">Substitution Techniques I — Caesar &amp; Monoalphabetic</h1>
+  <div class="sub">The oldest idea in cryptography: replace each letter with another letter.</div>
+
+  <h3>Caesar Cipher</h3>
+  <p>Each letter of the plaintext is replaced by the letter <strong>k positions later</strong> in the alphabet (wrapping around after Z). Formula: <span class="mono">C = (P + k) mod 26</span>, and decryption: <span class="mono">P = (C − k) mod 26</span>. With only 25 possible keys (k = 1 to 25), it is trivially broken by brute force.</p>
+
+  <h3>Monoalphabetic Cipher</h3>
+  <p>A generalisation of Caesar — instead of a fixed shift, each plaintext letter maps to <em>any</em> other letter via a fixed substitution table (a full permutation of the alphabet). This gives <span class="mono">26!</span> (≈ 4×10<sup>26</sup>) possible keys — far too many for brute force — <strong>but</strong> it is still broken easily using <strong>frequency analysis</strong>, because the substitution doesn't change how often each letter appears, only which symbol represents it.</p>
+
+  <div class="tool">
+    <label>Live tool — Caesar Cipher (try it yourself)</label>
+    <div class="row">
+      <div><label>Text</label><input type="text" id="caesarText" value="ATTACK AT DAWN"></div>
+      <div style="max-width:110px;"><label>Shift (k)</label><input type="number" id="caesarShift" value="3" min="0" max="25"></div>
+    </div>
+    <label>Encrypted output</label>
+    <div class="out" id="caesarOut"></div>
+  </div>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Caesar cipher me har letter ko fix "k" positions aage shift kar diya jaata hai (A→D agar k=3). Sirf 25 possible keys hone ki wajah se ye turant brute-force se toota jaata hai. Monoalphabetic cipher usse aage badhata hai — fix shift ki jagah, har letter ko kisi bhi doosre letter se replace kiya jaata hai (ek random 26-letter mapping). Keys bahut zyada hain (26!), isliye brute force practical nahi, lekin <strong>frequency analysis</strong> se aasani se toot jaata hai — kyunki English me 'E' sabse zyada use hota hai, agar ciphertext me bhi koi ek letter sabse zyada baar aa raha hai, wo likely 'E' hi hoga.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Decrypt this Caesar ciphertext, given it was shifted by an unknown key between 1–25: <span class="mono">"KHOOR ZRUOG"</span></p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Guess the structure: a 5-letter word + a 5-letter word (from the spacing).</li>
+          <li>Try shift k = 3, so decryption = subtract 3 from each letter (mod 26).</li>
+          <li class="calc">K→H, H→E, O→L, O→L, R→O ⇒ "HELLO"</li>
+          <li class="calc">Z→W, R→O, U→R, O→L, G→D ⇒ "WORLD"</li>
+          <li class="answer">Answer: plaintext = <strong>"HELLO WORLD"</strong>, key k = 3.</li>
+          <li>Note: even by hand, trying all 25 shifts (or guessing from patterns) takes seconds — this is exactly why Caesar is considered cryptographically broken.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A monoalphabetic ciphertext has been analysed and the letter frequency table shows the symbol <span class="mono">'X'</span> appearing 12.7% of the time (the highest of any symbol), and <span class="mono">'Q'</span> appearing 9.1% (second highest). Using standard English letter frequencies (E ≈ 12.7%, T ≈ 9.1%), what can you deduce, and what's the catch?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall: substitution preserves frequency-of-occurrence — only the symbol changes, not the count.</li>
+          <li>Match the top symbol 'X' (12.7%) to English's most frequent letter, E.</li>
+          <li>Match the second symbol 'Q' (9.1%) to English's second most frequent letter, T.</li>
+          <li class="answer">First hypothesis: X → E, Q → T.</li>
+          <li>Test this hypothesis against common digraphs/trigraphs (like "TH", "THE", "ING") to confirm or correct it.</li>
+          <li>Caveat: frequency analysis gives strong hypotheses, not certainty — short ciphertexts don't have enough letters to closely match English's average frequencies, so the top symbol might not actually be 'E'. Combine with word-pattern matching for a full solve.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 14 : SUBSTITUTION II ---------------- */
+pages.push({group:"B", title:"Substitution II — Playfair, Hill", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 04</div>
+  <h1 class="pt">Substitution Techniques II — Playfair &amp; Hill Cipher</h1>
+  <div class="sub">Moving from single-letter to multi-letter (digraph / block) substitution.</div>
+
+  <h3>Playfair Cipher</h3>
+  <p>Uses a 5×5 key-matrix built from a keyword (I and J share a cell). Plaintext is split into pairs (digraphs); if a pair has repeated letters, an <span class="mono">X</span> is inserted, and if the plaintext has odd length, an <span class="mono">X</span> is padded at the end. Encryption rules for a pair of letters:</p>
+  <ul>
+    <li><strong>Same row:</strong> replace each letter with the one immediately to its right (wrap around).</li>
+    <li><strong>Same column:</strong> replace each letter with the one immediately below it (wrap around).</li>
+    <li><strong>Rectangle (different row &amp; column):</strong> replace each letter with the one in its own row but in the other letter's column.</li>
+  </ul>
+
+  <h3>Hill Cipher</h3>
+  <p>A pure algebraic technique: plaintext letters are grouped into vectors (e.g. pairs, numbers A=0..Z=25), and multiplied by a square <strong>key matrix</strong> modulo 26. For an n×n matrix, n plaintext letters are encrypted together, mixing all n letters into all n ciphertext letters at once — a strong early example of diffusion.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Playfair cipher single letters ki jagah <strong>letter-pairs (digraphs)</strong> ko encrypt karta hai ek 5x5 matrix use karke jo keyword se banta hai. Teen rules hain: same row me ho to right wala letter lo, same column me ho to neeche wala lo, rectangle bane to apni row me doosre wale ki column wala letter lo. Isse single-letter frequency analysis fail ho jaata hai kyunki ab hum pairs dekh rahe hain, single letters nahi. <strong>Hill cipher</strong> ek matrix-based technique hai — plaintext letters ko numbers (A=0...Z=25) me convert karke ek key-matrix se multiply kiya jaata hai (mod 26) — isse ek saath multiple letters mix ho jaate hain, jo strong diffusion deta hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Encrypt <span class="mono">"HIDE MONEY"</span> using Playfair with keyword <span class="mono">"MONARCHY"</span>.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Build the 5×5 key matrix from keyword MONARCHY (I/J combined), filling remaining letters after:
+            <span class="cipher-grid">M O N A R
+C H Y B D
+E F G I/J K
+L P Q S T
+U V W X Z</span>
+          </li>
+          <li>Split the plaintext into digraphs, padding a repeated/odd letter with X: HI DE MO NE Y(pad→X) → <span class="mono">HI DE MO NE YX</span></li>
+          <li>Encrypt "HI": both letters form a rectangle → take own row, other's column → <span class="mono">BM</span></li>
+          <li>Encrypt "DE": rectangle rule → <span class="mono">FH</span></li>
+          <li>Encrypt "MO": same row → shift right → <span class="mono">ON</span></li>
+          <li>Encrypt "NE": rectangle rule → <span class="mono">RF</span></li>
+          <li>Encrypt "YX": rectangle rule → <span class="mono">BW</span></li>
+          <li class="answer">Final ciphertext: <strong>BM FH ON RF BW</strong> — note a repeated plaintext letter pattern doesn't necessarily repeat in ciphertext, which defeats simple single-letter frequency attacks.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Using Hill cipher with 2×2 key matrix <span class="mono">K = [[3,3],[2,5]]</span>, encrypt the plaintext pair <span class="mono">"HI"</span> (H=7, I=8), working mod 26.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Convert "HI" to numbers: H=7, I=8 → plaintext vector <span class="mono">[7, 8]</span>.</li>
+          <li>Set up C = K·P mod 26, where K = [[3,3],[2,5]].</li>
+          <li class="calc">C1 = (3×7 + 3×8) mod 26 = (21+24) mod 26 = 45 mod 26 = 19 → 'T'</li>
+          <li class="calc">C2 = (2×7 + 5×8) mod 26 = (14+40) mod 26 = 54 mod 26 = 2 → 'C'</li>
+          <li class="answer">Ciphertext pair: <strong>"TC"</strong>.</li>
+          <li>Notice both plaintext letters (H and I) contributed to both output letters — this "mixing" is exactly the diffusion property that makes Hill cipher stronger than simple digraph substitution like Playfair (though it's still linear, and breakable with enough known plaintext-ciphertext pairs via matrix inversion).</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 15 : SUBSTITUTION III ---------------- */
+pages.push({group:"B", title:"Substitution III — Vigenère, OTP", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 05</div>
+  <h1 class="pt">Substitution Techniques III — Vigenère &amp; One-Time Pad</h1>
+  <div class="sub">Polyalphabetic substitution — and the one cipher that is mathematically unbreakable.</div>
+
+  <h3>Vigenère Cipher</h3>
+  <p>Uses a repeating keyword; each plaintext letter is shifted by the corresponding keyword letter's value (A=0..Z=25). Formula: <span class="mono">Ci = (Pi + Ki mod len) mod 26</span>. Because the same plaintext letter can map to different ciphertext letters (depending on keyword position), it defeats simple single-letter frequency analysis — though it can still be broken by finding the keyword length (Kasiski examination) and then doing frequency analysis on each "column" separately.</p>
+
+  <h3>One-Time Pad (OTP)</h3>
+  <p>A truly random key, <strong>as long as the message itself</strong>, used <strong>only once</strong>, then discarded. Each plaintext letter/bit is combined (typically XOR, for binary) with the corresponding key symbol. Shannon proved this gives <strong>perfect secrecy</strong> — the ciphertext reveals mathematically zero information about the plaintext, since for any ciphertext, every possible plaintext of the same length is equally likely.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Vigenère cipher ek repeating keyword use karta hai — har plaintext letter ko keyword ke corresponding letter jitna shift kiya jaata hai. Isme same plaintext letter alag-alag ciphertext letters bana sakta hai (keyword ki position ke hisaab se), isliye simple frequency analysis fail ho jaata hai — lekin agar keyword ki length pata chal jaaye (Kasiski method se), to phir har column pe alag se frequency analysis karke tod sakte hain. <strong>One-Time Pad</strong> sabse strong technique hai — ek fully random key jo message jitni hi lambi ho aur sirf ek baar use ho. Shannon ne prove kiya ki isse "perfect secrecy" milti hai — matlab ciphertext dekh ke plaintext ke baare me bilkul bhi info nahi milti, chahe attacker ke paas unlimited computing power ho.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Encrypt <span class="mono">"ATTACKNOW"</span> using Vigenère with keyword <span class="mono">"LEMON"</span>.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Repeat the keyword to match plaintext length: LEMON → <span class="mono">LEMONLEMO</span>.</li>
+          <li>Convert both plaintext and keyword letters to numbers (A=0..Z=25).</li>
+          <li>Add each pair mod 26, letter by letter:</li>
+          <li class="calc">A(0)+L(11)=11→L, T(19)+E(4)=23→X, T(19)+M(12)=31mod26=5→F</li>
+          <li class="calc">A(0)+O(14)=14→O, C(2)+N(13)=15→P, K(10)+L(11)=21→V</li>
+          <li class="calc">N(13)+E(4)=17→R, O(14)+M(12)=26mod26=0→A, W(22)+O(14)=36mod26=10→K</li>
+          <li class="answer">Ciphertext: <strong>LXFOPVRAK</strong>.</li>
+          <li>Notice the two 'T's in "ATTACKNOW" encrypted to different letters (X and F) — this position-dependent behaviour is exactly what makes Vigenère resistant to plain frequency analysis, unlike Caesar/monoalphabetic.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Explain, mathematically, why OTP is unbreakable — and what happens if the <em>same</em> pad is accidentally used twice (a "two-time pad").</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Recall the key properties: truly random, uniformly distributed, as long as the plaintext, used only once.</li>
+          <li>For any ciphertext C, and for every possible plaintext P', there exists exactly one key K' such that P' XOR K' = C.</li>
+          <li class="answer">So an attacker with unlimited computing power still can't tell which plaintext is correct — all are equally likely. This is Shannon's <strong>perfect secrecy</strong>.</li>
+          <li>Now consider reuse: if the same pad K is used for two messages, C1 = P1⊕K and C2 = P2⊕K.</li>
+          <li class="calc">C1⊕C2 = P1⊕P2 — the key cancels out entirely!</li>
+          <li class="answer">Reuse turns it into a comparison of two plaintexts XORed together, breakable using language statistics — this exact flaw famously broke Soviet "one-time" pads reused during the Cold War (VENONA project). Security depends completely on true randomness + single use.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 16 : TRANSPOSITION I ---------------- */
+pages.push({group:"B", title:"Transposition I", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 06</div>
+  <h1 class="pt">Transposition Techniques I — Rail Fence &amp; Columnar</h1>
+  <div class="sub">Substitution changes symbols; transposition only rearranges their positions.</div>
+
+  <p>Unlike substitution (which replaces letters), <strong>transposition</strong> keeps every original letter but changes its <em>position</em>. This means the ciphertext has exactly the same letter-frequency distribution as the plaintext — a different weakness than substitution ciphers have.</p>
+
+  <h3>Rail Fence Cipher</h3>
+  <p>Plaintext is written in a zig-zag pattern across a chosen number of "rails" (rows), then read off row by row to form the ciphertext.</p>
+
+  <h3>Simple Columnar Transposition</h3>
+  <p>Plaintext is written into a grid, row by row, under a keyword. Columns are then read off in the order determined by alphabetically sorting the keyword's letters (numbering them).</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Transposition techniques me letters change nahi hote, sirf unki <strong>position/order</strong> badal di jaati hai — jaise anagram. Isliye ciphertext ka letter-frequency plaintext jaisa hi rehta hai (yehi inki weakness bhi hai). <strong>Rail Fence cipher</strong> me plaintext ko zig-zag pattern me alag-alag "rails" (rows) me likha jaata hai, phir row-by-row padh ke ciphertext banta hai. <strong>Columnar Transposition</strong> me plaintext ek grid me row-wise likha jaata hai keyword ke niche, phir columns ko keyword ke alphabetical order ke hisaab se padha jaata hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Encrypt <span class="mono">"DEFENDTHEEASTWALL"</span> using Rail Fence cipher with 3 rails, then show how to decrypt it back.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Write the plaintext "DEFENDTHEEASTWALL" in a zig-zag pattern across 3 rails:
+            <span class="cipher-grid">Rail 1: D . . . N . . . E . . . A . . . L
+Rail 2: . E . E . D . H . E . S . W . L .
+Rail 3: . . F . . . T . . . A . . . T . .</span>
+          </li>
+          <li>Read Rail 1 left to right: <span class="mono">D N E A L</span></li>
+          <li>Read Rail 2 left to right: <span class="mono">E E D H E S W L</span></li>
+          <li>Read Rail 3 left to right: <span class="mono">F T A T</span></li>
+          <li class="answer">Concatenate all rails: <strong>DNEALEEDHESWLFTAT</strong>.</li>
+          <li>To decrypt: the receiver knows the total length (17) and rail count (3), reconstructs the zig-zag skeleton (marking which positions belong to which rail).</li>
+          <li>Fill the ciphertext letters back into those marked slots rail by rail, then read the message off the zig-zag path top to bottom — recovering "DEFENDTHEEASTWALL".</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Encrypt <span class="mono">"MEET AT DAWN"</span> (no spaces: <span class="mono">MEETATDAWN</span>) using simple columnar transposition with keyword <span class="mono">"ZEBRA"</span>.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Sort keyword ZEBRA alphabetically to get column order: A(4) B(2) E(1) R(5) Z(3).</li>
+          <li>Write plaintext "MEETATDAWN" (10 letters) row-wise into a 5-column grid under Z-E-B-R-A — it fills exactly 2 rows, no padding needed:
+            <span class="cipher-grid">Z E B R A
+M E E T A
+T D A W N</span>
+          </li>
+          <li>Read column E (order 1) top to bottom: <span class="mono">E, D</span></li>
+          <li>Read column B (order 2) top to bottom: <span class="mono">E, A</span></li>
+          <li>Read column Z (order 3) top to bottom: <span class="mono">M, T</span></li>
+          <li>Read column A (order 4) top to bottom: <span class="mono">A, N</span></li>
+          <li>Read column R (order 5) top to bottom: <span class="mono">T, W</span></li>
+          <li class="answer">Concatenate in that order: <strong>"EDEAMTANTW"</strong>.</li>
+          <li>Decryption reverses this: rebuild the grid using the known column order and keyword length, then read row-wise.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 17 : TRANSPOSITION II ---------------- */
+pages.push({group:"B", title:"Transposition II", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 07</div>
+  <h1 class="pt">Transposition Techniques II — Double Transposition &amp; Cryptanalysis</h1>
+  <div class="sub">Making transposition stronger, and how to attack it.</div>
+
+  <h3>Double (Multiple round) Columnar Transposition</h3>
+  <p>The output of one columnar transposition is fed as input into a second round of columnar transposition (possibly with a different keyword). This greatly increases the complexity an attacker faces, because the simple column-based structure gets scrambled again.</p>
+
+  <h3>Product ciphers — combining substitution + transposition</h3>
+  <p>Real modern ciphers (like DES/AES) don't rely on substitution or transposition alone — they combine <strong>many rounds</strong> of both (a "product cipher"), so that neither frequency analysis (defeated by substitution's confusion) nor anagramming (defeated by transposition's diffusion, repeated many times) can easily succeed.</p>
+
+  <h3>Cryptanalysing a transposition cipher</h3>
+  <p>Since transposition doesn't change letter frequencies, a cryptanalyst who suspects a transposition cipher can confirm it by checking that the ciphertext's letter frequency matches normal plaintext language frequency. Then, if the column count is unknown, they try <strong>anagramming</strong>: rearranging chunks of ciphertext (guided by likely digraphs/trigraphs) to recover the original order.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p><strong>Double transposition</strong> me ek columnar transposition ke output ko phir se doosri baar transposition se guzara jaata hai (alag keyword ke saath) — isse pattern aur bhi complex ho jaata hai, todna mushkil ho jaata hai. Real ciphers (jaise DES, AES) sirf substitution ya sirf transposition use nahi karte — dono ko <strong>many rounds</strong> me combine karte hain ("product cipher"), taaki dono tarah ke attacks (frequency analysis aur anagramming) fail ho jaayein. Transposition cipher ko pehchan-ne ka tareeka: ciphertext ki letter frequency check karo — agar wo normal English jaisi hi hai (sirf order alag hai), to ye transposition cipher hai, substitution nahi.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Take the columnar transposition result from the previous page — ciphertext <span class="mono">"EDEAMTANTW"</span> (from keyword ZEBRA) — and apply a second round of columnar transposition using keyword <span class="mono">"CAT"</span> (order: A=1, C=2, T=3).</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Take round-1 ciphertext "EDEAMTANTW" (10 letters) as the new plaintext for round 2.</li>
+          <li>Write it row-wise into a 3-column grid under keyword C-A-T, padding the last row with X:
+            <span class="cipher-grid">C A T
+E D E
+A M T
+A N T
+W X X</span>
+          </li>
+          <li>Sort keyword CAT alphabetically: A(1) C(2) T(3).</li>
+          <li>Read column A top to bottom: <span class="mono">D, M, N, X</span></li>
+          <li>Read column C top to bottom: <span class="mono">E, A, A, W</span></li>
+          <li>Read column T top to bottom: <span class="mono">E, T, T, X</span></li>
+          <li class="answer">Final double-transposed ciphertext: <strong>"DMNXEAAWETTX"</strong>.</li>
+          <li>An attacker who only tries to anagram assuming a single round will fail completely — they'd need to correctly guess that two separate rounds (and keywords) were used, multiplying the search space enormously.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A cryptanalyst receives a ciphertext and, on counting letter frequencies, finds it matches normal English text almost perfectly (E is most frequent, then T, A, O...), which strongly suggests transposition rather than substitution. The message length is 20 letters but the column count is unknown. How would they proceed?</p>
+      <details class="reveal"><summary>Reveal reasoning →</summary>
+        <ol class="solution-steps">
+          <li>Note the length 20 factors as 4×5 = 2×10 = 1×20 — several plausible column counts to try.</li>
+          <li>Try small, practical column counts first (4, 5, or 6) — huge counts are impractical for a human cipher clerk.</li>
+          <li>For each guess, rearrange the ciphertext into a grid of that width.</li>
+          <li>Try reading it column-wise in different orders, using <strong>anagramming</strong>: look for two columns whose adjacent letters commonly form real digraphs (like "TH", "HE", "IN", "ER").</li>
+          <li class="answer">Iteratively reconstruct the correct column order this way — solving a puzzle using knowledge of common English letter-pairs, without ever needing to guess a numeric key directly.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 18 : SYMMETRIC KEY ---------------- */
+pages.push({group:"B", title:"Symmetric Key Cryptography", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 08</div>
+  <h1 class="pt">Symmetric Key Cryptography</h1>
+  <div class="sub">One key, shared by both sides, used for both encryption and decryption.</div>
+
+  <p>In symmetric-key (also called "secret-key" or "single-key") cryptography, the <strong>same key</strong> is used to encrypt and decrypt. Both sender and receiver must possess this shared secret key beforehand.</p>
+
+  <h3>Well-known algorithms</h3>
+  <ul>
+    <li><strong>DES (Data Encryption Standard):</strong> 56-bit key, 64-bit block — now considered insecure (brute-forceable).</li>
+    <li><strong>3DES (Triple DES):</strong> applies DES three times with (up to) three different keys — much stronger, but slower.</li>
+    <li><strong>AES (Advanced Encryption Standard):</strong> 128/192/256-bit keys, 128-bit block — current industry standard.</li>
+  </ul>
+
+  <h3>Advantages</h3>
+  <ul>
+    <li>Fast — suitable for encrypting large amounts of data.</li>
+    <li>Computationally simpler than asymmetric algorithms.</li>
+  </ul>
+  <h3>Disadvantages</h3>
+  <ul>
+    <li><strong>Key distribution problem:</strong> the secret key must somehow be shared safely before communication starts — if the channel to share it isn't secure, the whole scheme is at risk.</li>
+    <li><strong>Scalability:</strong> every pair of users needs a distinct shared key, so the number of keys grows quickly as users increase.</li>
+    <li>No built-in non-repudiation (either party could have produced any given ciphertext, since both share the same key).</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Symmetric key cryptography me encryption aur decryption dono ke liye <strong>same key</strong> use hoti hai, aur dono parties (sender-receiver) ke paas ye key pehle se honi chahiye. Fast hoti hai isliye bulk data encrypt karne ke liye best hai (jaise AES). Sabse badi problem: <strong>key distribution</strong> — key ko safely share kaise karein agar channel hi insecure hai? Aur agar n users aapas me secure baat karna chahte hain sabko alag key chahiye — users badhne par keys ki sankhya bahut tezi se badh jaati hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An organisation with 100 employees wants every pair of employees to be able to communicate securely and privately using only symmetric-key cryptography, with a unique key per pair. How many total keys are needed?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall the formula for unique pairs among n users: <span class="mono">n(n-1)/2</span>.</li>
+          <li>Substitute n = 100.</li>
+          <li class="calc">100 × 99 / 2 = 9900 / 2 = 4,950</li>
+          <li class="answer">Answer: <strong>4,950 keys</strong> are needed.</li>
+          <li>Check the growth rate: doubling to 200 users needs 200×199/2 = 19,900 keys, nearly 4× as many — quadratic growth.</li>
+          <li>This scalability problem is exactly why public-key cryptography and PKI/key-distribution centres were invented.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compare brute-force resistance: DES (56-bit key) vs AES-128 (128-bit key). Roughly how many times harder is AES-128 to brute-force than DES?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Write out both keyspaces: DES = 2<sup>56</sup>, AES-128 = 2<sup>128</sup>.</li>
+          <li class="calc">2<sup>56</sup> ≈ 7.2×10<sup>16</sup> &nbsp;|&nbsp; 2<sup>128</sup> ≈ 3.4×10<sup>38</sup></li>
+          <li>Divide to get the ratio: 2<sup>128</sup> / 2<sup>56</sup> = 2<sup>72</sup>.</li>
+          <li class="answer">Answer: AES-128 is about <strong>4.7 × 10<sup>21</sup> times harder</strong> to brute-force than DES.</li>
+          <li>Context: DES was practically brute-forced by dedicated hardware in the late 1990s (under a day); AES-128 would take far longer than the age of the universe even with the fastest realistic hardware — which is why DES was retired.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 19 : ASYMMETRIC KEY ---------------- */
+pages.push({group:"B", title:"Asymmetric Key Cryptography", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 09</div>
+  <h1 class="pt">Asymmetric (Public) Key Cryptography</h1>
+  <div class="sub">Two mathematically linked keys — one public, one private — solve the key-distribution problem.</div>
+
+  <p>Each user has a <strong>key pair</strong>: a <strong>public key</strong> (shared openly with everyone) and a <strong>private key</strong> (kept secret). Data encrypted with the public key can only be decrypted with the matching private key, and vice-versa (used for signatures). No shared secret needs to travel over the network at all.</p>
+
+  <h3>RSA — the core idea</h3>
+  <p>Based on the difficulty of factoring the product of two large primes. Public key = (n, e), Private key = (n, d), where n = p×q for two large primes p, q.</p>
+
+  <h3>Diffie-Hellman Key Exchange</h3>
+  <p>Lets two parties compute a shared secret over a public channel <em>without ever transmitting the secret itself</em> — based on the difficulty of the discrete logarithm problem.</p>
+
+  <h3>Advantages / Disadvantages</h3>
+  <ul>
+    <li><strong>Advantage:</strong> solves key distribution — public keys can be shared openly; enables digital signatures (non-repudiation).</li>
+    <li><strong>Disadvantage:</strong> much slower than symmetric cryptography (computationally heavy) — in practice, used to securely exchange a symmetric session key, and then the actual data is encrypted with that faster symmetric key ("hybrid cryptography").</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Asymmetric cryptography me har user ke paas do keys hoti hain — <strong>public key</strong> (sabko share ki jaa sakti hai) aur <strong>private key</strong> (sirf owner ke paas, kabhi share nahi hoti). Public key se encrypt kiya data sirf matching private key se hi decrypt ho sakta hai — isliye koi secret key network pe bhejni hi nahi padti, jo symmetric crypto ki sabse badi problem thi. <strong>RSA</strong> do bade prime numbers ke factorization ki difficulty pe based hai. <strong>Diffie-Hellman</strong> do parties ko ek shared secret compute karne deta hai bina us secret ko kabhi actually bheje. Nuksaan: ye symmetric se bahut slow hota hai, isliye real systems (jaise TLS) ismein sirf ek chhoti symmetric key exchange karte hain, phir asli data symmetric key se hi encrypt karte hain — ise "hybrid cryptography" kehte hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Small worked RSA example: let p = 7, q = 11, e = 7. Compute n, φ(n), the private key d, and encrypt the message m = 9.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Compute n = p×q = 7×11 = <span class="mono">77</span>.</li>
+          <li>Compute φ(n) = (p−1)(q−1) = 6×10 = <span class="mono">60</span>.</li>
+          <li>Find d such that e×d ≡ 1 (mod 60), with e = 7: test d = 43 → 7×43 = 301 = 5×60 + 1 ✓.</li>
+          <li class="answer">Public key = (n=77, e=7). Private key = (n=77, d=43).</li>
+          <li>Encrypt m = 9 using C = m<sup>e</sup> mod n = 9<sup>7</sup> mod 77.</li>
+          <li class="calc">9² = 81 mod 77 = 4 &nbsp;|&nbsp; 9⁴ = 4² = 16</li>
+          <li class="calc">9⁷ = 9⁴×9²×9¹ = 16×4×9 = 576 mod 77 = 37</li>
+          <li class="answer">Ciphertext: <strong>C = 37</strong>. (Decryption computes 37<sup>43</sup> mod 77 = 9 to recover m, using the same modular exponentiation method.)</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Diffie-Hellman worked example: public parameters p = 23, g = 5. Alice picks private a = 6, Bob picks private b = 15. Compute the shared secret both arrive at, and explain the Man-in-the-Middle risk if this exchange is unauthenticated.</p>
+      <details class="reveal"><summary>Reveal full solution →</summary>
+        <ol class="solution-steps">
+          <li>Alice computes A = g<sup>a</sup> mod p = 5<sup>6</sup> mod 23.</li>
+          <li class="calc">5²=25mod23=2; 5⁴=2²=4; 5⁶=5⁴×5²=4×2=8 → A = 8 (sent to Bob)</li>
+          <li>Bob computes B = g<sup>b</sup> mod p = 5<sup>15</sup> mod 23.</li>
+          <li class="calc">5¹=5, 5²=2, 5⁴=4, 5⁸=16 (mod 23) → 5¹⁵=5⁸×5⁴×5²×5¹=16×4×2×5=640 mod 23=19 → B = 19 (sent to Alice)</li>
+          <li>Alice computes the shared secret: B<sup>a</sup> mod p = 19<sup>6</sup> mod 23.</li>
+          <li>Bob computes the shared secret: A<sup>b</sup> mod p = 8<sup>15</sup> mod 23.</li>
+          <li class="answer">Both arrive at the same shared secret = <strong>2</strong> — without it ever being transmitted directly.</li>
+          <li><strong>MITM risk:</strong> without authentication, attacker Mallory can run two separate DH exchanges — one with Alice (posing as Bob), one with Bob (posing as Alice).</li>
+          <li>Mallory ends up with two different shared secrets, one per victim, and can silently relay/decrypt/re-encrypt everything between them.</li>
+          <li>This is why real protocols (TLS) always combine DH with digital signatures/certificates — DH alone guarantees secrecy of the key, not who you're sharing it with.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 20 : SUMMARY ---------------- */
+pages.push({group:"B", title:"Quick Revision", html:`
+  <div class="kicker">CRYPTOGRAPHY CONCEPTS · 10</div>
+  <h1 class="pt">Symmetric vs Asymmetric + Quick Revision Sheet</h1>
+  <div class="sub">Last page — the full comparison, hybrid cryptography, and a one-glance recap of everything above.</div>
+
+  <table>
+    <tr><th></th><th>Symmetric Key</th><th>Asymmetric Key</th></tr>
+    <tr><td>Keys used</td><td>One shared secret key</td><td>Public + private key pair</td></tr>
+    <tr><td>Speed</td><td>Fast</td><td>Much slower</td></tr>
+    <tr><td>Key distribution</td><td>Hard problem — key must be shared secretly first</td><td>Solved — public key can be shared openly</td></tr>
+    <tr><td>Number of keys (n users)</td><td>n(n−1)/2</td><td>2n (one pair per user)</td></tr>
+    <tr><td>Examples</td><td>DES, 3DES, AES</td><td>RSA, Diffie-Hellman, ECC</td></tr>
+    <tr><td>Non-repudiation</td><td>Not inherent</td><td>Yes (via digital signatures)</td></tr>
+  </table>
+
+  <h3>Hybrid Cryptography (how HTTPS/TLS really works)</h3>
+  <p>Real-world secure systems use <strong>both</strong>: asymmetric cryptography is used only briefly, at the start, to safely exchange a random <strong>symmetric session key</strong> (getting the best of asymmetric's key-distribution strength). Then all the actual bulk data for the rest of the session is encrypted using that symmetric key (getting the best of symmetric's speed). This is exactly what happens every time you open an <span class="mono">https://</span> website.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Symmetric aur Asymmetric dono ke apne trade-offs hain — symmetric fast hai lekin key distribute karna mushkil, asymmetric key distribution solve karta hai lekin slow hai. Isliye real systems (jaise HTTPS) <strong>hybrid approach</strong> use karte hain: shuru me asymmetric crypto se ek chhoti symmetric session key safely exchange karte hain, phir baaki poori session ka data us fast symmetric key se encrypt karte hain. Best of both worlds!</p>
+  </div>
+
+  <h2>One-glance Recap</h2>
+  <ul>
+    <li><strong>Need for Security</strong> — connectivity + value of data + attacker sophistication → security became essential, not optional.</li>
+    <li><strong>Goals</strong> — Confidentiality, Integrity, Availability (+ Authenticity, Non-repudiation, Accountability).</li>
+    <li><strong>Services (X.800)</strong> — Authentication, Access Control, Confidentiality, Integrity, Non-repudiation, Availability.</li>
+    <li><strong>Mechanisms (X.800)</strong> — Encipherment, Digital Signature, Access Control, Integrity mechanism, Auth Exchange, Traffic Padding, Routing Control, Notarization.</li>
+    <li><strong>Attacks</strong> — Passive (release of contents, traffic analysis) vs Active (masquerade, replay, modification, DoS).</li>
+    <li><strong>Network Security Model</strong> — sender/receiver + security transformation + shared secret + trusted third party; plus gatekeeper/internal-control model for access security.</li>
+    <li><strong>Malware</strong> — Virus (needs host+action), Worm (self-spreading), Trojan (disguised), Ransomware, Spyware, Rootkit, Bots.</li>
+    <li><strong>Virus phases</strong> — Dormant → Propagation → Triggering → Execution.</li>
+    <li><strong>Cryptography basics</strong> — plaintext/ciphertext/key/cipher; cryptography vs cryptanalysis; Kerckhoffs's Principle (key secret, not algorithm).</li>
+    <li><strong>Encryption design</strong> — block vs stream ciphers; Confusion (substitution) &amp; Diffusion (transposition) — Shannon.</li>
+    <li><strong>Substitution</strong> — Caesar (shift), Monoalphabetic (26! keys, broken by frequency analysis), Playfair (digraphs), Hill (matrix), Vigenère (polyalphabetic), One-Time Pad (perfect secrecy).</li>
+    <li><strong>Transposition</strong> — Rail Fence (zig-zag), Columnar (keyword-ordered columns), Double transposition, cryptanalysis via anagramming.</li>
+    <li><strong>Symmetric vs Asymmetric</strong> — speed vs key-distribution trade-off; real systems use Hybrid Cryptography.</li>
+  </ul>
+
+  <div class="hi" style="margin-top:26px;">All done — 20 pages covered. Good luck with your exam! Use the sidebar to jump back to any topic for revision.</div>
+`});
+
+
+/* ================= RENDER (AI-notes design shell) ================= */
+var stage = document.getElementById('stage');
+var sidebarEl = document.getElementById('sidebar');
+var sbHtml = '<div class="unit-label">Start</div><a href="#cover">Cover</a>';
+var lastGroup = null;
+pages.forEach(function(p, i){
+  var sec = document.createElement('section');
+  sec.className = 'topic';
+  sec.id = (i === 0) ? 'cover' : 't' + i;
+  sec.innerHTML = p.html;
+  stage.appendChild(sec);
+  if(i === 0) return;
+  if(p.group !== lastGroup){
+    sbHtml += '<div class="unit-label">' + (p.group === 'A' ? 'Security Concepts' : 'Cryptography Concepts') + '</div>';
+    lastGroup = p.group;
+  }
+  sbHtml += '<a href="#t' + i + '">' + String(i).padStart(2,'0') + '. ' + p.title.replace(/&/g,'&amp;') + '</a>';
+});
+sidebarEl.innerHTML = sbHtml;
+
+/* wrap tables so they scroll horizontally on small screens */
+stage.querySelectorAll('table').forEach(function(t){
+  var wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  t.parentNode.insertBefore(wrap, t);
+  wrap.appendChild(t);
+});
+
+/* ---- Theme toggle ---- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('cns1-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('cns1-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+/* ---- Progress bar / back to top / active sidebar ---- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){ if(sections[i].offsetTop <= y) current = sections[i].id; }
+  sidebarLinks.forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('href').replace('#','') === current);
+  });
+}
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+  updateActiveSidebar();
+});
+
+/* ---- Search ---- */
+var searchIndex = pages.map(function(p, i){
+  return { id: i === 0 ? 'cover' : 't' + i, title: (i === 0 ? '' : String(i).padStart(2,'0') + '. ') + p.title, text: document.getElementById(i === 0 ? 'cover' : 't' + i).textContent.toLowerCase() };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title.replace(/&/g,'&amp;')+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+/* print: open all "reveal" answers */
+window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.reveal').forEach(function(d){ d.setAttribute('open',''); }); });
+updateActiveSidebar();
+
+/* live Caesar tool */
+function updateCaesar(){
+  const txt = document.getElementById('caesarText');
+  const shift = document.getElementById('caesarShift');
+  const out = document.getElementById('caesarOut');
+  if(!txt) return;
+  const k = ((parseInt(shift.value)||0) % 26 + 26) % 26;
+  let result = '';
+  for(const ch of txt.value.toUpperCase()){
+    if(ch >= 'A' && ch <= 'Z'){
+      result += String.fromCharCode((ch.charCodeAt(0) - 65 + k) % 26 + 65);
+    } else {
+      result += ch;
+    }
+  }
+  out.textContent = result;
+}
+document.addEventListener('input', (e) => {
+  if(e.target.id === 'caesarText' || e.target.id === 'caesarShift') updateCaesar();
+});
+setTimeout(updateCaesar, 50);
+</script></body></html>

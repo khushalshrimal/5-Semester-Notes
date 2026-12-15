@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervised Learning-II · Classification Algorithms — Study Notes</title>
+<style>
+:root{
+  --paper:#faf6ee;
+  --paper-2:#f2ecdd;
+  --ink:#22271f;
+  --ink-soft:#4a5044;
+  --board:#1b3a2b;
+  --board-2:#234a37;
+  --chalk:#f3efe0;
+  --gold:#c98a2c;
+  --gold-soft:#f4e3c2;
+  --blue:#2f6690;
+  --blue-soft:#e7f0f6;
+  --line:#dcd3ba;
+  --card:#ffffff;
+  --danger:#a3402f;
+  --good:#2c7a4b;
+  --radius:10px;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: Consolas, "SF Mono", Menlo, monospace;
+}
+[data-theme="dark"]{
+  --paper:#12180f;
+  --paper-2:#182015;
+  --ink:#eee9d8;
+  --ink-soft:#c4c0ac;
+  --board:#0e1f16;
+  --board-2:#15281d;
+  --chalk:#f3efe0;
+  --gold:#e0a94b;
+  --gold-soft:#2b2416;
+  --blue:#7db3d6;
+  --blue-soft:#122431;
+  --line:#33402c;
+  --card:#182018;
+  --danger:#e28d7a;
+  --good:#79c79a;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  font-size:16px;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--ink); line-height:1.25;}
+h2{font-size:1.7rem; margin-top:0;}
+h3{font-size:1.25rem; color:var(--board-2);}
+[data-theme="dark"] h3{color:var(--gold);}
+p{max-width:74ch;}
+a{color:var(--blue);}
+code, .mono{font-family:var(--mono);}
+
+/* ---------- Progress bar ---------- */
+#progress{position:fixed; top:0; left:0; height:4px; background:var(--gold); width:0%; z-index:999; transition:width .1s linear;}
+
+/* ---------- Top bar (mobile) ---------- */
+#topbar{
+  display:none;
+  position:sticky; top:0; z-index:60;
+  background:var(--board); color:var(--chalk);
+  padding:.7rem 1rem; align-items:center; justify-content:space-between;
+}
+#topbar .brand{font-family:var(--serif); font-size:1.05rem;}
+#hamburger{background:none;border:2px solid var(--chalk);color:var(--chalk);border-radius:6px;padding:.35rem .6rem;font-size:1.1rem;cursor:pointer;}
+
+/* ---------- Layout ---------- */
+.wrap{display:flex; min-height:100vh;}
+#sidebar{
+  width:280px; flex-shrink:0;
+  background:var(--board); color:var(--chalk);
+  position:sticky; top:0; align-self:flex-start; height:100vh;
+  overflow-y:auto; padding:1.2rem 0 2rem;
+  border-right:4px solid var(--gold);
+}
+#sidebar .side-head{padding:0 1.1rem 1rem; border-bottom:1px solid rgba(243,239,224,.2); margin-bottom:.6rem;}
+#sidebar .side-head .tag{display:block; color:var(--gold); font-size:.75rem; letter-spacing:.03em; margin-bottom:.2rem;}
+#sidebar .side-head h1{color:var(--chalk); font-size:1.15rem; margin:0;}
+#search{
+  width:calc(100% - 2.2rem); margin:0 1.1rem .8rem; padding:.5rem .7rem;
+  border-radius:8px; border:1px solid rgba(243,239,224,.3);
+  background:rgba(255,255,255,.06); color:var(--chalk); font-size:.9rem;
+}
+#search::placeholder{color:#bcd0c4;}
+#sidebar nav ul{list-style:none; margin:0; padding:0;}
+#sidebar nav li a{
+  display:block; padding:.42rem 1.1rem; color:#d9ead9; text-decoration:none;
+  font-size:.88rem; border-left:3px solid transparent;
+}
+#sidebar nav li a:hover{background:rgba(255,255,255,.06); color:#fff;}
+#sidebar nav li a.active{border-left-color:var(--gold); background:rgba(255,255,255,.09); color:#fff; font-weight:600;}
+#sidebar nav li.group-label{padding:.9rem 1.1rem .25rem; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--gold); opacity:.9;}
+
+#darkToggle{
+  margin:1rem 1.1rem 0; padding:.5rem .7rem; width:calc(100% - 2.2rem);
+  border-radius:8px; border:1px solid rgba(243,239,224,.35); background:transparent; color:var(--chalk);
+  cursor:pointer; font-size:.85rem;
+}
+
+main{flex:1; min-width:0; padding:2.2rem 3rem 6rem; max-width:920px;}
+.hero{
+  background:linear-gradient(135deg,var(--board),var(--board-2));
+  color:var(--chalk); border-radius:14px; padding:2.4rem 2.2rem; margin-bottom:2.4rem;
+  border:1px solid var(--gold); position:relative; overflow:hidden;
+}
+.hero h1{color:#fff; font-size:2rem; margin:.2rem 0 .5rem;}
+.hero p{color:#d9ead9; max-width:60ch;}
+.hero .chalkline{color:var(--gold); font-family:var(--serif); font-style:italic; font-size:1rem;}
+
+section.topic{margin-bottom:3.2rem; padding-top:.4rem; scroll-margin-top:14px;}
+section.topic > h2{
+  border-bottom:3px solid var(--gold); padding-bottom:.5rem; margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.6rem; cursor:pointer;
+}
+section.topic > h2 .chev{font-size:1rem; color:var(--gold); transition:transform .2s;}
+section.topic.collapsed .chev{transform:rotate(-90deg);}
+section.topic .topic-body{display:block;}
+section.topic.collapsed .topic-body{display:none;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.definition{border-left:4px solid var(--board-2);}
+[data-theme="dark"] .definition{border-left-color:var(--gold);}
+.definition .label{font-weight:700; color:var(--board-2); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+[data-theme="dark"] .definition .label{color:var(--gold);}
+.samjho{background:var(--blue-soft); border:1px dashed var(--blue); border-radius:var(--radius); padding:1rem 1.2rem; margin:.6rem 0 1rem;}
+.samjho .label{font-weight:700; color:var(--blue); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+.formula{
+  background:var(--gold-soft); border:1px solid var(--gold); border-radius:var(--radius);
+  padding:1rem 1.3rem; margin:1rem 0; font-family:var(--mono); font-size:1.05rem; text-align:center;
+  overflow-x:auto;
+}
+.formula .cap{display:block; font-family:var(--sans); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); margin-bottom:.4rem; text-align:left;}
+.example{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.example .label{font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft);}
+.hardnum{border:2px solid var(--danger); border-radius:var(--radius); padding:1.1rem 1.2rem; margin:1.1rem 0; background:var(--card);}
+.hardnum .label{font-weight:700; color:var(--danger); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em;}
+.tip{background:var(--paper-2); border-left:4px solid var(--good); border-radius:8px; padding:.7rem 1rem; margin:1rem 0; font-size:.95rem;}
+.tip .label{font-weight:700; color:var(--good); font-size:.75rem; text-transform:uppercase; margin-right:.4rem;}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.93rem;}
+th,td{border:1px solid var(--line); padding:.5rem .6rem; text-align:left; vertical-align:top;}
+th{background:var(--board); color:var(--chalk); font-family:var(--serif);}
+tr:nth-child(even) td{background:var(--paper-2);}
+
+ul, ol{padding-left:1.3rem;}
+li{margin-bottom:.3rem;}
+
+.adv-lim{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0;}
+.adv-lim .box{border-radius:var(--radius); padding:.9rem 1rem; border:1px solid var(--line);}
+.adv-lim .adv{border-left:4px solid var(--good);}
+.adv-lim .lim{border-left:4px solid var(--danger);}
+.adv-lim h4{margin:.1rem 0 .5rem; font-size:.9rem; text-transform:uppercase; letter-spacing:.03em;}
+@media(max-width:640px){.adv-lim{grid-template-columns:1fr;}}
+
+svg.diagram{width:100%; height:auto; display:block; margin:1rem 0;}
+.diagram-wrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem; margin:1.2rem 0;}
+.diagram-cap{text-align:center; font-size:.85rem; color:var(--ink-soft); margin-top:.4rem; font-style:italic;}
+
+#backTop{
+  position:fixed; bottom:1.6rem; right:1.6rem; background:var(--board); color:var(--chalk);
+  border:2px solid var(--gold); border-radius:50%; width:46px; height:46px; font-size:1.2rem;
+  cursor:pointer; display:none; align-items:center; justify-content:center; z-index:70;
+}
+
+mark.hit{background:var(--gold-soft); outline:1px solid var(--gold); border-radius:3px;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+
+.step-list li{margin-bottom:.55rem;}
+
+.badge{display:inline-block; background:var(--board); color:var(--chalk); font-size:.7rem; padding:.15rem .5rem; border-radius:20px; margin-left:.4rem; vertical-align:middle;}
+
+footer.notesfoot{margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--ink-soft); font-size:.85rem;}
+
+/* overlay for mobile sidebar */
+#overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:55;}
+
+@media(max-width:920px){
+  #topbar{display:flex;}
+  .wrap{flex-direction:column;}
+  #sidebar{
+    position:fixed; left:0; top:0; height:100vh; z-index:65; transform:translateX(-100%);
+    transition:transform .25s ease; width:82%; max-width:320px;
+  }
+  #sidebar.open{transform:translateX(0);}
+  #overlay.show{display:block;}
+  main{padding:1.4rem 1.1rem 5rem; max-width:100%;}
+  .hero{padding:1.6rem 1.2rem;}
+  .adv-lim{grid-template-columns:1fr;}
+  table{font-size:.82rem;}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  #sidebar,#topbar,#search,#darkToggle,#backTop,#progress,#overlay,.no-print{display:none !important;}
+  body{background:#fff; color:#000; font-size:11.5pt;}
+  main{padding:0; max-width:100%;}
+  @page{size:A4; margin:16mm 14mm;}
+  .hero{background:#1b3a2b !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  section.topic{page-break-inside:avoid; break-inside:avoid;}
+  .hardnum, .card, table, .diagram-wrap{page-break-inside:avoid; break-inside:avoid;}
+  a{color:#000; text-decoration:none;}
+  th{background:#1b3a2b !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .formula{background:#f4e3c2 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .samjho{background:#e7f0f6 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="topbar">
+  <span class="brand">📘 SL-II Notes</span>
+  <button id="hamburger" aria-label="Menu">☰</button>
+</div>
+<div id="overlay"></div>
+
+<div class="wrap">
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="tag">B.Tech · Machine Learning</span>
+      <h1>Supervised Learning-II</h1>
+    </div>
+    <input type="text" id="search" placeholder="Search notes...">
+    <nav>
+      <ul id="navlist">
+        <li class="group-label">Probability-Based</li>
+        <li><a href="#naive-bayes">1. Naïve Bayes</a></li>
+        <li class="group-label">Boundary-Based</li>
+        <li><a href="#knn">2. k-Nearest Neighbors</a></li>
+        <li><a href="#svm">3. Support Vector Machine</a></li>
+        <li><a href="#perceptron">4. Perceptron</a></li>
+        <li><a href="#logistic">5. Logistic Regression</a></li>
+        <li class="group-label">Neural Networks</li>
+        <li><a href="#nn-intro">6. Neural Nets & Biology</a></li>
+        <li><a href="#activation">7. Activation Functions</a></li>
+        <li class="group-label">Rule-Based</li>
+        <li><a href="#dtree">8. Decision Trees</a></li>
+        <li class="group-label">Ensemble Learning</li>
+        <li><a href="#ensemble">9. Ensemble Intro</a></li>
+        <li><a href="#rf">Random Forest</a></li>
+        <li><a href="#bagging">Bagging</a></li>
+        <li><a href="#boosting">Boosting</a></li>
+        <li class="group-label">Performance Measures</li>
+        <li><a href="#confmat">Confusion Matrix</a></li>
+        <li><a href="#accuracy">Accuracy</a></li>
+        <li><a href="#precision">Precision</a></li>
+        <li><a href="#recall">Recall</a></li>
+        <li><a href="#f1">F1-Score</a></li>
+        <li class="group-label">Practice & Revision</li>
+        <li><a href="#hardnumericals">Hard Numericals</a></li>
+        <li><a href="#comparisons">Comparison Tables</a></li>
+        <li><a href="#mistakes">Common Mistakes</a></li>
+        <li><a href="#examquestions">Exam Questions</a></li>
+        <li><a href="#revision">Revision Sheet</a></li>
+      </ul>
+    </nav>
+    <button id="darkToggle">🌓 Toggle Dark / Light</button>
+  </aside>
+
+  <main id="main">
+
+    <div class="hero">
+      <span class="chalkline">"Beta, formula yaad karne se pehle, IDEA samajh lo..."</span>
+      <h1>Supervised Learning – II<br>Classification Algorithms</h1>
+      <p>Compact English + teacher-style Hinglish notes. English definitions for exam answers, Hinglish "Samjho" boxes for actual understanding. Solved hard numericals, comparison tables, and a one-day revision sheet included.</p>
+    </div>
+
+    <!-- ================= NAIVE BAYES ================= -->
+    <section class="topic" id="naive-bayes">
+      <h2><span class="chev">▾</span> 1. Naïve Bayes Classifier</h2>
+      <div class="topic-body">
+
+        <p><strong>Probability-based learning</strong> ka matlab hai: hum data ko classes mein assign karne ke liye probability theory use karte hain, geometry ya distance nahi.</p>
+
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>Naïve Bayes is a probabilistic classification algorithm based on Bayes' theorem, which assumes that all features are conditionally independent given the class label.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Simple words mein, Naïve Bayes probability calculate karke decide karta hai ki given data kis class mein belong karta hai. "Naïve" (bholi/simple) assumption ye hai ki class pata hone ke baad, saare features ek dusre se independent maan liye jaate hain — jo real life mein 100% sach nahi hota, par phir bhi accha result deta hai.</p>
+        </div>
+
+        <h3>Basic Building Blocks</h3>
+        <ul>
+          <li><strong>Conditional Probability</strong> — P(A|B): event B ho chuka hai, ab A hone ka chance kya hai.</li>
+          <li><strong>Prior Probability P(C)</strong> — kisi bhi data ko dekhne se pehle, class C ka overall chance (training data mein class ka proportion).</li>
+          <li><strong>Likelihood P(X|C)</strong> — agar class C hai, to feature X milne ka chance kitna hai.</li>
+          <li><strong>Evidence P(X)</strong> — feature X ka overall chance (sab classes milaake). Ye ek constant hota hai, sirf normalize karne ke liye use hota hai.</li>
+          <li><strong>Posterior Probability P(C|X)</strong> — feature X dekhne ke BAAD, class C hone ka updated chance. Yahi humein chahiye — final answer isi se milta hai.</li>
+        </ul>
+
+        <div class="formula">
+          <span class="cap">Bayes' Theorem</span>
+          P(C|X) = [ P(X|C) × P(C) ] / P(X)
+        </div>
+        <div class="samjho">
+          <span class="label">Formula Samjho</span>
+          <ul>
+            <li><strong>P(C|X)</strong> — Posterior: X dekhne ke baad class C hone ki probability (jo predict karni hai)</li>
+            <li><strong>P(X|C)</strong> — Likelihood: class C mein X kitna common hai</li>
+            <li><strong>P(C)</strong> — Prior: class C ka pehle se hi kitna chance tha</li>
+            <li><strong>P(X)</strong> — Evidence: X ka total probability, sab classes compare karte waqt same rehta hai isliye kabhi kabhi ignore bhi kar dete hain</li>
+          </ul>
+        </div>
+
+        <h3>Multiple Features → Naïve Assumption</h3>
+        <p>Agar features X₁, X₂, X₃ hain, to:</p>
+        <div class="formula">P(C|X₁,X₂,X₃) ∝ P(C) × P(X₁|C) × P(X₂|C) × P(X₃|C)</div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Yahan hum assume kar rahe hain ki class C pata hone ke baad, X₁, X₂, X₃ ek dusre par depend nahi karte — isiliye unki joint likelihood ko simple multiplication se calculate kar dete hain. Iska reason: agar independence assume na karein to har combination ki probability alag se estimate karni padegi, jo bahut costly ho jaata (curse of dimensionality). Isliye naam hi "Naïve" hai — ye assumption thoda "seedha-saada/simple" hai.</p>
+        </div>
+
+        <h3>Why Called "Naïve"?</h3>
+        <ul>
+          <li>Kyunki real world mein features aksar ek dusre se related hote hain (jaise "rain" aur "umbrella"), par model unhe independent maan leta hai.</li>
+          <li>Phir bhi practically bahut accha kaam karta hai — spam filtering, sentiment analysis, text classification mein popular hai.</li>
+        </ul>
+
+        <div class="hardnum">
+          <span class="label">Hard Numerical — Play Tennis Example</span>
+          <p><strong>Training Data:</strong></p>
+          <table>
+            <tr><th>Day</th><th>Outlook</th><th>Wind</th><th>Play?</th></tr>
+            <tr><td>1</td><td>Sunny</td><td>Weak</td><td>No</td></tr>
+            <tr><td>2</td><td>Sunny</td><td>Strong</td><td>No</td></tr>
+            <tr><td>3</td><td>Overcast</td><td>Weak</td><td>Yes</td></tr>
+            <tr><td>4</td><td>Rain</td><td>Weak</td><td>Yes</td></tr>
+            <tr><td>5</td><td>Rain</td><td>Weak</td><td>Yes</td></tr>
+            <tr><td>6</td><td>Rain</td><td>Strong</td><td>No</td></tr>
+            <tr><td>7</td><td>Overcast</td><td>Strong</td><td>Yes</td></tr>
+            <tr><td>8</td><td>Sunny</td><td>Weak</td><td>Yes</td></tr>
+            <tr><td>9</td><td>Sunny</td><td>Weak</td><td>Yes</td></tr>
+            <tr><td>10</td><td>Rain</td><td>Weak</td><td>Yes</td></tr>
+          </table>
+          <p><strong>Query:</strong> Outlook = Sunny, Wind = Strong → Play = ?</p>
+
+          <p><strong>Step 1 — Prior Probability nikalo</strong></p>
+          <p>Kyun? Har class ka base rate pata hona chahiye, bina kisi feature dekhe.</p>
+          <ul>
+            <li>Total days = 10. Yes = 7, No = 3</li>
+            <li>P(Yes) = 7/10 = 0.7</li>
+            <li>P(No) = 3/10 = 0.3</li>
+          </ul>
+
+          <p><strong>Step 2 — Likelihood nikalo (har feature, har class ke liye)</strong></p>
+          <p>Kyun? Ye batata hai ki us class mein wo feature value kitni common hai.</p>
+          <ul>
+            <li>P(Sunny|Yes) = 3/7 (Yes wale 7 mein se 3 Sunny hain: days 8,9 + ... check karo: day8,9 sunny yes; also day1? No. Sunny+Yes = days 8,9 → 2. Let's recount carefully below.)</li>
+          </ul>
+          <p><em>Dhyan rakho:</em> Karte waqt table dobara ginte hain taaki galti na ho.</p>
+          <p>Yes rows: 3,4,5,7,8,9,10 (7 rows). Inmein Outlook: Overcast(3,7)=2, Rain(4,5,10)=3, Sunny(8,9)=2.<br>
+          No rows: 1,2,6 (3 rows). Inmein Outlook: Sunny(1,2)=2, Rain(6)=1.</p>
+          <ul>
+            <li>P(Sunny|Yes) = 2/7 ≈ 0.286</li>
+            <li>P(Sunny|No) = 2/3 ≈ 0.667</li>
+          </ul>
+          <p>Wind — Yes rows (3,4,5,7,8,9,10): Weak(3,4,5,8,9,10)=5, Strong(7)=1.<br>
+          No rows (1,2,6): Weak(1)=1, Strong(2,6)=2.</p>
+          <ul>
+            <li>P(Strong|Yes) = 1/7 ≈ 0.143</li>
+            <li>P(Strong|No) = 2/3 ≈ 0.667</li>
+          </ul>
+
+          <p><strong>Step 3 — Posterior (proportional) nikalo, dono classes ke liye</strong></p>
+          <p>Kyun? Ab hume compare karna hai ki given evidence ke baad kaunsi class zyada likely hai. P(X) dono taraf same hoga isliye usse ignore kar sakte hain (sirf proportional value chahiye).</p>
+          <div class="formula">
+Score(Yes) = P(Yes) × P(Sunny|Yes) × P(Strong|Yes)
+           = 0.7 × 0.286 × 0.143 ≈ 0.02859
+
+Score(No)  = P(No) × P(Sunny|No) × P(Strong|No)
+           = 0.3 × 0.667 × 0.667 ≈ 0.13345
+          </div>
+
+          <p><strong>Step 4 — Compare aur Final Prediction</strong></p>
+          <p>Score(No) &gt; Score(Yes) → <strong>Prediction = "No, don't play tennis"</strong> jab Outlook=Sunny aur Wind=Strong ho.</p>
+          <p><em>Exam mein:</em> agar chaho to normalize bhi kar sakte ho: P(Yes|X) = 0.02859/(0.02859+0.13345) ≈ 0.176, P(No|X) ≈ 0.824. Answer same rahega.</p>
+        </div>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4>
+            <ul><li>Fast, simple, kam training data mein bhi chal jata hai</li><li>Text classification (spam detection) mein bahut effective</li><li>Multi-class problems easily handle karta hai</li></ul>
+          </div>
+          <div class="box lim"><h4>Limitations</h4>
+            <ul><li>Independence assumption real life mein aksar galat hoti hai</li><li>Agar training data mein koi combination kabhi nahi aaya, likelihood = 0 ho jaata (zero-frequency problem, laplace smoothing se fix hota hai)</li></ul>
+          </div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Hamesha pehle Prior nikaalo, phir har feature ka Likelihood, tab jaake Posterior compare karo. Direct final answer mat likho.</div>
+      </div>
+    </section>
+
+    <!-- ================= KNN ================= -->
+    <section class="topic" id="knn">
+      <h2><span class="chev">▾</span> 2. k-Nearest Neighbors (k-NN)</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>k-NN is an instance-based (lazy) learning algorithm that classifies a new data point based on the majority class among its k closest neighbors in the feature space.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Koi naya point aaya, to k-NN dekh ta hai ki uske sabse paas (nearest) kitne points hain, aur unn "k" neighbors mein jo class sabse zyada baar aayi, wahi class new point ko de di jaati hai. "Padosi jaisa banna" — jaise ke company, waisa insaan.</p>
+        </div>
+
+        <h3>Why "Instance-Based / Lazy Learning"?</h3>
+        <ul>
+          <li>Training ke time koi model actually "seekhta" nahi — bas saara data store kar leta hai.</li>
+          <li>Real kaam prediction time par hota hai — tab distance calculate hoti hai. Isiliye "lazy" kehte hain.</li>
+        </ul>
+
+        <h3>Choice of k</h3>
+        <ul>
+          <li><strong>k bahut chhota (jaise k=1):</strong> noise/outliers ka bahut asar padta hai, overfitting ho sakta hai.</li>
+          <li><strong>k bahut bada:</strong> boundary bahut smooth ho jaati hai, dusri classes ka influence aa jata hai, underfitting ho sakta hai.</li>
+          <li><strong>k even ho aur tie ho jaye</strong> (jaise 2-2 votes): tie-breaking rule use karo — jaise sabse chhoti total distance wali class choose karo, ya k ko odd rakho taaki tie hi na ho.</li>
+        </ul>
+
+        <div class="formula">
+          <span class="cap">Euclidean Distance (2D)</span>
+          d = √[ (x₂ − x₁)² + (y₂ − y₁)² ]
+        </div>
+        <div class="samjho">
+          <span class="label">Formula Samjho</span>
+          <p>Yahan (x₁,y₁) query point hai aur (x₂,y₂) dataset ka koi point hai. Distance jitni kam, point utna "paas" hai.</p>
+        </div>
+
+        <div class="hardnum">
+          <span class="label">Hard Numerical</span>
+          <p><strong>Dataset:</strong></p>
+          <table>
+            <tr><th>Point</th><th>Coordinates</th><th>Class</th></tr>
+            <tr><td>A</td><td>(2, 4)</td><td>Red</td></tr>
+            <tr><td>B</td><td>(4, 6)</td><td>Red</td></tr>
+            <tr><td>C</td><td>(4, 2)</td><td>Blue</td></tr>
+            <tr><td>D</td><td>(6, 4)</td><td>Blue</td></tr>
+            <tr><td>E</td><td>(6, 6)</td><td>Red</td></tr>
+          </table>
+          <p><strong>Query Point Q = (5, 5)</strong>, k = 3</p>
+
+          <p><strong>Step 1 — Query point identify karo:</strong> Q = (5,5)</p>
+          <p><strong>Step 2 — Har point se distance calculate karo</strong></p>
+          <table>
+            <tr><th>Point</th><th>Calculation</th><th>Distance</th></tr>
+            <tr><td>A (2,4)</td><td>√[(5-2)²+(5-4)²] = √[9+1] = √10</td><td>≈ 3.16</td></tr>
+            <tr><td>B (4,6)</td><td>√[(5-4)²+(5-6)²] = √[1+1] = √2</td><td>≈ 1.41</td></tr>
+            <tr><td>C (4,2)</td><td>√[(5-4)²+(5-2)²] = √[1+9] = √10</td><td>≈ 3.16</td></tr>
+            <tr><td>D (6,4)</td><td>√[(5-6)²+(5-4)²] = √[1+1] = √2</td><td>≈ 1.41</td></tr>
+            <tr><td>E (6,6)</td><td>√[(5-6)²+(5-6)²] = √[1+1] = √2</td><td>≈ 1.41</td></tr>
+          </table>
+          <p><strong>Step 3 — Sort distances (ascending)</strong>: B(1.41), D(1.41), E(1.41), A(3.16), C(3.16)</p>
+          <p><em>Kyun sort karein?</em> Taaki sabse "close" k points easily choose kar sakein.</p>
+          <p><strong>Step 4 — k=3 nearest select karo:</strong> B, D, E (teeno ki distance 1.41 — tie hai teeno mein, sabko le lete hain kyunki k=3 hi chahiye)</p>
+          <p><strong>Step 5 — Class votes count karo:</strong> B=Red, D=Blue, E=Red → Red:2, Blue:1</p>
+          <p><strong>Step 6 — Final Prediction:</strong> Majority vote → <strong>Q ki class = Red</strong></p>
+        </div>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>Simple, no training phase</li><li>Naturally multi-class</li><li>Non-linear boundaries handle kar leta hai</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>Prediction slow hoti hai (bade dataset mein har point se distance)</li><li>Feature scaling zaroori hai warna bada-range feature hawi ho jata hai</li><li>High dimensions mein distance ka matlab kam ho jata hai (curse of dimensionality)</li></ul></div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Hamesha distance table banao, phir sort karo, phir vote karo. Skip mat karo koi step.</div>
+      </div>
+    </section>
+
+    <!-- ================= SVM ================= -->
+    <section class="topic" id="svm">
+      <h2><span class="chev">▾</span> 3. Support Vector Machine (SVM)</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>SVM is a boundary-based classifier that finds the optimal hyperplane which separates classes with the maximum possible margin.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Model sirf koi bhi boundary nahi choose karta; SVM aisi boundary (line/plane) choose karna chahta hai jiska dono classes se distance (margin) sabse zyada ho. Isse model naye/unseen data par bhi zyada confident aur stable rehta hai.</p>
+        </div>
+
+        <h3>Key Terms</h3>
+        <ul>
+          <li><strong>Hyperplane</strong> — wo line/plane jo classes ko alag karta hai (2D mein ek line, 3D mein ek plane).</li>
+          <li><strong>Margin</strong> — hyperplane aur sabse paas wale points ke beech ki distance (dono sides).</li>
+          <li><strong>Support Vectors</strong> — wo data points jo hyperplane ke sabse kareeb hote hain — yahi points boundary decide karte hain. Baaki points ka koi role nahi.</li>
+          <li><strong>Maximum Margin</strong> — SVM ka goal: margin ko maximize karna, taaki generalization better ho.</li>
+          <li><strong>Kernel Trick</strong> — agar data linearly separable na ho, to kernel function (jaise RBF, polynomial) data ko higher dimension mein map karke usse linearly separable bana deta hai.</li>
+        </ul>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+            <line x1="60" y1="230" x2="60" y2="20" stroke="#888" stroke-width="1"/>
+            <line x1="60" y1="230" x2="600" y2="230" stroke="#888" stroke-width="1"/>
+            <!-- class A points (top-left) -->
+            <circle cx="140" cy="70" r="8" fill="#2f6690"/>
+            <circle cx="180" cy="110" r="8" fill="#2f6690"/>
+            <circle cx="110" cy="120" r="8" fill="#2f6690"/>
+            <circle cx="200" cy="60" r="8" fill="#2f6690"/>
+            <!-- class B points (bottom-right) -->
+            <circle cx="440" cy="190" r="8" fill="#c98a2c"/>
+            <circle cx="480" cy="150" r="8" fill="#c98a2c"/>
+            <circle cx="510" cy="200" r="8" fill="#c98a2c"/>
+            <circle cx="420" cy="150" r="8" fill="#c98a2c"/>
+            <!-- support vectors (highlighted) -->
+            <circle cx="200" cy="60" r="11" fill="none" stroke="#a3402f" stroke-width="2"/>
+            <circle cx="420" cy="150" r="11" fill="none" stroke="#a3402f" stroke-width="2"/>
+            <!-- margins + hyperplane -->
+            <line x1="230" y1="20" x2="500" y2="230" stroke="#1b3a2b" stroke-width="3"/>
+            <line x1="270" y1="20" x2="540" y2="230" stroke="#1b3a2b" stroke-width="1.4" stroke-dasharray="6,5"/>
+            <line x1="190" y1="20" x2="460" y2="230" stroke="#1b3a2b" stroke-width="1.4" stroke-dasharray="6,5"/>
+            <text x="255" y="45" font-size="12" fill="#1b3a2b" font-family="Georgia">Hyperplane</text>
+            <text x="130" y="45" font-size="12" fill="#2f6690" font-family="Georgia">Class A</text>
+            <text x="470" y="130" font-size="12" fill="#c98a2c" font-family="Georgia">Class B</text>
+            <text x="205" y="55" font-size="11" fill="#a3402f">SV</text>
+            <text x="425" y="145" font-size="11" fill="#a3402f">SV</text>
+          </svg>
+          <p class="diagram-cap">Class A points | margin | hyperplane | margin | Class B points — circled points are Support Vectors</p>
+        </div>
+
+        <div class="hardnum">
+          <span class="label">Simple Numerical — Linear Boundary</span>
+          <p>Suppose 1D data: Class A points at x = 1, 2 and Class B points at x = 4, 5. Nearest points: A=2, B=4.</p>
+          <ul>
+            <li>Hyperplane (midpoint) = (2+4)/2 = <strong>x = 3</strong></li>
+            <li>Margin distance (each side) = (4-2)/2 = <strong>1 unit</strong></li>
+            <li>Support Vectors = x=2 (Class A) aur x=4 (Class B), kyunki ye hi sabse paas hain boundary ke</li>
+          </ul>
+          <p><em>Rule:</em> agar naya point x &lt; 3 → Class A, x &gt; 3 → Class B.</p>
+        </div>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>High-dimensional data mein effective</li><li>Margin maximize karne se generalization accha</li><li>Kernel trick se non-linear data bhi handle</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>Bade datasets par training slow</li><li>Kernel aur parameters tune karna tricky</li><li>Noisy/overlapping data mein performance girti hai</li></ul></div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Hamesha yaad rakho: SVM sirf support vectors par depend karta hai, baaki saare points irrelevant hote hain boundary ke liye.</div>
+      </div>
+    </section>
+
+    <!-- ================= PERCEPTRON ================= -->
+    <section class="topic" id="perceptron">
+      <h2><span class="chev">▾</span> 4. Perceptron Model</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>The Perceptron is the simplest artificial neuron model that computes a weighted sum of inputs, adds a bias, applies an activation function, and updates its weights based on prediction error.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Biological neuron se inspired hai — jaise brain ka neuron signals leta hai, process karta hai, aur output deta hai, waise hi perceptron inputs leta hai, unko weight ke saath multiply karke sum karta hai, aur decide karta hai output 0 dega ya 1.</p>
+        </div>
+
+        <h3>Components</h3>
+        <ul>
+          <li><strong>Inputs (x₁,x₂,...)</strong> — feature values</li>
+          <li><strong>Weights (w₁,w₂,...)</strong> — har input ka importance</li>
+          <li><strong>Bias (b)</strong> — extra adjustable term jo decision boundary ko shift karta hai</li>
+          <li><strong>Weighted Sum (net)</strong> — sab inputs×weights ka total + bias</li>
+          <li><strong>Activation</strong> — net ko final output (0/1) mein convert karta hai (step function)</li>
+        </ul>
+
+        <div class="formula">
+          <span class="cap">Weighted Sum</span>
+          net = Σ(wᵢ × xᵢ) + b
+        </div>
+        <div class="samjho">
+          <span class="label">Formula Samjho</span>
+          <p>wᵢ = i-th input ka weight, xᵢ = i-th input value, b = bias. Sab multiply karke add karo, phir bias jodo — ye "net input" hai jo activation function mein jayega.</p>
+        </div>
+
+        <div class="formula">
+          <span class="cap">Perceptron Learning Rule</span>
+          wᵢ(new) = wᵢ(old) + η × (target − predicted) × xᵢ
+          <br>b(new) = b(old) + η × (target − predicted)
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>η (eta) = learning rate (kitna bada step lena hai). Agar prediction galat hai, error = (target − predicted) nikal ke, weights ko usi direction mein adjust karte hain taaki agli baar prediction sahi ho.</p>
+        </div>
+
+        <div class="hardnum">
+          <span class="label">Hard Numerical — Weight Update</span>
+          <p><strong>Given:</strong> x₁=1, x₂=0, w₁=0.4, w₂=0.3, b=0.2, target=1, η=0.1, Activation = Step (net≥0 → 1, else 0)</p>
+          <table>
+            <tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
+            <tr><td>1. Weighted Sum</td><td>net = (0.4×1)+(0.3×0)+0.2</td><td>0.6</td></tr>
+            <tr><td>2. Apply Activation</td><td>net = 0.6 ≥ 0 → output=1</td><td>predicted = 1</td></tr>
+            <tr><td>3. Compare</td><td>target=1, predicted=1</td><td>Match! error = 0</td></tr>
+            <tr><td>4. Update?</td><td>error=0 → koi update nahi chahiye</td><td>weights same rahenge</td></tr>
+          </table>
+          <p><em>Ab dusra example jahan error hoti hai:</em></p>
+          <p><strong>Given:</strong> x₁=1, x₂=1, w₁=0.1, w₂=−0.2, b=0.1, target=1, η=0.1</p>
+          <table>
+            <tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
+            <tr><td>1. Weighted Sum</td><td>net = (0.1×1)+(−0.2×1)+0.1</td><td>0.0</td></tr>
+            <tr><td>2. Activation</td><td>net = 0.0 ≥ 0 → output=1 (boundary convention)</td><td>predicted = 1</td></tr>
+          </table>
+          <p>Yahan predicted=target hai to update nahi hogi. Ab suppose predicted galat aata (predicted=0, target=1):</p>
+          <table>
+            <tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
+            <tr><td>5. Error</td><td>error = target − predicted = 1 − 0</td><td>1</td></tr>
+            <tr><td>6. Update w₁</td><td>w₁(new) = 0.1 + 0.1×1×1</td><td>0.2</td></tr>
+            <tr><td>7. Update w₂</td><td>w₂(new) = −0.2 + 0.1×1×1</td><td>−0.1</td></tr>
+            <tr><td>8. Update bias</td><td>b(new) = 0.1 + 0.1×1</td><td>0.2</td></tr>
+            <tr><td>9. Final Values</td><td>w₁=0.2, w₂=−0.1, b=0.2</td><td>agle epoch mein use honge</td></tr>
+          </table>
+          <p><em>Kyun update hua isi direction mein?</em> Kyunki target 1 tha par model ne 0 predict kiya (net bahut chhota tha), isliye weights ko positive direction mein badhaya taaki agli baar net bada ho aur output 1 aaye.</p>
+        </div>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>Simple aur easy to implement</li><li>Linearly separable data par guaranteed converge karta hai</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>Sirf linearly separable problems solve kar sakta hai (jaise XOR nahi kar sakta)</li><li>Single layer — complex patterns nahi seekh sakta</li></ul></div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Update sirf tab hota hai jab predicted ≠ target. Agar match ho gaya, weights same rehte hain.</div>
+      </div>
+    </section>
+
+    <!-- ================= LOGISTIC REGRESSION ================= -->
+    <section class="topic" id="logistic">
+      <h2><span class="chev">▾</span> 5. Logistic Regression</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>Logistic Regression is a classification algorithm that models the probability of a binary outcome using the sigmoid function applied to a linear combination of inputs.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Linear regression continuous value predict karta hai, par classification ke liye humein "probability" chahiye (0 se 1 ke beech). Isliye logistic regression linear output ko sigmoid function se squeeze karke probability bana deta hai, aur fir threshold se class decide karta hai.</p>
+        </div>
+
+        <h3>Linear vs Logistic Regression</h3>
+        <ul>
+          <li>Linear regression: output koi bhi real number ho sakta hai (−∞ to +∞)</li>
+          <li>Logistic regression: output hamesha 0 aur 1 ke beech probability hoti hai</li>
+          <li>Decision threshold use karke probability ko class (0 ya 1) mein convert karte hain</li>
+        </ul>
+
+        <div class="formula">
+          <span class="cap">Sigmoid Function</span>
+          σ(z) = 1 / (1 + e⁻ᶻ)
+        </div>
+        <div class="samjho">
+          <span class="label">Formula Samjho</span>
+          <p>z = w·x + b (linear combination). e = Euler's number (≈2.718). Jab z bada positive hota hai, σ(z) → 1; jab z bada negative, σ(z) → 0; z=0 par σ(z)=0.5.</p>
+        </div>
+
+        <div class="example">
+          <span class="label">Numerical</span>
+          <p>Agar z = 2: σ(2) = 1/(1+e⁻²) = 1/(1+0.135) = 1/1.135 ≈ <strong>0.881</strong></p>
+          <p>Threshold rule: Probability ≥ 0.5 → Class 1, Probability &lt; 0.5 → Class 0.</p>
+          <p>Yahan 0.881 ≥ 0.5 hai, isliye <strong>final prediction = Class 1</strong>.</p>
+          <p>Agar z = −1.5: σ(−1.5) = 1/(1+e^1.5) = 1/(1+4.48) ≈ <strong>0.182</strong> → 0.182 &lt; 0.5 → <strong>Class 0</strong>.</p>
+        </div>
+
+        <h3>Threshold Ka Effect</h3>
+        <ul>
+          <li>Threshold 0.5 se badhaake 0.7 karne se model zyada "confident" hoke hi Class 1 bolega → False Positives kam, False Negatives badh sakte hain.</li>
+          <li>Threshold kam karne se (0.3) model jaldi Class 1 bol dega → Recall badh sakta hai par Precision gir sakta hai.</li>
+        </ul>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>Simple, fast, interpretable</li><li>Probability output milta hai, sirf class nahi</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>Sirf linear decision boundary bana sakta hai</li><li>Complex non-linear relationships miss ho jaate hain</li></ul></div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Sigmoid formula mein negative sign bhoolna common mistake hai — e⁻ᶻ hi hota hai, e⁺ᶻ nahi.</div>
+      </div>
+    </section>
+
+    <!-- ================= NEURAL NETWORKS INTRO ================= -->
+    <section class="topic" id="nn-intro">
+      <h2><span class="chev">▾</span> 6. Introduction to Neural Networks — Biological Inspiration</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>A Neural Network is a computational model composed of interconnected artificial neurons, inspired by the structure and functioning of biological neurons in the brain.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Hamare brain mein neurons signals ek dusre ko pass karte hain. Artificial neural network isi cheez ko mathematically copy karta hai — inputs, weights, aur activation ke through.</p>
+        </div>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+            <text x="20" y="25" font-family="Georgia" font-size="14" fill="#1b3a2b">Biological Neuron</text>
+            <line x1="20" y1="100" x2="90" y2="70" stroke="#2f6690" stroke-width="2"/>
+            <line x1="20" y1="100" x2="90" y2="100" stroke="#2f6690" stroke-width="2"/>
+            <line x1="20" y1="100" x2="90" y2="130" stroke="#2f6690" stroke-width="2"/>
+            <text x="10" y="60" font-size="11" fill="#2f6690">Dendrites</text>
+            <circle cx="130" cy="100" r="30" fill="#f4e3c2" stroke="#c98a2c" stroke-width="2"/>
+            <text x="105" y="150" font-size="11" fill="#c98a2c">Cell Body</text>
+            <line x1="160" y1="100" x2="260" y2="100" stroke="#a3402f" stroke-width="3"/>
+            <text x="190" y="90" font-size="11" fill="#a3402f">Axon</text>
+            <polygon points="260,100 245,90 245,110" fill="#a3402f"/>
+            <text x="330" y="25" font-family="Georgia" font-size="14" fill="#1b3a2b">Artificial Neuron</text>
+            <circle cx="400" cy="70" r="5" fill="#2f6690"/><text x="360" y="74" font-size="10">x1</text>
+            <circle cx="400" cy="100" r="5" fill="#2f6690"/><text x="360" y="104" font-size="10">x2</text>
+            <circle cx="400" cy="130" r="5" fill="#2f6690"/><text x="360" y="134" font-size="10">x3</text>
+            <line x1="405" y1="70" x2="480" y2="100" stroke="#888"/>
+            <line x1="405" y1="100" x2="480" y2="100" stroke="#888"/>
+            <line x1="405" y1="130" x2="480" y2="100" stroke="#888"/>
+            <circle cx="500" cy="100" r="24" fill="#f4e3c2" stroke="#c98a2c" stroke-width="2"/>
+            <text x="488" y="104" font-size="10">Σ, f()</text>
+            <line x1="524" y1="100" x2="590" y2="100" stroke="#a3402f" stroke-width="2"/>
+            <polygon points="590,100 578,94 578,106" fill="#a3402f"/>
+            <text x="595" y="104" font-size="11">output</text>
+          </svg>
+          <p class="diagram-cap">Dendrites (inputs) → Cell body (weighted sum + activation) → Axon (output) — mapped to x → Σ,f() → output</p>
+        </div>
+
+        <table>
+          <tr><th>Biological Neuron</th><th>Artificial Neuron</th></tr>
+          <tr><td>Dendrites (signal receive karte hain)</td><td>Inputs (x₁,x₂,...)</td></tr>
+          <tr><td>Synapse strength</td><td>Weights (w₁,w₂,...)</td></tr>
+          <tr><td>Cell body (signals combine)</td><td>Weighted Sum + Bias</td></tr>
+          <tr><td>Threshold firing</td><td>Activation Function</td></tr>
+          <tr><td>Axon (signal bhejta hai)</td><td>Output</td></tr>
+        </table>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Jaise neuron tabhi "fire" karta hai jab combined signal ek threshold cross kare, waise hi artificial neuron activation function ke through decide karta hai ki output kya hoga. Multiple neurons layers mein arrange karke hum "Neural Network" banate hain — input layer, hidden layers, output layer.</p>
+        </div>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="14" fill="#2f6690"/><circle cx="60" cy="110" r="14" fill="#2f6690"/><circle cx="60" cy="160" r="14" fill="#2f6690"/>
+            <circle cx="220" cy="45" r="14" fill="#c98a2c"/><circle cx="220" cy="95" r="14" fill="#c98a2c"/><circle cx="220" cy="145" r="14" fill="#c98a2c"/><circle cx="220" cy="185" r="14" fill="#c98a2c"/>
+            <circle cx="400" cy="110" r="14" fill="#a3402f"/>
+            <g stroke="#ccc">
+              <line x1="74" y1="60" x2="206" y2="45"/><line x1="74" y1="60" x2="206" y2="95"/><line x1="74" y1="60" x2="206" y2="145"/><line x1="74" y1="60" x2="206" y2="185"/>
+              <line x1="74" y1="110" x2="206" y2="45"/><line x1="74" y1="110" x2="206" y2="95"/><line x1="74" y1="110" x2="206" y2="145"/><line x1="74" y1="110" x2="206" y2="185"/>
+              <line x1="74" y1="160" x2="206" y2="45"/><line x1="74" y1="160" x2="206" y2="95"/><line x1="74" y1="160" x2="206" y2="145"/><line x1="74" y1="160" x2="206" y2="185"/>
+              <line x1="234" y1="45" x2="386" y2="110"/><line x1="234" y1="95" x2="386" y2="110"/><line x1="234" y1="145" x2="386" y2="110"/><line x1="234" y1="185" x2="386" y2="110"/>
+            </g>
+            <text x="35" y="205" font-size="12">Input Layer</text>
+            <text x="180" y="205" font-size="12">Hidden Layer</text>
+            <text x="360" y="150" font-size="12">Output</text>
+          </svg>
+          <p class="diagram-cap">A simple feed-forward neural network structure</p>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Har artificial neuron = weighted sum + bias + activation function. Yehi basic unit repeat hoti hai poore network mein.</div>
+      </div>
+    </section>
+
+    <!-- ================= ACTIVATION FUNCTIONS ================= -->
+    <section class="topic" id="activation">
+      <h2><span class="chev">▾</span> 7. Activation Functions</h2>
+      <div class="topic-body">
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Agar activation function na ho, to neural network sirf linear operations karega, chahe kitni bhi layers ho — matlab woh sirf ek straight-line jaisa function seekh payega. Activation function non-linearity add karta hai, jisse network complex patterns seekh sakta hai. Iska main idea: "kya signal aage bhejna hai aur kitna strong."</p>
+        </div>
+
+        <h3>Sigmoid</h3>
+        <div class="formula"><span class="cap">Sigmoid</span>σ(x) = 1 / (1 + e⁻ˣ)</div>
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="140" x2="280" y2="140" stroke="#888"/><line x1="150" y1="10" x2="150" y2="150" stroke="#888"/>
+            <path d="M 20 135 C 80 135, 120 130, 150 75 C 180 20, 220 15, 280 15" stroke="#2f6690" stroke-width="2.5" fill="none"/>
+            <text x="255" y="145" font-size="10">x</text><text x="155" y="20" font-size="10">y</text>
+          </svg>
+        </div>
+        <ul>
+          <li><strong>Range:</strong> (0, 1)</li>
+          <li><strong>Shape:</strong> S-curve</li>
+          <li><strong>Use:</strong> binary classification output layer, probability output</li>
+          <li><strong>Advantage:</strong> smooth, probability jaisa interpretation</li>
+          <li><strong>Limitation:</strong> vanishing gradient problem (bahut bade/chote x par slope ~0 ho jaata hai)</li>
+        </ul>
+        <div class="example"><span class="label">Numerical</span>x=0 → σ(0)=0.5. x=2 → σ(2)≈0.881. x=−2 → σ(−2)≈0.119</div>
+
+        <h3>Tanh</h3>
+        <div class="formula"><span class="cap">Tanh</span>tanh(x) = (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ)</div>
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="80" x2="280" y2="80" stroke="#888"/><line x1="150" y1="10" x2="150" y2="150" stroke="#888"/>
+            <path d="M 20 140 C 80 138, 120 130, 150 80 C 180 30, 220 22, 280 20" stroke="#c98a2c" stroke-width="2.5" fill="none"/>
+          </svg>
+        </div>
+        <ul>
+          <li><strong>Range:</strong> (−1, 1) — zero-centered</li>
+          <li><strong>Use:</strong> hidden layers, jab zero-centered output chahiye</li>
+          <li><strong>Advantage:</strong> sigmoid se better gradient flow kyunki zero ke around centered hai</li>
+          <li><strong>Limitation:</strong> phir bhi extremes par vanishing gradient hoti hai</li>
+        </ul>
+        <div class="example"><span class="label">Numerical</span>tanh(0)=0. tanh(1)≈0.761. tanh(−1)≈−0.761</div>
+
+        <h3>ReLU (Rectified Linear Unit)</h3>
+        <div class="formula"><span class="cap">ReLU</span>ReLU(x) = max(0, x)</div>
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="140" x2="280" y2="140" stroke="#888"/><line x1="150" y1="10" x2="150" y2="150" stroke="#888"/>
+            <path d="M 20 140 L 150 140 L 280 20" stroke="#a3402f" stroke-width="2.5" fill="none"/>
+          </svg>
+        </div>
+        <ul>
+          <li>Agar x &gt; 0 → output = x</li>
+          <li>Agar x ≤ 0 → output = 0</li>
+        </ul>
+        <div class="example"><span class="label">Numerical</span>ReLU(5) = 5. ReLU(−3) = 0. ReLU(0) = 0.</div>
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>Compute karna bahut fast</li><li>Vanishing gradient problem kam</li><li>Deep networks mein most popular</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>"Dying ReLU" problem — negative input par neuron permanently 0 output de sakta hai</li></ul></div>
+        </div>
+
+        <h3>Comparison Table</h3>
+        <table>
+          <tr><th>Function</th><th>Range</th><th>Main Idea</th><th>Common Use</th></tr>
+          <tr><td>Sigmoid</td><td>(0,1)</td><td>Probability jaisa S-curve output</td><td>Binary classification output layer</td></tr>
+          <tr><td>Tanh</td><td>(−1,1)</td><td>Zero-centered S-curve</td><td>Hidden layers</td></tr>
+          <tr><td>ReLU</td><td>[0,∞)</td><td>Negative ko 0, positive ko as-is</td><td>Deep hidden layers (most common)</td></tr>
+        </table>
+        <div class="tip"><span class="label">Exam Tip</span>ReLU mein negative value ko 0 karna hai, "positive" mat samajh lena — common mistake.</div>
+      </div>
+    </section>
+
+    <!-- ================= DECISION TREES ================= -->
+    <section class="topic" id="dtree">
+      <h2><span class="chev">▾</span> 8. Decision Trees</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>A Decision Tree is a rule-based classification model that splits data into branches based on feature values, forming a tree structure that leads to class labels at the leaves.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Ye ekdum "20 sawaal" game jaisa hai — har node par ek sawaal (feature test) puchte hain, uske answer ke hisaab se agli branch mein jaate hain, jab tak leaf node (final answer/class) na mil jaye.</p>
+        </div>
+
+        <h3>Structure</h3>
+        <ul>
+          <li><strong>Root Node</strong> — sabse pehla split, poora dataset represent karta hai</li>
+          <li><strong>Internal Node</strong> — ek feature par test/condition</li>
+          <li><strong>Branch</strong> — test ka possible outcome</li>
+          <li><strong>Leaf Node</strong> — final class label</li>
+          <li><strong>Splitting</strong> — data ko best feature ke basis par divide karna</li>
+        </ul>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg">
+            <rect x="200" y="10" width="100" height="40" rx="8" fill="#f4e3c2" stroke="#c98a2c"/>
+            <text x="215" y="35" font-size="12">Outlook?</text>
+            <line x1="220" y1="50" x2="100" y2="100" stroke="#888"/>
+            <line x1="260" y1="50" x2="260" y2="100" stroke="#888"/>
+            <line x1="280" y1="50" x2="400" y2="100" stroke="#888"/>
+            <text x="140" y="80" font-size="10">Sunny</text><text x="265" y="80" font-size="10">Overcast</text><text x="330" y="80" font-size="10">Rain</text>
+            <rect x="60" y="100" width="90" height="35" rx="8" fill="#e7f0f6" stroke="#2f6690"/><text x="75" y="122" font-size="11">Wind?</text>
+            <rect x="220" y="100" width="80" height="35" rx="8" fill="#dff5e6" stroke="#2c7a4b"/><text x="235" y="122" font-size="11">Yes (leaf)</text>
+            <rect x="360" y="100" width="90" height="35" rx="8" fill="#e7f0f6" stroke="#2f6690"/><text x="375" y="122" font-size="11">Humidity?</text>
+            <line x1="80" y1="135" x2="30" y2="180" stroke="#888"/><line x1="130" y1="135" x2="180" y2="180" stroke="#888"/>
+            <rect x="0" y="180" width="70" height="35" rx="8" fill="#fbe4df" stroke="#a3402f"/><text x="12" y="202" font-size="11">No (leaf)</text>
+            <rect x="150" y="180" width="70" height="35" rx="8" fill="#dff5e6" stroke="#2c7a4b"/><text x="163" y="202" font-size="11">Yes (leaf)</text>
+          </svg>
+          <p class="diagram-cap">Sample decision tree — Root (Outlook) → Internal nodes → Leaf nodes (Yes/No)</p>
+        </div>
+
+        <h3>Entropy</h3>
+        <div class="formula"><span class="cap">Entropy</span>Entropy(S) = − Σ pᵢ log₂(pᵢ)</div>
+        <div class="samjho"><span class="label">Samjho</span><p>Entropy "impurity/disorder" measure karta hai. pᵢ = class i ka proportion. Agar sab ek hi class ke hain → entropy = 0 (pure). Agar 50-50 mix hai → entropy = 1 (maximum impurity, binary case).</p></div>
+
+        <h3>Information Gain</h3>
+        <div class="formula">Information Gain = Parent Entropy − Weighted Average Child Entropy</div>
+        <div class="samjho"><span class="label">Samjho</span><p>Kisi feature se split karne par impurity kitni kam hui, wahi Information Gain hai. Jis feature se sabse zyada gain milta hai, usi se split karte hain.</p></div>
+
+        <h3>Gini Impurity</h3>
+        <div class="formula"><span class="cap">Gini Index</span>Gini(S) = 1 − Σ pᵢ²</div>
+        <div class="samjho"><span class="label">Samjho</span><p>Entropy jaisa hi kaam karta hai, bas formula alag hai aur compute karna thoda fast hota hai (log nahi lagta). CART algorithm Gini use karta hai.</p></div>
+
+        <div class="hardnum">
+          <span class="label">Hard Numerical — Entropy & Information Gain</span>
+          <p><strong>Dataset:</strong> 10 samples — 6 "Yes", 4 "No". Feature = "Weather" splits into: Sunny(3: 1Yes,2No), Rainy(4: 3Yes,1No), Cloudy(3: 2Yes,1No).</p>
+
+          <p><strong>Step 1 — Parent Entropy</strong></p>
+          <p>Kyun? Split karne se pehle ka baseline impurity chahiye compare karne ke liye.</p>
+          <div class="formula">
+Entropy(Parent) = −(6/10)log₂(6/10) − (4/10)log₂(4/10)
+                = −(0.6 × −0.737) − (0.4 × −1.322)
+                = 0.442 + 0.529 = 0.971
+          </div>
+
+          <p><strong>Step 2 — Har branch ki entropy nikalo</strong></p>
+          <div class="formula">
+Sunny (1Y,2N): E = −(1/3)log₂(1/3) − (2/3)log₂(2/3) = 0.333×1.585 + 0.667×0.585 = 0.528+0.390 = 0.918
+Rainy (3Y,1N): E = −(3/4)log₂(3/4) − (1/4)log₂(1/4) = 0.75×0.415 + 0.25×2 = 0.311+0.5 = 0.811
+Cloudy (2Y,1N): E = −(2/3)log₂(2/3) − (1/3)log₂(1/3) = 0.667×0.585 + 0.333×1.585 = 0.390+0.528 = 0.918
+          </div>
+
+          <p><strong>Step 3 — Weighted Average Entropy nikalo</strong></p>
+          <p>Kyun? Har branch ka size alag hai, isliye size ke hisaab se weight dena zaroori hai.</p>
+          <div class="formula">
+Weighted E = (3/10)(0.918) + (4/10)(0.811) + (3/10)(0.918)
+           = 0.275 + 0.324 + 0.275 = 0.875
+          </div>
+
+          <p><strong>Step 4 — Information Gain</strong></p>
+          <div class="formula">IG(Weather) = 0.971 − 0.875 = 0.096</div>
+
+          <p><strong>Step 5 — Compare Candidate Splits</strong></p>
+          <p>Suppose ek aur feature "Temperature" ka IG = 0.15 nikla (calculation similar tarike se). Chunki 0.15 &gt; 0.096, <strong>"Temperature" best split feature hai</strong>, "Weather" nahi.</p>
+
+          <p><strong>Step 6 — Tree Formation</strong></p>
+          <p>Root node par "Temperature" feature use hoga (sabse zyada Information Gain diya), phir har branch mein yehi process recursively repeat hota hai jab tak leaf pure (ya kaafi pure) na ho jaaye.</p>
+        </div>
+
+        <div class="adv-lim">
+          <div class="box adv"><h4>Advantages</h4><ul><li>Easy to understand aur visualize</li><li>Feature scaling ki zaroorat nahi</li><li>Categorical aur numerical dono data handle karta hai</li></ul></div>
+          <div class="box lim"><h4>Limitations</h4><ul><li>Overfitting hone ka high chance (deep trees)</li><li>Small data changes se tree bahut alag ban sakta hai (unstable)</li></ul></div>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Jis feature ka Information Gain sabse zyada (ya Gini sabse kam) hota hai, wahi split ke liye choose hota hai — best feature seedha mat bata do, calculation dikhao.</div>
+      </div>
+    </section>
+
+    <!-- ================= ENSEMBLE ================= -->
+    <section class="topic" id="ensemble">
+      <h2><span class="chev">▾</span> 9. Ensemble Learning</h2>
+      <div class="topic-body">
+        <div class="card definition">
+          <span class="label">Definition</span>
+          <p>Ensemble learning combines multiple models to produce a stronger overall prediction than any single model could achieve alone.</p>
+        </div>
+        <div class="samjho">
+          <span class="label">Samjho</span>
+          <p>Simple words mein, ek model par depend karne ke bajay multiple models ki predictions ko combine karte hain taaki final result better aur more stable ho. Jaise ek doctor ki opinion lene ke bajay, kai doctors ki opinion lekar final decision lena.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="topic" id="rf">
+      <h2><span class="chev">▾</span> Random Forest</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>Random Forest is an ensemble of multiple decision trees, each trained on a random bootstrap sample with random feature subsets, combined via majority voting.</p></div>
+        <ul>
+          <li>Multiple decision trees banaye jaate hain, har ek thoda different data (bootstrap sample) par train hota hai</li>
+          <li>Har split par sirf features ka random subset consider hota hai (random feature selection) — isse trees decorrelated rehte hain</li>
+          <li>Final prediction = sab trees ka majority vote (classification) ya average (regression)</li>
+          <li><em>Kyun stronger hai single tree se?</em> Kyunki ek tree overfit ho sakta hai, par kai different trees ka average/vote noise ko cancel karke zyada stable prediction deta hai.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="bagging">
+      <h2><span class="chev">▾</span> Bagging (Bootstrap Aggregating)</h2>
+      <div class="topic-body">
+        <ul>
+          <li><strong>Basic idea:</strong> original dataset se multiple random samples (with replacement) banao — "bootstrap samples"</li>
+          <li>Har sample par ek alag model (usually same algorithm) parallel mein train hota hai</li>
+          <li>Final prediction: sab models ki voting (classification) ya averaging (regression) — "aggregation"</li>
+          <li><em>Variance kyun kam hoti hai?</em> Kyunki alag-alag models ke errors random hote hain aur average lene par ek dusre ko cancel kar dete hain, isliye overall prediction zyada stable (low variance) ho jaati hai.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="boosting">
+      <h2><span class="chev">▾</span> Boosting</h2>
+      <div class="topic-body">
+        <ul>
+          <li><strong>Sequential learning:</strong> models ek-ek karke banaye jaate hain, parallel nahi</li>
+          <li>Har next model, pichle model ki galtiyon (misclassified points) par zyada focus karta hai — unko zyada weight de deta hai</li>
+          <li>"Weak learners" (thoda better than random guessing) ko combine karke ek "strong learner" banaya jaata hai</li>
+          <li><strong>AdaBoost:</strong> misclassified samples ka weight badhata hai har round mein, phir sabhi weak learners ka weighted vote leta hai</li>
+          <li><strong>Gradient Boosting:</strong> har naya model, pichle model ke residual error (jitni galti hui) ko predict karke usse fix karta hai</li>
+        </ul>
+
+        <h3>Bagging vs Random Forest vs Boosting</h3>
+        <table>
+          <tr><th>Bagging</th><th>Random Forest</th><th>Boosting</th></tr>
+          <tr><td>Parallel training</td><td>Parallel training (trees)</td><td>Sequential training</td></tr>
+          <tr><td>Bootstrap samples, same algorithm</td><td>Bootstrap + random feature subset, decision trees only</td><td>Har model previous ki galti par focus karta hai</td></tr>
+          <tr><td>Variance kam karta hai</td><td>Variance kam, trees decorrelated</td><td>Bias aur variance dono kam kar sakta hai</td></tr>
+          <tr><td>Equal weight voting</td><td>Equal weight voting</td><td>Weighted voting (better models ko zyada weight)</td></tr>
+          <tr><td>Example: Bagged trees</td><td>Example: Random Forest</td><td>Example: AdaBoost, Gradient Boosting, XGBoost</td></tr>
+        </table>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg">
+            <text x="20" y="20" font-family="Georgia" font-size="13">Bagging (parallel)</text>
+            <rect x="20" y="35" width="60" height="30" fill="#e7f0f6" stroke="#2f6690"/><text x="30" y="55" font-size="10">Model1</text>
+            <rect x="90" y="35" width="60" height="30" fill="#e7f0f6" stroke="#2f6690"/><text x="100" y="55" font-size="10">Model2</text>
+            <rect x="160" y="35" width="60" height="30" fill="#e7f0f6" stroke="#2f6690"/><text x="170" y="55" font-size="10">Model3</text>
+            <line x1="50" y1="65" x2="140" y2="100" stroke="#888"/><line x1="120" y1="65" x2="140" y2="100" stroke="#888"/><line x1="190" y1="65" x2="140" y2="100" stroke="#888"/>
+            <rect x="105" y="100" width="70" height="30" fill="#dff5e6" stroke="#2c7a4b"/><text x="115" y="120" font-size="10">Voting</text>
+
+            <text x="300" y="20" font-family="Georgia" font-size="13">Boosting (sequential)</text>
+            <rect x="300" y="35" width="60" height="30" fill="#fbe4df" stroke="#a3402f"/><text x="310" y="55" font-size="10">Model1</text>
+            <line x1="360" y1="50" x2="390" y2="50" stroke="#888"/>
+            <rect x="390" y="35" width="60" height="30" fill="#fbe4df" stroke="#a3402f"/><text x="400" y="55" font-size="10">Model2</text>
+            <line x1="450" y1="50" x2="480" y2="50" stroke="#888"/>
+            <rect x="480" y="35" width="60" height="30" fill="#fbe4df" stroke="#a3402f"/><text x="490" y="55" font-size="10">Model3</text>
+            <text x="330" y="90" font-size="10">Each model fixes previous errors →</text>
+            <rect x="390" y="100" width="90" height="30" fill="#f4e3c2" stroke="#c98a2c"/><text x="400" y="120" font-size="10">Final Strong Model</text>
+          </svg>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Bagging = parallel + variance reduction. Boosting = sequential + focus on mistakes. Ye difference exam mein sabse zyada poocha jaata hai.</div>
+      </div>
+    </section>
+
+    <!-- ================= PERFORMANCE MEASURES ================= -->
+    <section class="topic" id="confmat">
+      <h2><span class="chev">▾</span> 12. Confusion Matrix</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>A confusion matrix is a table that summarizes the performance of a classification model by comparing predicted labels against actual labels.</p></div>
+
+        <table>
+          <tr><th></th><th>Actual Positive</th><th>Actual Negative</th></tr>
+          <tr><td><strong>Predicted Positive</strong></td><td>TP</td><td>FP</td></tr>
+          <tr><td><strong>Predicted Negative</strong></td><td>FN</td><td>TN</td></tr>
+        </table>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="120" y="20" width="130" height="30" fill="none"/>
+            <text x="130" y="40" font-size="12">Actual +</text><text x="250" y="40" font-size="12">Actual −</text>
+            <rect x="50" y="50" width="130" height="70" fill="#dff5e6" stroke="#2c7a4b" stroke-width="2"/><text x="90" y="90" font-size="20" fill="#2c7a4b">TP</text>
+            <rect x="180" y="50" width="130" height="70" fill="#fbe4df" stroke="#a3402f" stroke-width="2"/><text x="220" y="90" font-size="20" fill="#a3402f">FP</text>
+            <rect x="50" y="120" width="130" height="70" fill="#fbe4df" stroke="#a3402f" stroke-width="2"/><text x="90" y="160" font-size="20" fill="#a3402f">FN</text>
+            <rect x="180" y="120" width="130" height="70" fill="#dff5e6" stroke="#2c7a4b" stroke-width="2"/><text x="220" y="160" font-size="20" fill="#2c7a4b">TN</text>
+            <text x="0" y="90" font-size="12">Pred +</text><text x="0" y="160" font-size="12">Pred −</text>
+          </svg>
+          <p class="diagram-cap">Green = correct predictions, Red = errors</p>
+        </div>
+
+        <div class="samjho">
+          <span class="label">Samjho — Disease Prediction Example</span>
+          <ul>
+            <li><strong>TP (True Positive):</strong> Patient ko disease hai, model bhi disease predict karta hai. ✅ Sahi</li>
+            <li><strong>TN (True Negative):</strong> Patient ko disease nahi hai, model bhi "no disease" bolta hai. ✅ Sahi</li>
+            <li><strong>FP (False Positive):</strong> Patient ko disease NAHI hai, par model galti se disease predict kar deta hai. ❌ ("False Alarm")</li>
+            <li><strong>FN (False Negative):</strong> Patient ko disease HAI, par model galti se "no disease" bol deta hai. ❌ (Bahut dangerous mistake — bimari miss ho gayi!)</li>
+          </ul>
+          <p><em>Dhyan rakho:</em> FP aur FN ko mat confuse karo — FP mein model ne galti se "positive" bola, FN mein model ne galti se "negative" bola jabki actual positive tha.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="topic" id="accuracy">
+      <h2><span class="chev">▾</span> 13. Accuracy</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>Accuracy is the proportion of total predictions that were correct.</p></div>
+        <div class="samjho"><span class="label">Samjho</span><p>Total kitne predictions sahi nikle, uska percentage — sabse simple metric hai.</p></div>
+        <div class="formula"><span class="cap">Accuracy</span>Accuracy = (TP + TN) / (TP + TN + FP + FN)</div>
+        <div class="example">
+          <span class="label">Numerical</span>
+          <p>Given: TP=40, TN=50, FP=5, FN=5</p>
+          <p>Accuracy = (40+50)/(40+50+5+5) = 90/100 = <strong>0.90 = 90%</strong></p>
+        </div>
+        <div class="tip"><span class="label">Exam Tip</span>Imbalanced dataset mein (jaise 95% negative, 5% positive) accuracy misleading ho sakti hai — model sab "negative" bol ke bhi 95% accuracy paa sakta hai, par positive class ko kabhi detect nahi karega. Isliye Precision/Recall/F1 zaroori hote hain.</div>
+      </div>
+    </section>
+
+    <section class="topic" id="precision">
+      <h2><span class="chev">▾</span> 14. Precision</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>Precision is the proportion of predicted positives that are actually positive.</p></div>
+        <div class="samjho"><span class="label">Samjho</span><p>"Model ne jitne positive predict kiye, unmein se actually kitne positive the?"</p></div>
+        <div class="formula"><span class="cap">Precision</span>Precision = TP / (TP + FP)</div>
+        <div class="example"><span class="label">Numerical</span><p>TP=40, FP=5 → Precision = 40/(40+5) = 40/45 ≈ <strong>0.889 = 88.9%</strong></p></div>
+      </div>
+    </section>
+
+    <section class="topic" id="recall">
+      <h2><span class="chev">▾</span> 15. Recall</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>Recall (Sensitivity) is the proportion of actual positives that were correctly identified.</p></div>
+        <div class="samjho"><span class="label">Samjho</span><p>"Actual positive cases mein se model ne kitne correctly identify kiye?"</p></div>
+        <div class="formula"><span class="cap">Recall</span>Recall = TP / (TP + FN)</div>
+        <div class="example"><span class="label">Numerical</span><p>TP=40, FN=5 → Recall = 40/(40+5) = 40/45 ≈ <strong>0.889 = 88.9%</strong></p></div>
+        <div class="tip"><span class="label">Exam Tip</span>Recall tab bahut important hota hai jab False Negative bahut costly ho — jaise cancer ya fraud detection, jahan disease/fraud "miss" karna dangerous hai.</div>
+      </div>
+    </section>
+
+    <section class="topic" id="f1">
+      <h2><span class="chev">▾</span> 16. F1-Score</h2>
+      <div class="topic-body">
+        <div class="card definition"><span class="label">Definition</span><p>F1-Score is the harmonic mean of Precision and Recall, providing a single balanced metric.</p></div>
+        <div class="samjho"><span class="label">Samjho</span><p>Precision aur Recall dono important hote hain, par kabhi kabhi ek high hota hai to dusra low. F1 dono ko balance karke ek single number deta hai — harmonic mean isliye use hota hai kyunki ye dono values ko fairly punish karta hai agar koi ek bahut low ho.</p></div>
+        <div class="formula"><span class="cap">F1-Score</span>F1 = 2 × (Precision × Recall) / (Precision + Recall)</div>
+        <div class="example">
+          <span class="label">Numerical</span>
+          <p>Precision=0.889, Recall=0.889</p>
+          <p>F1 = 2×(0.889×0.889)/(0.889+0.889) = 2×0.790/1.778 ≈ <strong>0.889</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HARD NUMERICALS COLLECTION ================= -->
+    <section class="topic" id="hardnumericals">
+      <h2><span class="chev">▾</span> Hard Numerical Practice Collection</h2>
+      <div class="topic-body">
+        <p>In sab numericals ke poore solved steps upar respective sections mein already diye gaye hain. Yahan ek final comprehensive Performance Metrics numerical solve karte hain, jo exam mein sabse zyada aata hai.</p>
+
+        <div class="hardnum">
+          <span class="label">Comprehensive Numerical — Confusion Matrix + All Metrics</span>
+          <p><strong>Given:</strong> TP = 70, TN = 50, FP = 10, FN = 20 (out of 150 total predictions)</p>
+
+          <p><strong>1. Confusion Matrix</strong></p>
+          <table>
+            <tr><th></th><th>Actual Positive</th><th>Actual Negative</th></tr>
+            <tr><td><strong>Predicted Positive</strong></td><td>70 (TP)</td><td>10 (FP)</td></tr>
+            <tr><td><strong>Predicted Negative</strong></td><td>20 (FN)</td><td>50 (TN)</td></tr>
+          </table>
+
+          <p><strong>2. Accuracy</strong></p>
+          <p>Formula → Values → Calculation → Answer</p>
+          <div class="formula">Accuracy = (70+50)/(70+50+10+20) = 120/150 = 0.80 = 80%</div>
+          <p><em>Matlab:</em> Model ne total 80% predictions sahi kari.</p>
+
+          <p><strong>3. Precision</strong></p>
+          <div class="formula">Precision = 70/(70+10) = 70/80 = 0.875 = 87.5%</div>
+          <p><em>Matlab:</em> Jitne bhi "positive" model ne bataye, unmein se 87.5% sach mein positive the.</p>
+
+          <p><strong>4. Recall</strong></p>
+          <div class="formula">Recall = 70/(70+20) = 70/90 ≈ 0.778 = 77.8%</div>
+          <p><em>Matlab:</em> Actual positive cases mein se model sirf 77.8% ko hi correctly pakad paaya, 22.2% miss ho gaye (FN).</p>
+
+          <p><strong>5. F1-Score</strong></p>
+          <div class="formula">F1 = 2×(0.875×0.778)/(0.875+0.778) = 2×0.681/1.653 ≈ 0.824 = 82.4%</div>
+
+          <p><strong>Which metric to prefer?</strong></p>
+          <ul>
+            <li>Agar False Positives costly hain (jaise spam filter — genuine mail spam mein na jaye) → Precision priority</li>
+            <li>Agar False Negatives costly hain (jaise disease detection — bimari miss na ho) → Recall priority</li>
+            <li>Agar dono balance chahiye aur data imbalanced hai → F1-Score best choice</li>
+            <li>Agar data balanced hai aur sab errors equally bad hain → Accuracy theek hai</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARISON TABLES ================= -->
+    <section class="topic" id="comparisons">
+      <h2><span class="chev">▾</span> Important Comparison Tables</h2>
+      <div class="topic-body">
+
+        <h3>Naïve Bayes vs k-NN</h3>
+        <table><tr><th>Naïve Bayes</th><th>k-NN</th></tr>
+        <tr><td>Probability-based</td><td>Distance-based</td></tr>
+        <tr><td>Eager learner (model banata hai)</td><td>Lazy learner (koi training nahi)</td></tr>
+        <tr><td>Independence assumption</td><td>Koi assumption nahi, sirf distance</td></tr>
+        <tr><td>Fast prediction</td><td>Slow prediction (bade data mein)</td></tr></table>
+
+        <h3>k-NN vs SVM</h3>
+        <table><tr><th>k-NN</th><th>SVM</th></tr>
+        <tr><td>Instance-based, lazy</td><td>Model-based, eager (margin optimize karta hai)</td></tr>
+        <tr><td>Simple, no training</td><td>Training phase heavy hai</td></tr>
+        <tr><td>Sabhi points use hote hain prediction mein</td><td>Sirf support vectors matter karte hain</td></tr></table>
+
+        <h3>SVM vs Logistic Regression</h3>
+        <table><tr><th>SVM</th><th>Logistic Regression</th></tr>
+        <tr><td>Margin maximize karta hai</td><td>Probability estimate karta hai</td></tr>
+        <tr><td>Kernel trick se non-linear data handle</td><td>Basic form sirf linear boundary</td></tr>
+        <tr><td>Output: class label (with margin)</td><td>Output: probability (0 to 1)</td></tr></table>
+
+        <h3>Perceptron vs Logistic Regression</h3>
+        <table><tr><th>Perceptron</th><th>Logistic Regression</th></tr>
+        <tr><td>Step activation function</td><td>Sigmoid activation function</td></tr>
+        <tr><td>Output: 0 ya 1 (hard)</td><td>Output: probability (soft)</td></tr>
+        <tr><td>Sirf linearly separable data</td><td>Linear boundary, par probability ke saath</td></tr></table>
+
+        <h3>Sigmoid vs Tanh vs ReLU</h3>
+        <table><tr><th>Sigmoid</th><th>Tanh</th><th>ReLU</th></tr>
+        <tr><td>Range (0,1)</td><td>Range (−1,1)</td><td>Range [0,∞)</td></tr>
+        <tr><td>Not zero-centered</td><td>Zero-centered</td><td>Not zero-centered</td></tr>
+        <tr><td>Output layer (binary)</td><td>Hidden layers</td><td>Hidden layers (deep networks)</td></tr></table>
+
+        <h3>Decision Tree vs Random Forest</h3>
+        <table><tr><th>Decision Tree</th><th>Random Forest</th></tr>
+        <tr><td>Single tree</td><td>Many trees (ensemble)</td></tr>
+        <tr><td>Overfitting ka high chance</td><td>Overfitting kam (averaging ki wajah se)</td></tr>
+        <tr><td>Fast, interpretable</td><td>Zyada accurate par less interpretable</td></tr></table>
+
+        <h3>Bagging vs Boosting</h3>
+        <table><tr><th>Bagging</th><th>Boosting</th></tr>
+        <tr><td>Parallel training</td><td>Sequential training</td></tr>
+        <tr><td>Variance reduce karta hai</td><td>Bias aur variance dono reduce kar sakta hai</td></tr>
+        <tr><td>Equal weight voting</td><td>Weighted voting</td></tr></table>
+
+        <h3>Accuracy vs Precision vs Recall vs F1</h3>
+        <table><tr><th>Metric</th><th>Formula</th><th>Focus</th></tr>
+        <tr><td>Accuracy</td><td>(TP+TN)/Total</td><td>Overall correctness</td></tr>
+        <tr><td>Precision</td><td>TP/(TP+FP)</td><td>False Positives kam karna</td></tr>
+        <tr><td>Recall</td><td>TP/(TP+FN)</td><td>False Negatives kam karna</td></tr>
+        <tr><td>F1</td><td>2PR/(P+R)</td><td>Precision-Recall balance</td></tr></table>
+      </div>
+    </section>
+
+    <!-- ================= COMMON MISTAKES ================= -->
+    <section class="topic" id="mistakes">
+      <h2><span class="chev">▾</span> Common Mistakes</h2>
+      <div class="topic-body">
+        <ul>
+          <li>Precision aur Recall formulas mix kar dena (yaad rakho: dono ke denominator mein TP+FP vs TP+FN)</li>
+          <li>FP aur FN confuse karna — FP = galat "positive" bola, FN = galat "negative" bola</li>
+          <li>k-NN mein distances sort karna bhool jaana before selecting k</li>
+          <li>Naïve Bayes mein prior aur likelihood ko swap kar dena</li>
+          <li>Perceptron ka weight update galat direction mein karna (target−predicted ka sign ulta lagana)</li>
+          <li>Sigmoid formula mein negative sign bhool jaana (e⁻ᶻ hi hoga)</li>
+          <li>ReLU mein negative value ko positive samajh lena — actual mein wo 0 ho jaati hai</li>
+          <li>Entropy aur Gini Impurity ko same formula samajh lena — dono alag hain</li>
+          <li>Bagging aur Boosting ko same treat kar dena — ek parallel hai, dusra sequential</li>
+          <li>Imbalanced dataset mein blindly Accuracy use kar lena bina Precision/Recall dekhe</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= EXAM QUESTIONS ================= -->
+    <section class="topic" id="examquestions">
+      <h2><span class="chev">▾</span> Important Exam Questions</h2>
+      <div class="topic-body">
+        <h3>2-Mark Questions</h3>
+        <ul>
+          <li>Define Naïve Bayes classifier. Why is it called "naïve"?</li>
+          <li>What is a hyperplane in SVM?</li>
+          <li>Define Precision and Recall.</li>
+          <li>What is the range of the sigmoid function?</li>
+          <li>What is a support vector?</li>
+        </ul>
+        <h3>5-Mark Questions</h3>
+        <ul>
+          <li>Explain the working of k-NN algorithm with an example.</li>
+          <li>Differentiate between Bagging and Boosting.</li>
+          <li>Explain the Perceptron learning rule with its update equations.</li>
+          <li>Compare Sigmoid, Tanh, and ReLU activation functions.</li>
+          <li>Explain the confusion matrix with a real-life example.</li>
+        </ul>
+        <h3>10-Mark Questions</h3>
+        <ul>
+          <li>Explain Naïve Bayes classifier in detail with Bayes' theorem and solve a numerical.</li>
+          <li>Explain Decision Tree construction using Entropy and Information Gain with an example.</li>
+          <li>Explain Random Forest and how it improves upon a single Decision Tree.</li>
+          <li>Explain SVM: hyperplane, margin, support vectors, and kernel trick.</li>
+          <li>Derive and explain all classification performance metrics with a numerical.</li>
+        </ul>
+        <h3>Numerical Questions</h3>
+        <ul>
+          <li>Given a training dataset, classify a new instance using Naïve Bayes.</li>
+          <li>Given a 2D dataset and query point, classify using k-NN (show distance table).</li>
+          <li>Given inputs, weights, bias, and target, perform one perceptron weight update.</li>
+          <li>Given TP, TN, FP, FN — compute Accuracy, Precision, Recall, F1-Score.</li>
+          <li>Given a small dataset, compute entropy, information gain and select the best split.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= REVISION SHEET ================= -->
+    <section class="topic" id="revision">
+      <h2><span class="chev">▾</span> One-Day Revision Sheet</h2>
+      <div class="topic-body">
+
+        <h3>Algorithm Names & Core Idea</h3>
+        <table>
+          <tr><th>Algorithm</th><th>Core Idea (1-liner)</th></tr>
+          <tr><td>Naïve Bayes</td><td>Bayes theorem + feature independence assumption</td></tr>
+          <tr><td>k-NN</td><td>Nearest neighbors ka majority vote</td></tr>
+          <tr><td>SVM</td><td>Maximum margin hyperplane</td></tr>
+          <tr><td>Perceptron</td><td>Weighted sum + step activation + error-based update</td></tr>
+          <tr><td>Logistic Regression</td><td>Linear combination + sigmoid → probability</td></tr>
+          <tr><td>Decision Tree</td><td>Recursive splitting using Entropy/Gini/Information Gain</td></tr>
+          <tr><td>Random Forest</td><td>Many trees + bootstrap + random features + voting</td></tr>
+          <tr><td>Bagging</td><td>Parallel models, bootstrap samples, variance ↓</td></tr>
+          <tr><td>Boosting</td><td>Sequential models, focus on mistakes, weighted vote</td></tr>
+        </table>
+
+        <h3>All Key Formulas</h3>
+        <div class="grid2">
+          <div class="formula">Bayes: P(C|X) = P(X|C)P(C)/P(X)</div>
+          <div class="formula">Euclidean: d = √[(x₂−x₁)²+(y₂−y₁)²]</div>
+          <div class="formula">Perceptron: net = Σwᵢxᵢ + b</div>
+          <div class="formula">Weight update: w = w + η(target−pred)x</div>
+          <div class="formula">Sigmoid: σ(z) = 1/(1+e⁻ᶻ)</div>
+          <div class="formula">Tanh: (eˣ−e⁻ˣ)/(eˣ+e⁻ˣ)</div>
+          <div class="formula">ReLU: max(0,x)</div>
+          <div class="formula">Entropy: −Σpᵢlog₂pᵢ</div>
+          <div class="formula">Gini: 1−Σpᵢ²</div>
+          <div class="formula">IG = Parent E − Weighted Child E</div>
+          <div class="formula">Accuracy: (TP+TN)/Total</div>
+          <div class="formula">Precision: TP/(TP+FP)</div>
+          <div class="formula">Recall: TP/(TP+FN)</div>
+          <div class="formula">F1: 2PR/(P+R)</div>
+        </div>
+
+        <h3>Confusion Matrix Quick Recall</h3>
+        <table>
+          <tr><th></th><th>Actual +</th><th>Actual −</th></tr>
+          <tr><td>Pred +</td><td>TP</td><td>FP</td></tr>
+          <tr><td>Pred −</td><td>FN</td><td>TN</td></tr>
+        </table>
+
+        <h3>Naïve Bayes Steps</h3>
+        <ol class="step-list"><li>Prior nikalo P(C)</li><li>Likelihood nikalo P(X|C) har feature ke liye</li><li>Score = Prior × Likelihoods (naïve assumption)</li><li>Sab classes ke scores compare karo</li><li>Highest score wali class predict karo</li></ol>
+
+        <h3>k-NN Steps</h3>
+        <ol class="step-list"><li>Query point identify karo</li><li>Har training point se distance nikalo</li><li>Distances sort karo (ascending)</li><li>k nearest select karo</li><li>Majority class vote karo → prediction</li></ol>
+
+        <h3>SVM Key Terms</h3>
+        <p>Hyperplane, Margin, Support Vectors, Maximum Margin, Kernel Trick</p>
+
+        <h3>Perceptron Steps</h3>
+        <ol class="step-list"><li>net = Σwᵢxᵢ+b nikalo</li><li>Activation apply karo (predicted)</li><li>Error = target − predicted</li><li>Agar error ≠ 0 → weights aur bias update karo</li></ol>
+
+        <h3>Logistic Regression Quick Recall</h3>
+        <p>z = w·x+b → σ(z) → probability → threshold (0.5) → class</p>
+
+        <h3>Decision Tree Terms</h3>
+        <p>Root, Internal Node, Branch, Leaf, Splitting, Entropy, Information Gain, Gini Impurity</p>
+
+        <h3>Bagging vs Boosting vs Random Forest — Quick Recall</h3>
+        <p>Bagging = parallel + variance↓ | Random Forest = Bagging + trees + random features | Boosting = sequential + fixes mistakes + weighted vote</p>
+
+        <h3>Common Mistakes (Quick Recall)</h3>
+        <p>Precision/Recall mix-up · FP/FN confusion · forgetting to sort k-NN distances · prior/likelihood swap · wrong perceptron update direction · missing negative sign in sigmoid · ReLU sign error · Entropy/Gini mix-up · Bagging≠Boosting · blind Accuracy on imbalanced data</p>
+      </div>
+    </section>
+
+    <footer class="notesfoot">
+      Study notes generated for exam preparation · Print via Ctrl/Cmd + P for a PDF booklet version.
+    </footer>
+  </main>
+</div>
+
+<button id="backTop" aria-label="Back to top">↑</button>
+
+<script>
+// Progress bar
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = scrolled + '%';
+  document.getElementById('backTop').style.display = h.scrollTop > 400 ? 'flex' : 'none';
+});
+
+// Dark mode
+const darkToggle = document.getElementById('darkToggle');
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('sl2-theme', t); }
+darkToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+});
+applyTheme(localStorage.getItem('sl2-theme') || 'light');
+
+// Back to top
+document.getElementById('backTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+// Mobile sidebar
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+document.getElementById('hamburger').addEventListener('click', () => {
+  sidebar.classList.add('open'); overlay.classList.add('show');
+});
+overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+document.querySelectorAll('#navlist a').forEach(a => a.addEventListener('click', () => {
+  sidebar.classList.remove('open'); overlay.classList.remove('show');
+}));
+
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('section.topic');
+const navLinks = document.querySelectorAll('#navlist a');
+function setActive(){
+  let idx = null;
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if(rect.top <= 120) idx = sec.id;
+  });
+  navLinks.forEach(l => l.classList.remove('active'));
+  if(idx){
+    const link = document.querySelector('#navlist a[href="#'+idx+'"]');
+    if(link) link.classList.add('active');
+  }
+}
+window.addEventListener('scroll', setActive);
+setActive();
+
+// Collapsible sections
+document.querySelectorAll('section.topic > h2').forEach(h => {
+  h.addEventListener('click', () => {
+    h.parentElement.classList.toggle('collapsed');
+  });
+});
+
+// Search
+const searchBox = document.getElementById('search');
+let lastMarks = [];
+searchBox.addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  lastMarks.forEach(m => { m.outerHTML = m.innerHTML; });
+  lastMarks = [];
+  sections.forEach(s => s.classList.remove('collapsed'));
+  if(q.length < 2) return;
+  sections.forEach(sec => {
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let n;
+    while(n = walker.nextNode()){ if(n.textContent.toLowerCase().includes(q)) textNodes.push(n); }
+    textNodes.forEach(node => {
+      const span = document.createElement('span');
+      const regex = new RegExp('('+q.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+')','ig');
+      span.innerHTML = node.textContent.replace(regex, '<mark class="hit">$1</mark>');
+      node.parentNode.replaceChild(span, node);
+      lastMarks.push(...span.querySelectorAll('mark'));
+    });
+  });
+  const first = document.querySelector('mark.hit');
+  if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+</body>
+</html>

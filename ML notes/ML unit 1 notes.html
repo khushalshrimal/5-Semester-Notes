@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning — Exam Notes (Unit 1 &amp; 2)</title>
+<style>
+/* ===================== ROOT VARIABLES ===================== */
+:root{
+  --bg:#f7f8fb;
+  --bg-card:#ffffff;
+  --bg-sidebar:#ffffff;
+  --text:#1c2333;
+  --text-muted:#5b6478;
+  --border:#e3e6ee;
+  --accent:#3457d5;
+  --accent-dark:#233a9e;
+  --accent-soft:#eef1fd;
+  --def-bg:#e4ecf9;
+  --def-border:#a9c2ee;
+  --samjho-bg:#fff6da;
+  --samjho-border:#f0d788;
+  --tip-bg:#e3f6e8;
+  --tip-border:#a7ddb4;
+  --mistake-bg:#fbe6e6;
+  --mistake-border:#f0aeae;
+  --important-bg:#fdece0;
+  --important-border:#f0be96;
+  --code-bg:#eef0f5;
+  --shadow:0 2px 10px rgba(30,40,80,.06);
+  --shadow-md:0 6px 24px rgba(30,40,80,.10);
+  --radius:12px;
+  --sidebar-w:290px;
+  --header-h:64px;
+}
+[data-theme="dark"]{
+  --bg:#12141c;
+  --bg-card:#1a1d29;
+  --bg-sidebar:#161824;
+  --text:#e8eaf2;
+  --text-muted:#a2a9bd;
+  --border:#2a2e40;
+  --accent:#7089ff;
+  --accent-dark:#8fa0ff;
+  --accent-soft:#1e2440;
+  --def-bg:#1c2947;
+  --def-border:#3a5aa6;
+  --samjho-bg:#3a331a;
+  --samjho-border:#8a7328;
+  --tip-bg:#173322;
+  --tip-border:#3f7a52;
+  --mistake-bg:#3a1e20;
+  --mistake-border:#8a4448;
+  --important-bg:#3a2717;
+  --important-border:#8a5b30;
+  --code-bg:#20232f;
+  --shadow:0 2px 10px rgba(0,0,0,.4);
+  --shadow-md:0 6px 24px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Segoe UI",Roboto,"Inter",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,h4{font-family:inherit;color:var(--text);line-height:1.3;}
+a{color:var(--accent);text-decoration:none;}
+p{margin:.5em 0;}
+::selection{background:var(--accent);color:#fff;}
+
+/* ===================== HEADER ===================== */
+.site-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  background:var(--bg-card);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  z-index:1000;
+  box-shadow:var(--shadow);
+}
+.hamburger{
+  display:none;background:none;border:1px solid var(--border);
+  color:var(--text);width:38px;height:38px;border-radius:8px;font-size:18px;cursor:pointer;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap;}
+.brand-badge{
+  width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#7c5cff);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+}
+.brand small{display:block;font-weight:400;color:var(--text-muted);font-size:11px;}
+
+.search-wrap{flex:1;max-width:420px;position:relative;margin-left:10px;}
+.search-wrap input{
+  width:100%;padding:9px 36px 9px 34px;border-radius:9px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font-size:14px;outline:none;
+}
+.search-wrap input:focus{border-color:var(--accent);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.55;font-size:14px;pointer-events:none;}
+.search-count{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-muted);background:var(--bg-card);padding:1px 6px;border-radius:6px;display:none;}
+.search-nav{display:none;gap:2px;}
+.search-nav button{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:11px;}
+
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{background:var(--accent-soft);}
+
+.progress-bar{position:fixed;top:var(--header-h);left:0;right:0;height:3px;background:transparent;z-index:999;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7c5cff);transition:width .1s linear;}
+
+/* ===================== LAYOUT ===================== */
+.layout{display:flex;padding-top:calc(var(--header-h) + 3px);min-height:100vh;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1090;}
+.sidebar-overlay.show{display:block;}
+
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  position:fixed;top:calc(var(--header-h) + 3px);bottom:0;left:0;
+  background:var(--bg-sidebar);border-right:1px solid var(--border);
+  overflow-y:auto;padding:18px 10px 40px;
+  z-index:1000;
+}
+.sidebar .unit-label{
+  font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--text-muted);
+  text-transform:uppercase;padding:14px 12px 6px;
+}
+.sidebar nav a{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:8px;color:var(--text-muted);font-size:13.5px;
+  margin:1px 0;font-weight:500;
+}
+.sidebar nav a .num{
+  font-size:10.5px;color:var(--accent);font-weight:800;min-width:18px;
+}
+.sidebar nav a:hover{background:var(--accent-soft);color:var(--text);}
+.sidebar nav a.active{background:var(--accent);color:#fff;}
+.sidebar nav a.active .num{color:#fff;}
+.sidebar nav a.hidden-by-search{display:none;}
+
+.main-content{margin-left:var(--sidebar-w);flex:1;min-width:0;padding:26px 34px 90px;max-width:980px;}
+
+/* ===================== TITLE BLOCK ===================== */
+.hero{
+  background:linear-gradient(135deg,var(--accent),#7c5cff);
+  color:#fff;border-radius:16px;padding:34px 30px;margin-bottom:28px;box-shadow:var(--shadow-md);
+}
+.hero h1{color:#fff;margin:0 0 8px;font-size:28px;}
+.hero p{color:rgba(255,255,255,.9);margin:0;font-size:14.5px;}
+.hero .tags{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;}
+.hero .tag{background:rgba(255,255,255,.18);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+
+.unit-banner{
+  background:var(--accent);color:#fff;padding:14px 20px;border-radius:10px;
+  font-weight:800;font-size:16px;letter-spacing:.02em;margin:38px 0 18px;
+}
+
+/* ===================== CARDS / SECTIONS ===================== */
+.topic-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden;
+}
+.topic-title{
+  cursor:pointer;list-style:none;padding:15px 20px;font-size:17px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;color:var(--text);
+}
+.topic-title::-webkit-details-marker{display:none;}
+.topic-title::after{content:"▾";color:var(--accent);font-size:14px;transition:transform .2s;}
+details:not([open]) > .topic-title::after{transform:rotate(-90deg);}
+.topic-body{padding:2px 20px 20px;}
+h3.sub-heading{font-size:15.5px;margin:18px 0 8px;color:var(--accent-dark);}
+[data-theme="dark"] h3.sub-heading{color:var(--accent);}
+
+/* ===================== INFO BOXES ===================== */
+.box{border-radius:10px;padding:13px 16px;margin:12px 0;border:1px solid;font-size:14.5px;}
+.box strong.label{display:block;margin-bottom:5px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;}
+.def-box{background:var(--def-bg);border-color:var(--def-border);}
+.samjho-box{background:var(--samjho-bg);border-color:var(--samjho-border);}
+.tip-box{background:var(--tip-bg);border-color:var(--tip-border);}
+.mistake-box{background:var(--mistake-bg);border-color:var(--mistake-border);}
+.important-box{background:var(--important-bg);border-color:var(--important-border);}
+.example-box{background:var(--code-bg);border-color:var(--border);}
+.box ul{margin:4px 0 0;padding-left:20px;}
+.box li{margin:3px 0;}
+
+/* ===================== FORMULA ===================== */
+.formula-box{
+  position:relative;background:var(--code-bg);border:1px dashed var(--accent);
+  border-radius:10px;padding:14px 44px 14px 16px;margin:12px 0;
+  font-family:"Cambria Math",Georgia,serif;font-size:16px;text-align:center;font-weight:700;color:var(--accent-dark);
+}
+[data-theme="dark"] .formula-box{color:var(--accent);}
+.copy-btn{
+  position:absolute;top:8px;right:8px;background:var(--bg-card);border:1px solid var(--border);
+  color:var(--text-muted);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;
+}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent);}
+
+/* ===================== TABLE ===================== */
+.table-wrap{overflow-x:auto;margin:14px 0;}
+table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:420px;}
+table.data-table th{
+  background:var(--accent);color:#fff;text-align:left;padding:9px 12px;font-weight:700;
+}
+table.data-table td{padding:8px 12px;border-bottom:1px solid var(--border);}
+table.data-table tr:nth-child(even) td{background:var(--accent-soft);}
+
+/* ===================== STEP LIST (numericals) ===================== */
+.hard-numerical{border:1.5px solid var(--accent);border-radius:12px;padding:16px 18px;margin:16px 0;background:var(--bg-card);}
+.hard-numerical .hn-title{font-weight:800;color:var(--accent-dark);font-size:15px;margin-bottom:8px;}
+[data-theme="dark"] .hard-numerical .hn-title{color:var(--accent);}
+.step{margin:14px 0;}
+.step .step-title{font-weight:700;font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.step .step-num{
+  background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;flex-shrink:0;
+}
+.final-answer{
+  background:var(--accent);color:#fff;padding:10px 16px;border-radius:9px;font-weight:700;margin-top:10px;font-size:14.5px;
+}
+
+/* ===================== CARDS GRID (applications) ===================== */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0;}
+.app-card{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:13px 15px;}
+.app-card h4{margin:0 0 6px;font-size:14.5px;color:var(--accent-dark);}
+[data-theme="dark"] .app-card h4{color:var(--accent);}
+.app-card p{margin:3px 0;font-size:13px;color:var(--text-muted);}
+.app-card p b{color:var(--text);}
+
+/* ===================== DIAGRAMS ===================== */
+.diagram{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;text-align:center;}
+.flow-chain{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.flow-step{
+  background:var(--accent);color:#fff;padding:9px 18px;border-radius:8px;font-weight:700;font-size:13.5px;
+  min-width:200px;
+}
+.flow-arrow{color:var(--accent);font-size:16px;font-weight:900;}
+.svg-diagram{max-width:100%;height:auto;}
+.compare-strip{display:flex;justify-content:center;gap:0;flex-wrap:wrap;}
+.compare-box{padding:14px 20px;border-radius:10px;font-weight:700;font-size:13.5px;color:#fff;min-width:150px;text-align:center;}
+.compare-arrow{align-self:center;font-size:20px;color:var(--text-muted);padding:0 10px;}
+
+/* ===================== BACK TO TOP ===================== */
+.back-top{
+  position:fixed;bottom:26px;right:26px;width:44px;height:44px;border-radius:50%;
+  background:var(--accent);color:#fff;border:none;font-size:18px;cursor:pointer;
+  box-shadow:var(--shadow-md);display:none;align-items:center;justify-content:center;z-index:950;
+}
+.back-top.show{display:flex;}
+
+/* ===================== EXAM QUESTIONS ===================== */
+.q-group{margin:14px 0;}
+.q-group h4{font-size:14px;color:var(--accent-dark);margin-bottom:6px;}
+[data-theme="dark"] .q-group h4{color:var(--accent);}
+.q-group ol{margin:0;padding-left:22px;}
+.q-group li{margin:5px 0;font-size:14px;}
+
+mark.search-hit{background:#ffe58f;color:#111;border-radius:2px;}
+mark.search-hit.current{background:var(--accent);color:#fff;}
+
+/* ===================== FOOTER ===================== */
+.site-footer{margin-top:40px;padding:20px 0;text-align:center;color:var(--text-muted);font-size:12.5px;border-top:1px solid var(--border);}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:900px){
+  .hamburger{display:flex;align-items:center;justify-content:center;}
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow-md);}
+  .sidebar.open{transform:translateX(0);}
+  .main-content{margin-left:0;padding:20px 16px 80px;}
+  .search-wrap{max-width:none;}
+  .brand small{display:none;}
+}
+@media (max-width:520px){
+  .hero{padding:22px 18px;}
+  .hero h1{font-size:22px;}
+  .compare-strip{flex-direction:column;align-items:center;}
+  .compare-arrow{transform:rotate(90deg);padding:6px 0;}
+}
+
+/* ===================== PRINT ===================== */
+@media print{
+  .site-header,.progress-bar,.sidebar,.sidebar-overlay,.back-top,.hamburger,.header-actions,.search-wrap{display:none !important;}
+  body{background:#ffffff !important;color:#111111 !important;}
+  .main-content{margin-left:0 !important;padding:0 !important;max-width:100% !important;}
+  .layout{padding-top:0 !important;display:block !important;}
+  .topic-card{box-shadow:none !important;border:1px solid #ccc !important;page-break-inside:avoid;break-inside:avoid;}
+  .box,.formula-box,.hard-numerical,.diagram,.app-card{page-break-inside:avoid;break-inside:avoid;}
+  table.data-table{page-break-inside:avoid;}
+  .copy-btn{display:none !important;}
+  a{color:#233a9e !important;text-decoration:none;}
+  .hero{background:#3457d5 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .unit-banner{background:#3457d5 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#fff !important;}
+  details{page-break-inside:avoid;}
+  .topic-title::after{display:none;}
+  @page{size:A4;margin:16mm 14mm;}
+}
+
+</style>
+</head>
+<body data-theme="light">
+
+<header class="site-header">
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">☰</button>
+  <div class="brand">
+    <div class="brand-badge">ML</div>
+    <div>Machine Learning Notes<small>Unit 1 &amp; Unit 2 — Exam Ready</small></div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search notes... (e.g. IQR, Bias, Normalization)">
+    <span class="search-count" id="searchCount"></span>
+  </div>
+  <div class="search-nav" id="searchNav">
+    <button id="searchPrev" title="Previous match">▲</button>
+    <button id="searchNext" title="Next match">▼</button>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+  </div>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <div class="unit-label">Unit 1 — Introduction</div>
+      <a href="#intro"><span class="num">01</span> Overview of ML</a>
+      <a href="#trad-vs-ml"><span class="num">02</span> Traditional vs ML</a>
+      <a href="#types-ml"><span class="num">03</span> Types of ML</a>
+      <a href="#ml-process"><span class="num">04</span> ML Process Flow</a>
+      <a href="#applications"><span class="num">05</span> Applications</a>
+      <a href="#challenges"><span class="num">06</span> Challenges</a>
+      <a href="#bias-variance"><span class="num">07</span> Bias &amp; Variance</a>
+
+      <div class="unit-label">Unit 2 — Data Preprocessing</div>
+      <a href="#data-preprocessing"><span class="num">08</span> Preprocessing Overview</a>
+      <a href="#data-quality"><span class="num">09</span> Data Quality Issues</a>
+      <a href="#missing-values"><span class="num">10</span> Missing Values</a>
+      <a href="#outliers"><span class="num">11</span> Outlier Detection</a>
+      <a href="#feature-scaling"><span class="num">12</span> Feature Scaling</a>
+      <a href="#normalization"><span class="num">·</span> &nbsp;Normalization</a>
+      <a href="#standardization"><span class="num">·</span> &nbsp;Standardization</a>
+      <a href="#categorical"><span class="num">13</span> Categorical Variables</a>
+      <a href="#label-encoding"><span class="num">·</span> &nbsp;Label Encoding</a>
+      <a href="#one-hot"><span class="num">·</span> &nbsp;One-Hot Encoding</a>
+
+      <div class="unit-label">Practice &amp; Revision</div>
+      <a href="#hard-numericals"><span class="num">14</span> Hard Numericals</a>
+      <a href="#revision"><span class="num">15</span> Revision Sheet</a>
+      <a href="#exam-questions"><span class="num">16</span> Exam Questions</a>
+    </nav>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="hero">
+      <h1>Machine Learning — Exam-Oriented Notes</h1>
+      <p>English definitions for exam-ready answers + Hinglish "Samjho" explanations for real understanding. Covers full Unit 1 &amp; Unit 2 syllabus with solved numericals.</p>
+      <div class="tags">
+        <span class="tag">Beginner Friendly</span>
+        <span class="tag">Step-by-Step Numericals</span>
+        <span class="tag">Dark / Light Mode</span>
+        <span class="tag">Print-Ready (A4)</span>
+      </div>
+    </div>
+
+    <div class="unit-banner">UNIT 1 — INTRODUCTION TO MACHINE LEARNING</div>
+
+<section id="intro">
+<details class="topic-card" open>
+<summary class="topic-title"><span>1. Overview of Machine Learning</span></summary>
+<div class="topic-body">
+
+<div class="box def-box"><strong class="label">Definition</strong>
+Machine Learning is a branch of Artificial Intelligence that enables computers to learn patterns from data and make predictions or decisions without being explicitly programmed for every task.</div>
+
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Simple words mein, ML mein hum computer ko har rule manually nahi batate.</li>
+<li>Hum usko bahut sara <b>data</b> dete hain, computer us data se <b>pattern</b> khud learn karta hai — isse hi <b>training</b> kehte hain.</li>
+<li>Training ke baad jo cheez ban ti hai use <b>Model</b> kehte hain — yehi model naya (unseen) data dekh kar <b>prediction</b> karta hai.</li>
+<li>Jitna zyada aur accha <b>dataset</b> hoga, model utna behtar seekhega.</li>
+</ul>
+</div>
+
+<h3 class="sub-heading">Why Machine Learning is Needed</h3>
+<ul>
+<li>Kuch problems itni complex hoti hain ki unke liye har rule manually likhna possible hi nahi hota (jaise face recognition).</li>
+<li>Data se automatically seekh kar system time ke saath better ho sakta hai.</li>
+<li>Large-scale, repetitive decision-making (jaise fraud detection) insaan se zyada fast aur consistent ho jaati hai.</li>
+</ul>
+
+<h3 class="sub-heading">Key Building Blocks</h3>
+<div class="card-grid">
+<div class="app-card"><h4>Dataset</h4><p>Wo collection of data jispar model train hota hai.</p></div>
+<div class="app-card"><h4>Feature</h4><p>Input variable jo model prediction ke liye use karta hai — jaise Age, Salary.</p></div>
+<div class="app-card"><h4>Label</h4><p>Training data ka "sahi jawab" (correct output) — jaise actual house price.</p></div>
+<div class="app-card"><h4>Model</h4><p>Training se seekha gaya pattern/function jo prediction deta hai.</p></div>
+<div class="app-card"><h4>Training</h4><p>Model ko data dikha kar seekhne ka process.</p></div>
+<div class="app-card"><h4>Prediction</h4><p>Naye/unseen input par model ka output.</p></div>
+</div>
+
+<div class="box example-box"><strong class="label">Real-Life Example</strong>
+Ghar ki price predict karni ho: Features = Area, Location, Rooms; Label = Actual Price. Hazaaro ghar ka data dekh kar model seekh leta hai ki features aur price mein kya relationship hai. Naye ghar ka sirf features dene par model price predict kar dega.</div>
+
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Definition likhte waqt ye 3 key words zaroor use karein: <b>learn from data</b>, <b>patterns</b>, <b>without explicit programming</b>.</div>
+
+</div>
+</details>
+</section>
+
+<section id="trad-vs-ml">
+<details class="topic-card" open>
+<summary class="topic-title"><span>2. Traditional Programming vs Machine Learning</span></summary>
+<div class="topic-body">
+
+<div class="box def-box"><strong class="label">Definition</strong>
+In traditional programming, a programmer writes explicit rules that operate on data to produce output; in machine learning, the system learns the rules (model) from data and known outputs.</div>
+
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Traditional Programming</th><th>Machine Learning</th></tr>
+<tr><td>Rules + Data → Output</td><td>Data + Output → Model</td></tr>
+<tr><td>Programmer writes rules manually</td><td>Model learns patterns automatically</td></tr>
+<tr><td>Explicit step-by-step instructions</td><td>Learns from examples (training data)</td></tr>
+<tr><td>Best for fixed, well-defined logic</td><td>Best when rules are complex / unknown</td></tr>
+<tr><td>Behaviour does not improve on its own</td><td>Improves as more/better data is given</td></tr>
+</table>
+</div>
+
+<div class="diagram">
+<div class="compare-strip">
+  <div class="compare-box" style="background:#3457d5;">Rules<br>+<br>Data</div>
+  <div class="compare-arrow">→</div>
+  <div class="compare-box" style="background:#233a9e;">Output</div>
+</div>
+<p style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">Traditional Programming</p>
+<div class="compare-strip" style="margin-top:16px;">
+  <div class="compare-box" style="background:#7c5cff;">Data<br>+<br>Output</div>
+  <div class="compare-arrow">→</div>
+  <div class="compare-box" style="background:#5439c9;">Model<br>(Rules)</div>
+</div>
+<p style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">Machine Learning</p>
+</div>
+
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Traditional programming mein hum khud rules likhte hain — jaise "agar age &gt; 18 to Adult print karo".</li>
+<li>ML mein hum rules khud nahi likhte — hum bahut sara data (input + output) dete hain aur model khud pattern/rule seekh leta hai.</li>
+<li>Matlab jahan rule likhna mushkil ya impossible ho (jaise spam email pehchanna), wahan ML kaam aata hai.</li>
+</ul>
+</div>
+
+<div class="box example-box"><strong class="label">Real-Life Example</strong>
+Spam email detect karna: Har spam word manually likhna mushkil hai. Isliye model ko hazaaro emails (data + label: spam/not-spam) diye jaate hain, aur wo khud pattern seekh leta hai.</div>
+
+<div class="box mistake-box"><strong class="label">Common Mistake</strong>
+<ul><li>Yeh mat socho ki ML mein "koi programming nahi hoti" — ML mein bhi code likhte hain, bas <b>rules</b> khud nahi likhte, model unhe data se seekhta hai.</li></ul>
+</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="types-ml">
+<details class="topic-card" open>
+<summary class="topic-title"><span>3. Types of Machine Learning</span></summary>
+<div class="topic-body">
+
+<h3 class="sub-heading">3.1 Supervised Learning</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Supervised learning is a type of machine learning in which a model learns from labeled training data (input-output pairs) to predict outputs for new inputs.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Yahan training data ke saath correct answer (label) bhi diya hota hai.</li>
+<li>Model input aur output ke beech ka relationship seekhta hai.</li>
+<li>Baad mein jab naya input milta hai, model uska output predict karta hai.</li>
+</ul>
+</div>
+<ul>
+<li><b>Classification</b> — Output ek category/class hota hai. Example: Email Spam / Not Spam.</li>
+<li><b>Regression</b> — Output ek continuous numeric value hota hai. Example: House price prediction.</li>
+</ul>
+<div class="box important-box"><strong class="label">Main Idea</strong>
+<ul><li>Input = Features &nbsp;|&nbsp; Correct Output = Label &nbsp;|&nbsp; Model = Pattern learn karta hai &nbsp;|&nbsp; New Input = Prediction</li></ul>
+</div>
+<p><b>Advantages:</b> Accuracy generally high hoti hai; output evaluate karna easy hai.<br>
+<b>Limitations:</b> Labeled data collect karna costly/time-consuming hai; biased data se biased model banta hai.</p>
+
+<h3 class="sub-heading">3.2 Unsupervised Learning</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Unsupervised learning is a type of machine learning in which a model finds hidden patterns or structures in data that has no labeled output.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Yahan training data ke saath koi correct answer (label) nahi diya hota.</li>
+<li>Model khud data mein similarity dhundta hai aur usko groups mein baant deta hai.</li>
+</ul>
+</div>
+<ul>
+<li><b>Clustering</b> — Similar data points ko groups mein baanta jata hai. Example: Customer segmentation.</li>
+<li><b>Association</b> — Items ke beech relationships dhoondi jaati hain. Example: Market Basket Analysis (bread ke saath butter).</li>
+</ul>
+<p><b>Advantages:</b> Labeled data ki zaroorat nahi; hidden patterns discover kar sakta hai.<br>
+<b>Limitations:</b> Result evaluate karna mushkil; accuracy guaranteed nahi.</p>
+
+<h3 class="sub-heading">3.3 Reinforcement Learning</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Reinforcement learning is a type of machine learning in which an agent learns to make decisions by taking actions in an environment and receiving rewards or penalties, so as to maximize cumulative reward.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Koi labeled data nahi diya jaata — agent khud <b>trial and error</b> se seekhta hai.</li>
+<li>Agent environment mein action leta hai, uske badle reward (positive) ya penalty (negative) milta hai.</li>
+<li>Dheere-dheere agent aisi strategy (<b>policy</b>) seekh leta hai jisse maximum reward mile.</li>
+</ul>
+</div>
+<div class="card-grid">
+<div class="app-card"><h4>Agent</h4><p>Decision lene wala system (robot/AI).</p></div>
+<div class="app-card"><h4>Environment</h4><p>Duniya jisme agent kaam karta hai.</p></div>
+<div class="app-card"><h4>Action</h4><p>Agent dwara liya gaya step/move.</p></div>
+<div class="app-card"><h4>Reward</h4><p>Action ka positive/negative feedback.</p></div>
+<div class="app-card"><h4>Policy</h4><p>Kis situation mein kaunsa action lena — agent ki strategy.</p></div>
+</div>
+<div class="box example-box"><strong class="label">Example</strong>
+Self-driving car lane mein rehne par reward, accident hone par bhaari penalty — is tarah car dheere dheere safe driving policy seekh leti hai.</div>
+
+<h3 class="sub-heading">Comparison — Types of Machine Learning</h3>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Type</th><th>Data</th><th>Goal</th><th>Example</th></tr>
+<tr><td>Supervised</td><td>Labeled (input + correct output)</td><td>Predict output for new input</td><td>House price, Spam detection</td></tr>
+<tr><td>Unsupervised</td><td>Unlabeled (no output)</td><td>Find hidden patterns/groups</td><td>Customer segmentation</td></tr>
+<tr><td>Reinforcement</td><td>No fixed dataset — reward/penalty feedback</td><td>Maximize cumulative reward</td><td>Game-playing AI, Robotics</td></tr>
+</table>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 640 190" class="svg-diagram" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="20" width="190" height="150" rx="12" fill="#eef1fd" stroke="#3457d5" stroke-width="1.5"/>
+  <text x="105" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#233a9e">Supervised</text>
+  <text x="105" y="70" text-anchor="middle" font-size="10.5" fill="#3457d5">Labeled Data</text>
+  <text x="105" y="90" text-anchor="middle" font-size="10.5" fill="#3457d5">Input → Output</text>
+  <text x="105" y="120" text-anchor="middle" font-size="10" fill="#5b6478">Classification</text>
+  <text x="105" y="136" text-anchor="middle" font-size="10" fill="#5b6478">Regression</text>
+
+  <rect x="225" y="20" width="190" height="150" rx="12" fill="#fff6da" stroke="#f0d788" stroke-width="1.5"/>
+  <text x="320" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#8a6d1a">Unsupervised</text>
+  <text x="320" y="70" text-anchor="middle" font-size="10.5" fill="#8a6d1a">Unlabeled Data</text>
+  <text x="320" y="90" text-anchor="middle" font-size="10.5" fill="#8a6d1a">Find Structure</text>
+  <text x="320" y="120" text-anchor="middle" font-size="10" fill="#5b6478">Clustering</text>
+  <text x="320" y="136" text-anchor="middle" font-size="10" fill="#5b6478">Association</text>
+
+  <rect x="440" y="20" width="190" height="150" rx="12" fill="#e3f6e8" stroke="#a7ddb4" stroke-width="1.5"/>
+  <text x="535" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6b39">Reinforcement</text>
+  <text x="535" y="70" text-anchor="middle" font-size="10.5" fill="#1f6b39">Agent + Environment</text>
+  <text x="535" y="90" text-anchor="middle" font-size="10.5" fill="#1f6b39">Reward / Penalty</text>
+  <text x="535" y="120" text-anchor="middle" font-size="10" fill="#5b6478">Trial &amp; Error</text>
+  <text x="535" y="136" text-anchor="middle" font-size="10" fill="#5b6478">Policy Learning</text>
+</svg>
+</div>
+
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+"Types of ML" question mein hamesha comparison table (Type / Data / Goal / Example) bana kar likhein — full marks pakke.</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="ml-process">
+<details class="topic-card" open>
+<summary class="topic-title"><span>4. Machine Learning Process Flow</span></summary>
+<div class="topic-body">
+
+<p>The machine learning process flow is the sequence of steps followed to build, evaluate, and deploy a machine learning model.</p>
+
+<div class="diagram">
+<div class="flow-chain">
+<div class="flow-step">1. Define Problem</div><div class="flow-arrow">↓</div>
+<div class="flow-step">2. Collect Data</div><div class="flow-arrow">↓</div>
+<div class="flow-step">3. Explore Data (EDA)</div><div class="flow-arrow">↓</div>
+<div class="flow-step">4. Clean Data</div><div class="flow-arrow">↓</div>
+<div class="flow-step">5. Preprocess Data</div><div class="flow-arrow">↓</div>
+<div class="flow-step">6. Feature Engineering</div><div class="flow-arrow">↓</div>
+<div class="flow-step">7. Train-Test Split</div><div class="flow-arrow">↓</div>
+<div class="flow-step">8. Select Model</div><div class="flow-arrow">↓</div>
+<div class="flow-step">9. Train Model</div><div class="flow-arrow">↓</div>
+<div class="flow-step">10. Evaluate Model</div><div class="flow-arrow">↓</div>
+<div class="flow-step">11. Tune / Improve</div><div class="flow-arrow">↓</div>
+<div class="flow-step">12. Deploy Model</div><div class="flow-arrow">↓</div>
+<div class="flow-step">13. Monitor Model</div>
+</div>
+</div>
+
+<h3 class="sub-heading">Step-by-Step (Hinglish)</h3>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Step</th><th>What Happens (Samjho)</th></tr>
+<tr><td><b>1. Define Problem</b></td><td>Business problem ko clear ML problem mein convert karte hain — classification hai ya regression, objective kya hai.</td></tr>
+<tr><td><b>2. Collect Data</b></td><td>Relevant raw data alag-alag sources se gather kiya jaata hai.</td></tr>
+<tr><td><b>3. Explore Data</b></td><td>Data ka structure, statistics, missing values, distribution samjha jaata hai (EDA).</td></tr>
+<tr><td><b>4. Clean Data</b></td><td>Errors, duplicates, missing values, outliers handle kiye jaate hain.</td></tr>
+<tr><td><b>5. Preprocess Data</b></td><td>Scaling, encoding karke data ko model-ready banaya jaata hai.</td></tr>
+<tr><td><b>6. Feature Engineering</b></td><td>Naye useful features banaye jaate hain / irrelevant features hataye jaate hain.</td></tr>
+<tr><td><b>7. Train-Test Split</b></td><td>Data ko training set aur test set mein baanta jaata hai (jaise 80:20).</td></tr>
+<tr><td><b>8. Select Model</b></td><td>Problem ke hisaab se suitable algorithm choose kiya jaata hai.</td></tr>
+<tr><td><b>9. Train Model</b></td><td>Model training data par fit hota hai aur apna error minimize karta hai.</td></tr>
+<tr><td><b>10. Evaluate Model</b></td><td>Test data par accuracy/error metrics se performance check ki jaati hai.</td></tr>
+<tr><td><b>11. Tune / Improve</b></td><td>Hyperparameters adjust karke performance improve ki jaati hai.</td></tr>
+<tr><td><b>12. Deploy Model</b></td><td>Trained model ko real app/system mein live kiya jaata hai.</td></tr>
+<tr><td><b>13. Monitor Model</b></td><td>Deployment ke baad performance track hoti hai; drift hone par retrain kiya jaata hai.</td></tr>
+</table>
+</div>
+
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Process flow ka order yaad rakhne ke liye short-form yaad karein: <b>P-C-E-C-P-F-S-S-T-E-T-D-M</b> (Problem, Collect, Explore, Clean, Preprocess, Feature, Split, Select, Train, Evaluate, Tune, Deploy, Monitor).</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="applications">
+<details class="topic-card" open>
+<summary class="topic-title"><span>5. Applications of Machine Learning</span></summary>
+<div class="topic-body">
+<div class="card-grid">
+<div class="app-card"><h4>Healthcare</h4><p><b>Kya karta hai:</b> Disease diagnosis, medical image analysis, risk prediction.</p><p><b>Example:</b> X-ray se cancer detect karna.</p></div>
+<div class="app-card"><h4>Banking &amp; Finance</h4><p><b>Kya karta hai:</b> Credit scoring, loan approval, algorithmic trading.</p><p><b>Example:</b> Loan default risk predict karna.</p></div>
+<div class="app-card"><h4>Recommendation Systems</h4><p><b>Kya karta hai:</b> User behaviour ke basis par content/products suggest karna.</p><p><b>Example:</b> Netflix movie suggestion.</p></div>
+<div class="app-card"><h4>Fraud Detection</h4><p><b>Kya karta hai:</b> Transactions mein abnormal pattern detect karna.</p><p><b>Example:</b> Credit card fraud alert.</p></div>
+<div class="app-card"><h4>E-commerce</h4><p><b>Kya karta hai:</b> Personalized shopping, demand forecasting.</p><p><b>Example:</b> Amazon "related products".</p></div>
+<div class="app-card"><h4>Transportation</h4><p><b>Kya karta hai:</b> Route optimization, self-driving vehicles.</p><p><b>Example:</b> Google Maps traffic prediction.</p></div>
+<div class="app-card"><h4>Cybersecurity</h4><p><b>Kya karta hai:</b> Malware/intrusion/anomaly detection.</p><p><b>Example:</b> Suspicious login activity alert.</p></div>
+<div class="app-card"><h4>NLP</h4><p><b>Kya karta hai:</b> Text/speech samajhna aur generate karna.</p><p><b>Example:</b> Chatbots, translation.</p></div>
+<div class="app-card"><h4>Computer Vision</h4><p><b>Kya karta hai:</b> Images/videos se information nikalna.</p><p><b>Example:</b> Face recognition, object detection.</p></div>
+<div class="app-card"><h4>Education</h4><p><b>Kya karta hai:</b> Personalized learning, performance prediction.</p><p><b>Example:</b> Adaptive learning apps.</p></div>
+</div>
+</div>
+</details>
+</section>
+
+<section id="challenges">
+<details class="topic-card" open>
+<summary class="topic-title"><span>6. Challenges of Machine Learning</span></summary>
+<div class="topic-body">
+<ul>
+<li><b>Poor-quality data</b> — Galat/incomplete/inconsistent data model ki accuracy kharab kar deta hai.</li>
+<li><b>Missing values</b> — Kuch data points ki value available nahi hoti.</li>
+<li><b>Outliers</b> — Bahut alag values model ka learning disturb kar sakti hain.</li>
+<li><b>Insufficient data</b> — Kam data hone par model achhe se seekh nahi paata.</li>
+<li><b>High-dimensional data</b> — Bahut zyada features model ko complex/slow bana dete hain.</li>
+<li><b>Overfitting</b> — Model training data ko bahut closely (almost yaad) seekh leta hai — new data par performance kharab.</li>
+<li><b>Underfitting</b> — Model itna simple hai ki training data ka pattern bhi properly nahi seekh paata.</li>
+<li><b>Bias</b> — Simplistic assumptions ki wajah se hone wali systematic error.</li>
+<li><b>Variance</b> — Training data ke chhote changes ke prati sensitivity se hone wali error.</li>
+<li><b>Data leakage</b> — Test/future information galti se training mein aa jaana, result misleadingly achha lagna.</li>
+<li><b>Computational cost</b> — Bade models train karne ke liye zyada time/hardware chahiye.</li>
+<li><b>Interpretability</b> — Complex models ka decision samajhna mushkil (black-box problem).</li>
+<li><b>Privacy &amp; security</b> — Sensitive user data collect/use karne mein risk.</li>
+<li><b>Model drift</b> — Time ke saath real-world data change hone se model purana ho jaata hai.</li>
+</ul>
+<div class="box important-box"><strong class="label">Important</strong>
+Overfitting/Underfitting aur Bias/Variance exam ke liye sabse important pairs hain — inhe agle section mein detail se samjhaya gaya hai.</div>
+</div>
+</details>
+</section>
+
+
+<section id="bias-variance">
+<details class="topic-card" open>
+<summary class="topic-title"><span>7. Bias and Variance Tradeoff</span></summary>
+<div class="topic-body">
+
+<h3 class="sub-heading">Bias</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Bias is the error caused by overly simplistic assumptions in a model.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul><li>Agar model problem ko bahut simple assume kar raha hai aur actual pattern properly learn nahi kar pa raha, to bias high hoga.</li>
+<li>High bias wala model training data par bhi achha perform nahi karta.</li></ul>
+</div>
+
+<h3 class="sub-heading">Variance</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Variance is the error caused by a model being too sensitive to changes in the training data.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul><li>Agar model training data ko bahut closely follow karta hai aur small changes se prediction bahut badal jaata hai, to variance high ho sakta hai.</li>
+<li>High variance wala model training data par bahut achha, par naye data par kharab perform karta hai.</li></ul>
+</div>
+
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Situation</th><th>Bias</th><th>Variance</th><th>Result</th></tr>
+<tr><td>Model too simple</td><td>High</td><td>Low</td><td>Underfitting</td></tr>
+<tr><td>Model too complex</td><td>Low</td><td>High</td><td>Overfitting</td></tr>
+<tr><td>Model balanced</td><td>Low</td><td>Low</td><td>Good Generalization</td></tr>
+</table>
+</div>
+
+<ul>
+<li><b>High Bias → Underfitting</b> (training aur test dono par kharab performance)</li>
+<li><b>High Variance → Overfitting</b> (training par achha, test par kharab)</li>
+<li><b>Low Bias + Low Variance → Best generalization</b> (naye data par bhi achha)</li>
+</ul>
+
+<div class="diagram">
+<svg viewBox="0 0 640 210" class="svg-diagram" xmlns="http://www.w3.org/2000/svg">
+  <!-- Underfitting -->
+  <text x="100" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#8a4448">Underfitting</text>
+  <rect x="20" y="30" width="160" height="120" rx="10" fill="#fbe6e6" stroke="#f0aeae"/>
+  <line x1="35" y1="130" x2="165" y2="55" stroke="#8a4448" stroke-width="2.5"/>
+  <circle cx="45" cy="110" r="4" fill="#233a9e"/><circle cx="65" cy="70" r="4" fill="#233a9e"/>
+  <circle cx="90" cy="120" r="4" fill="#233a9e"/><circle cx="115" cy="85" r="4" fill="#233a9e"/>
+  <circle cx="140" cy="105" r="4" fill="#233a9e"/><circle cx="160" cy="65" r="4" fill="#233a9e"/>
+  <text x="100" y="168" text-anchor="middle" font-size="9.5" fill="#5b6478">High Bias, Low Variance</text>
+
+  <!-- Good fit -->
+  <text x="320" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f6b39">Good Fit</text>
+  <rect x="240" y="30" width="160" height="120" rx="10" fill="#e3f6e8" stroke="#a7ddb4"/>
+  <path d="M 255 130 Q 320 40 385 60" stroke="#1f6b39" stroke-width="2.5" fill="none"/>
+  <circle cx="265" cy="110" r="4" fill="#233a9e"/><circle cx="285" cy="70" r="4" fill="#233a9e"/>
+  <circle cx="310" cy="118" r="4" fill="#233a9e"/><circle cx="335" cy="82" r="4" fill="#233a9e"/>
+  <circle cx="360" cy="100" r="4" fill="#233a9e"/><circle cx="380" cy="63" r="4" fill="#233a9e"/>
+  <text x="320" y="168" text-anchor="middle" font-size="9.5" fill="#5b6478">Low Bias, Low Variance</text>
+
+  <!-- Overfitting -->
+  <text x="540" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6d1a">Overfitting</text>
+  <rect x="460" y="30" width="160" height="120" rx="10" fill="#fff6da" stroke="#f0d788"/>
+  <path d="M 475 118 Q 490 65 505 112 Q 520 68 535 115 Q 550 72 565 110 Q 580 66 605 60" stroke="#8a6d1a" stroke-width="2.5" fill="none"/>
+  <circle cx="475" cy="118" r="4" fill="#233a9e"/><circle cx="505" cy="112" r="4" fill="#233a9e"/>
+  <circle cx="535" cy="115" r="4" fill="#233a9e"/><circle cx="565" cy="110" r="4" fill="#233a9e"/>
+  <circle cx="605" cy="60" r="4" fill="#233a9e"/>
+  <text x="540" y="168" text-anchor="middle" font-size="9.5" fill="#5b6478">Low Bias, High Variance</text>
+</svg>
+</div>
+
+<h3 class="sub-heading">The Tradeoff</h3>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Bias kam karne ke liye model complex banate hain, lekin isse variance badh sakta hai (overfitting ka risk).</li>
+<li>Variance kam karne ke liye model simple banate hain, lekin isse bias badh sakta hai (underfitting ka risk).</li>
+<li>Goal hota hai ek "sweet spot" dhoondna jaha dono kam ho aur model naye data par bhi achhe se generalize kare.</li>
+</ul>
+</div>
+
+<div class="box mistake-box"><strong class="label">Common Mistake</strong>
+<ul><li>Bias aur Variance ko unrelated concepts mat samjho — dono ke beech tradeoff hota hai.</li>
+<li>High training accuracy ka matlab yeh nahi ki model achha hai — overfitting ho sakta hai.</li></ul>
+</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Bias-Variance question mein hamesha table (Underfit / Good Fit / Overfit) bana kar answer likhein.</div>
+
+</div>
+</details>
+</section>
+
+
+<div class="unit-banner">UNIT 2 — DATA PREPROCESSING</div>
+
+<section id="data-preprocessing">
+<details class="topic-card" open>
+<summary class="topic-title"><span>8. Data Preprocessing — Overview</span></summary>
+<div class="topic-body">
+<div class="box def-box"><strong class="label">Definition</strong>
+Data preprocessing is the process of transforming raw data into a clean and suitable form for machine learning.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Raw data usually directly model ko dene layak nahi hota.</li>
+<li>Usmein missing values, outliers, different scales aur categorical values ho sakti hain.</li>
+<li>Isliye model se pehle data ko clean aur prepare karte hain — achha preprocessing = achhi model accuracy.</li>
+</ul>
+</div>
+
+<div class="diagram">
+<div class="flow-chain">
+<div class="flow-step">Raw Data</div><div class="flow-arrow">↓</div>
+<div class="flow-step">Fix Data Quality Issues</div><div class="flow-arrow">↓</div>
+<div class="flow-step">Data Cleaning (Missing Values, Outliers)</div><div class="flow-arrow">↓</div>
+<div class="flow-step">Feature Scaling (Normalization / Standardization)</div><div class="flow-arrow">↓</div>
+<div class="flow-step">Encoding Categorical Variables</div><div class="flow-arrow">↓</div>
+<div class="flow-step">Clean, Model-Ready Data</div>
+</div>
+</div>
+</div>
+</details>
+</section>
+
+<section id="data-quality">
+<details class="topic-card" open>
+<summary class="topic-title"><span>9. Data Quality Issues</span></summary>
+<div class="topic-body">
+<p>Real-world data is rarely perfect. Common data quality issues must be identified before a model can be trained reliably.</p>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Problem</th><th>Samjho</th><th>Example</th><th>Solution</th></tr>
+<tr><td>Missing values</td><td>Kuch cells mein data hi nahi hota</td><td>Age column mein blank entries</td><td>Deletion / Imputation</td></tr>
+<tr><td>Duplicate records</td><td>Same row baar-baar repeat hoti hai</td><td>Ek customer 2 baar list mein</td><td>Duplicates detect karke remove karna</td></tr>
+<tr><td>Incorrect values</td><td>Galat/typo values entry ho jaati hain</td><td>Age = -5 ya 250</td><td>Validation rules laga kar theek/remove karna</td></tr>
+<tr><td>Inconsistent data</td><td>Same info alag-alag format mein</td><td>'Male'/'M'/'male' saath mein</td><td>Standardize karna (ek format)</td></tr>
+<tr><td>Outliers</td><td>Bahut zyada different values</td><td>Salary mein ek entry 100x zyada</td><td>IQR / Z-score se detect + treat</td></tr>
+<tr><td>Noise</td><td>Random errors/fluctuation</td><td>Sensor ki galat reading</td><td>Smoothing / filtering</td></tr>
+<tr><td>Different scales</td><td>Features ki range bahut alag</td><td>Age(0-100) vs Salary(0-2,00,000)</td><td>Normalization / Standardization</td></tr>
+<tr><td>Categorical data</td><td>Text/category form mein data</td><td>'Red','Blue','Green'</td><td>Label / One-Hot Encoding</td></tr>
+<tr><td>Data imbalance</td><td>Ek class dusri se bahut zyada</td><td>Fraud cases sirf 2% data</td><td>Resampling / class weights</td></tr>
+</table>
+</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Data Quality Issues ka answer table format mein likhein — Problem → Example → Solution — full marks milte hain.</div>
+</div>
+</details>
+</section>
+
+
+<section id="missing-values">
+<details class="topic-card" open>
+<summary class="topic-title"><span>10. Missing Values</span></summary>
+<div class="topic-body">
+
+<div class="box def-box"><strong class="label">Definition</strong>
+Missing values occur when no data value is stored for a variable in an observation, which can bias analysis and reduce model accuracy if not handled properly.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Kabhi kabhi data collection ke dauran kisi field mein value fill hi nahi hoti — usse missing value kehte hain.</li>
+<li>Agar ignore kar diya jaaye to model galat pattern seekh sakta hai ya error de sakta hai.</li>
+</ul>
+</div>
+
+<h3 class="sub-heading">Why It's a Problem</h3>
+<ul>
+<li>Model training mein error/crash aa sakta hai.</li>
+<li>Statistical calculations (mean, correlation) galat ho sakte hain.</li>
+<li>Model biased ya inaccurate predictions de sakta hai.</li>
+</ul>
+
+<h3 class="sub-heading">How to Identify</h3>
+<ul><li>Data summary/info command se null/NaN count dekha jaata hai; column-wise missing % nikala jaata hai.</li></ul>
+
+<h3 class="sub-heading">Methods to Handle</h3>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Method</th><th>Samjho</th><th>When to Use</th></tr>
+<tr><td>Deletion</td><td>Jis row/column mein missing value hai use hata dena</td><td>Jab missing values bahut kam hon</td></tr>
+<tr><td>Mean Imputation</td><td>Available values ke mean se fill karna</td><td>Numeric data, no extreme outliers</td></tr>
+<tr><td>Median Imputation</td><td>Median se fill karna</td><td>Numeric data with outliers</td></tr>
+<tr><td>Mode Imputation</td><td>Sabse zyada aane wali value se fill karna</td><td>Categorical data</td></tr>
+<tr><td>Forward/Backward Fill</td><td>Pichli/agli value se fill karna</td><td>Time-series data</td></tr>
+</table>
+</div>
+<div class="box important-box"><strong class="label">Kyun?</strong>
+Mean outliers ke prati sensitive hota hai, isliye jab data mein outliers hon to Median use karte hain. Categorical data mein mean/median possible nahi, isliye Mode use hota hai.</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Numerical example iske liye "Hard Numericals" section mein step-by-step solve kiya gaya hai — wahan zaroor dekhein.</div>
+
+</div>
+</details>
+</section>
+
+<section id="outliers">
+<details class="topic-card" open>
+<summary class="topic-title"><span>11. Outlier Detection</span></summary>
+<div class="topic-body">
+
+<div class="box def-box"><strong class="label">Definition</strong>
+An outlier is a data point that differs significantly from other observations in the dataset.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Outlier matlab wo value jo baaki sab values se bahut alag/door hoti hai.</li>
+<li>Ye data entry error, measurement error, ya genuinely rare event ki wajah se ho sakti hai.</li>
+</ul>
+</div>
+
+<h3 class="sub-heading">Causes</h3>
+<ul><li>Data entry mistakes (typing error)</li><li>Measurement/sensor errors</li><li>Genuine rare/extreme events</li></ul>
+<h3 class="sub-heading">Problems Caused</h3>
+<ul><li>Mean jaise statistics distort ho jaate hain</li><li>Model ki accuracy/training kharab ho sakti hai (especially distance-based algorithms)</li></ul>
+
+<h3 class="sub-heading">IQR Method (Interquartile Range)</h3>
+<ul>
+<li>Q1 = First Quartile (25th percentile)</li>
+<li>Q3 = Third Quartile (75th percentile)</li>
+</ul>
+<div class="formula-box" data-formula="IQR = Q3 - Q1">IQR = Q3 − Q1</div>
+<div class="formula-box" data-formula="Lower Bound = Q1 - 1.5 x IQR">Lower Bound = Q1 − 1.5 × IQR</div>
+<div class="formula-box" data-formula="Upper Bound = Q3 + 1.5 x IQR">Upper Bound = Q3 + 1.5 × IQR</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul><li>Jo bhi value Lower Bound se kam ya Upper Bound se zyada hogi, use outlier maana jaayega.</li></ul>
+</div>
+<div class="box important-box"><strong class="label">Kyun 1.5 × IQR?</strong>
+Ye ek statistically accepted standard hai jo normal variation aur genuine outliers ke beech achha balance banata hai — bahut strict bhi nahi, bahut loose bhi nahi.</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Poora solved IQR numerical "Hard Numericals" section mein step-by-step diya gaya hai — wahan practice karein.</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="feature-scaling">
+<details class="topic-card" open>
+<summary class="topic-title"><span>12. Feature Scaling</span></summary>
+<div class="topic-body">
+
+<p>Feature scaling is the process of adjusting the range of numeric features so that they are on a comparable scale, before feeding them to a machine learning model.</p>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+<ul>
+<li>Socho: Age ki range hai 20–60, lekin Salary ki range hai 20,000–2,00,000.</li>
+<li>Agar scaling nahi ki to Salary (bade numbers) ka model par zyada "influence" pad jaayega, chahe Age zyada important ho.</li>
+<li>Distance-based (KNN, K-Means) aur gradient-based algorithms is problem se sabse zyada affect hote hain.</li>
+</ul>
+</div>
+<div class="box important-box"><strong class="label">Kyun?</strong>
+Jin algorithms mein distance ya gradient calculate hoti hai, unme bade-range wale features chhote-range wale features ko "dominate" kar dete hain, jisse model galat seekh sakta hai.</div>
+
+<h3 class="sub-heading" id="normalization">Normalization (Min-Max Scaling)</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Normalization is a feature scaling technique that rescales data into a fixed range, typically 0 to 1, using the minimum and maximum values of the feature.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+Har value ko minimum aur maximum ke basis par 0 se 1 ke range mein le aate hain.</div>
+<div class="formula-box" data-formula="x' = (x - xmin) / (xmax - xmin)">x' = (x − xmin) / (xmax − xmin)</div>
+<ul><li><b>x</b> = original value</li><li><b>xmin</b> = feature ki minimum value</li><li><b>xmax</b> = feature ki maximum value</li><li><b>x'</b> = normalized (scaled) value</li></ul>
+
+<h3 class="sub-heading" id="standardization">Standardization (Z-score Scaling)</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Standardization is a feature scaling technique that transforms data to have a mean of 0 and a standard deviation of 1.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+Har value ko mean aur standard deviation ke basis par transform karte hain, taaki naya data mean=0 aur std dev=1 ke around ho.</div>
+<div class="formula-box" data-formula="z = (x - mu) / sigma">z = (x − μ) / σ</div>
+<ul><li><b>x</b> = original value</li><li><b>μ (mu)</b> = feature ka mean (average)</li><li><b>σ (sigma)</b> = feature ka standard deviation</li></ul>
+
+<h3 class="sub-heading">Normalization vs Standardization</h3>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Normalization</th><th>Standardization</th></tr>
+<tr><td>Min-Max scaling</td><td>Z-score scaling</td></tr>
+<tr><td>Range usually 0 to 1</td><td>Mean becomes 0, Std Dev becomes 1</td></tr>
+<tr><td>Uses min and max values</td><td>Uses mean and standard deviation</td></tr>
+<tr><td>x' = (x−xmin)/(xmax−xmin)</td><td>z = (x−μ)/σ</td></tr>
+<tr><td>Sensitive to outliers</td><td>Comparatively less sensitive to outliers</td></tr>
+<tr><td>Useful for fixed range needs (images, neural nets)</td><td>Useful when data ~normal or algorithm is distance/gradient based</td></tr>
+</table>
+</div>
+<div class="box mistake-box"><strong class="label">Common Mistake</strong>
+<ul><li>Dono ko same mat samajhna — Normalization mein min/max, Standardization mein mean/std deviation use hota hai.</li>
+<li>Normalization ka range fixed (0 to 1) hota hai, Standardization ka range fixed nahi hota.</li></ul>
+</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Outliers hon to Standardization; fixed range chahiye (jaise image pixels) to Normalization use karein. Solved numericals "Hard Numericals" section mein hain.</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="categorical">
+<details class="topic-card" open>
+<summary class="topic-title"><span>13. Encoding Categorical Variables</span></summary>
+<div class="topic-body">
+
+<div class="box def-box"><strong class="label">Definition</strong>
+Categorical variables represent groups or categories rather than numerical quantities.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+Jaise Gender, City, Color, Department etc. Ye directly numerical form mein nahi hote, isliye model ko dene se pehle inhe encode karna padta hai — models mostly numbers par kaam karte hain.</div>
+
+<h3 class="sub-heading" id="label-encoding">Label Encoding</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+Label encoding is a technique that assigns a unique integer value to each category of a categorical variable.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+Har category ko ek number assign kar dete hain — jaise Red ko 0, Blue ko 1, Green ko 2.</div>
+<div class="table-wrap"><table class="data-table"><tr><th>Category</th><th>Encoded Value</th></tr><tr><td>Red</td><td>0</td></tr><tr><td>Blue</td><td>1</td></tr><tr><td>Green</td><td>2</td></tr></table></div>
+<p><b>When Appropriate:</b> Jab categories mein natural order ho (ordinal) — jaise Low=0, Medium=1, High=2.</p>
+<div class="box mistake-box"><strong class="label">Problem — Artificial Ordering</strong>
+Nominal (non-ordered) categories par label encoding use karne se model galat assume kar sakta hai ki Green &gt; Blue &gt; Red, jabki color ke beech koi order hota hi nahi — isse accuracy kharab ho sakti hai.</div>
+
+<h3 class="sub-heading" id="one-hot">One-Hot Encoding</h3>
+<div class="box def-box"><strong class="label">Definition</strong>
+One-hot encoding is a technique that converts each category into a new binary column, marking presence (1) or absence (0) of that category.</div>
+<div class="box samjho-box"><strong class="label">Samjho</strong>
+Har category ke liye ek alag naya column bana dete hain, aur us column mein 1 daalte hain agar wo category hai, warna 0.</div>
+<div class="table-wrap"><table class="data-table"><tr><th>Red</th><th>Blue</th><th>Green</th></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+<div class="diagram">
+<svg viewBox="0 0 480 130" class="svg-diagram" xmlns="http://www.w3.org/2000/svg">
+ <text x="60" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#233a9e">Color</text>
+ <rect x="20" y="30" width="80" height="26" fill="#eef1fd" stroke="#3457d5"/><text x="60" y="47" text-anchor="middle" font-size="10">Red</text>
+ <rect x="20" y="60" width="80" height="26" fill="#eef1fd" stroke="#3457d5"/><text x="60" y="77" text-anchor="middle" font-size="10">Blue</text>
+ <rect x="20" y="90" width="80" height="26" fill="#eef1fd" stroke="#3457d5"/><text x="60" y="107" text-anchor="middle" font-size="10">Green</text>
+ <text x="150" y="70" font-size="16" fill="#5b6478">→</text>
+ <text x="290" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#1f6b39">Red | Blue | Green</text>
+ <rect x="190" y="30" width="200" height="26" fill="#e3f6e8" stroke="#a7ddb4"/><text x="290" y="47" text-anchor="middle" font-size="10">1 &#160;&#160;&#160; 0 &#160;&#160;&#160; 0</text>
+ <rect x="190" y="60" width="200" height="26" fill="#e3f6e8" stroke="#a7ddb4"/><text x="290" y="77" text-anchor="middle" font-size="10">0 &#160;&#160;&#160; 1 &#160;&#160;&#160; 0</text>
+ <rect x="190" y="90" width="200" height="26" fill="#e3f6e8" stroke="#a7ddb4"/><text x="290" y="107" text-anchor="middle" font-size="10">0 &#160;&#160;&#160; 0 &#160;&#160;&#160; 1</text>
+</svg>
+</div>
+<div class="box important-box"><strong class="label">Kyun?</strong>
+One-hot encoding mein har category independent binary column hoti hai, isliye kisi bhi category ko dusri se bada/chhota nahi dikhaya jaata — isse artificial ordering ka problem avoid ho jaata hai.</div>
+
+<h3 class="sub-heading">Label vs One-Hot Encoding</h3>
+<div class="table-wrap">
+<table class="data-table">
+<tr><th>Label Encoding</th><th>One-Hot Encoding</th></tr>
+<tr><td>Ek column, integer values assign hoti hain</td><td>Multiple binary columns bante hain</td></tr>
+<tr><td>Artificial order create kar sakta hai</td><td>Koi order create nahi hota</td></tr>
+<tr><td>Ordinal data ke liye best</td><td>Nominal (no-order) data ke liye best</td></tr>
+<tr><td>Kam memory/columns lagte hain</td><td>Zyada categories hon to columns badh jaate hain</td></tr>
+</table>
+</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>
+Ordinal data (order matters) → Label Encoding; Nominal data (no order) → One-Hot Encoding.</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="hard-numericals">
+<details class="topic-card" open>
+<summary class="topic-title"><span>14. Hard Numericals — Fully Solved</span></summary>
+<div class="topic-body">
+<p>Yahan Unit 1 &amp; Unit 2 ke sabhi important numericals step-by-step Hinglish mein solve kiye gaye hain. Har numerical mein: Question → Given → Steps → Final Answer → Exam Tip.</p>
+
+<!-- 1. MISSING VALUE -->
+<div class="hard-numerical" id="hn-missing">
+<div class="hn-title">1. Missing Value — Mean Imputation</div>
+<div class="box example-box"><strong class="label">Question</strong>Given data: 10, 12, 15, ?, 18. Find the missing value using Mean Imputation.</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Given</div>Available values = 10, 12, 15, 18. Missing value = ? (isse fill karna hai).</div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Formula Likho</div>
+<div class="formula-box" data-formula="Mean = Sum / Count">Mean = (Sum of available values) / (Count of available values)</div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Substitute Karo</div>Sum = 10+12+15+18 = 55. Count = 4.
+<div class="formula-box" data-formula="Mean = 55/4 = 13.75">Mean = 55 / 4 = 13.75</div></div>
+<div class="step"><div class="step-title"><span class="step-num">4</span>Fill Karo</div>Missing value ko fill karne ke liye available values ka mean calculate kiya, aur "?" ki jagah 13.75 rakh diya. Final data: 10, 12, 15, <b>13.75</b>, 18.</div>
+<div class="final-answer">Final Answer: Missing value = 13.75</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Numerical mein hamesha Formula → Substitution → Calculation → Final Answer format follow karein.</div>
+</div>
+
+<!-- 2. IQR -->
+<div class="hard-numerical" id="hn-iqr">
+<div class="hn-title">2. IQR Outlier Detection</div>
+<div class="box example-box"><strong class="label">Question</strong>Data: 12, 15, 14, 10, 100, 13, 11, 16, 14, 15. Detect outliers using the IQR method.</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Sort Data (Ascending)</div>
+Quartiles nikalne ke liye pehle data ko chhote se bade order mein arrange karna zaroori hai, warna Q1/Q3 ki position galat aa jaayegi.
+<div class="formula-box" data-formula="10,11,12,13,14,14,15,15,16,100">10, 11, 12, 13, 14, 14, 15, 15, 16, 100 &nbsp;(n=10)</div></div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Find Q1</div>Q1 = lower half (pehle 5 values: 10,11,12,13,14) ka median.
+<div class="formula-box" data-formula="Q1 = 12">Q1 = 12</div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Find Q3</div>Q3 = upper half (aakhri 5 values: 14,15,15,16,100) ka median.
+<div class="formula-box" data-formula="Q3 = 15">Q3 = 15</div></div>
+<div class="step"><div class="step-title"><span class="step-num">4</span>Calculate IQR</div>
+<div class="formula-box" data-formula="IQR = 15-12 = 3">IQR = Q3 − Q1 = 15 − 12 = 3</div></div>
+<div class="step"><div class="step-title"><span class="step-num">5</span>Lower Bound</div>
+<div class="formula-box" data-formula="Lower = 12 - 1.5(3) = 7.5">Lower Bound = 12 − 1.5×3 = 12 − 4.5 = 7.5</div></div>
+<div class="step"><div class="step-title"><span class="step-num">6</span>Upper Bound</div>
+<div class="formula-box" data-formula="Upper = 15 + 1.5(3) = 19.5">Upper Bound = 15 + 1.5×3 = 15 + 4.5 = 19.5</div></div>
+<div class="step"><div class="step-title"><span class="step-num">7</span>Identify Outliers</div>Ab dekhte hain kaunsi value 7.5 se kam ya 19.5 se zyada hai. Sirf <b>100</b> hai jo 19.5 se bahut zyada hai — baaki sab values 7.5 aur 19.5 ke beech mein hain.</div>
+<div class="final-answer">Final Answer: 100 ek outlier hai (100 &gt; 19.5). Baaki koi value outlier nahi.</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Har step (Sort → Q1 → Q3 → IQR → Bounds → Outliers) alag se dikhana chahiye — step-marking milti hai.</div>
+</div>
+
+<!-- 3. NORMALIZATION -->
+<div class="hard-numerical" id="hn-norm">
+<div class="hn-title">3. Normalization (Min-Max Scaling)</div>
+<div class="box example-box"><strong class="label">Question</strong>Given: x = 40, xmin = 20, xmax = 60. Find the normalized value.</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Given</div>Yahan x = 40 hai, xmin = 20 aur xmax = 60 diya hai.</div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Formula Likho</div>
+<div class="formula-box" data-formula="x' = (x - xmin)/(xmax - xmin)">x' = (x − xmin) / (xmax − xmin)</div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Substitute Karo</div>
+<div class="formula-box" data-formula="x' = (40-20)/(60-20)">x' = (40 − 20) / (60 − 20)</div></div>
+<div class="step"><div class="step-title"><span class="step-num">4</span>Calculate Karo</div>
+<div class="formula-box" data-formula="x' = 20/40 = 0.5">x' = 20 / 40 = 0.5</div>
+Iska matlab 40 ki value, 20-60 ke range mein 0 se 1 ke scale par 0.5 par aati hai — yani range ke exactly beech mein.</div>
+<div class="final-answer">Final Answer: x' = 0.5</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Normalization ka result hamesha 0 aur 1 ke beech aana chahiye — agar nahi aaya to calculation dobara check karein.</div>
+</div>
+
+<!-- 4. STANDARDIZATION -->
+<div class="hard-numerical" id="hn-std">
+<div class="hn-title">4. Standardization (Z-score)</div>
+<div class="box example-box"><strong class="label">Question</strong>Given: x = 70, μ = 50, σ = 10. Find the z-score.</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Given</div>Yahan x = 70 hai, mean μ = 50 aur standard deviation σ = 10 diya hai.</div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Formula Likho</div>
+<div class="formula-box" data-formula="z = (x - mu)/sigma">z = (x − μ) / σ</div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Substitute Karo</div>
+<div class="formula-box" data-formula="z = (70-50)/10">z = (70 − 50) / 10</div></div>
+<div class="step"><div class="step-title"><span class="step-num">4</span>Calculate Karo</div>
+<div class="formula-box" data-formula="z = 20/10 = 2">z = 20 / 10 = 2</div>
+z = 2 ka matlab hai ki x = 70, mean se 2 standard deviations upar hai. Positive z-score matlab value mean se zyada; negative matlab mean se kam.</div>
+<div class="final-answer">Final Answer: z = 2</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Standardization ka result 0 aur 1 ke beech hona zaroori nahi — ye Normalization se bada difference hai.</div>
+</div>
+
+<!-- 5. LABEL ENCODING -->
+<div class="hard-numerical" id="hn-label">
+<div class="hn-title">5. Label Encoding</div>
+<div class="box example-box"><strong class="label">Question</strong>A "Size" column has categories: Small, Medium, Large. Apply Label Encoding (ordinal — order exists).</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Given</div>Categories: Small, Medium, Large — inme natural order hai (Small &lt; Medium &lt; Large), isliye label encoding appropriate hai.</div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Assign Integers (order ke hisaab se)</div>
+<div class="table-wrap"><table class="data-table"><tr><th>Category</th><th>Encoded Value</th></tr><tr><td>Small</td><td>0</td></tr><tr><td>Medium</td><td>1</td></tr><tr><td>Large</td><td>2</td></tr></table></div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Why This Works</div>Yahan order meaningful hai (Small &lt; Medium &lt; Large), isliye 0&lt;1&lt;2 assign karna model ke liye sahi/logical hai — koi artificial order create nahi ho raha.</div>
+<div class="final-answer">Final Answer: Small=0, Medium=1, Large=2</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Agar question mein "ordinal" data (order wala) diya ho, to Label Encoding hi sahi choice hai — ye common exam trap hai.</div>
+</div>
+
+<!-- 6. ONE-HOT ENCODING -->
+<div class="hard-numerical" id="hn-onehot">
+<div class="hn-title">6. One-Hot Encoding</div>
+<div class="box example-box"><strong class="label">Question</strong>A "City" column has categories: Delhi, Mumbai, Jaipur (nominal — no order). Apply One-Hot Encoding.</div>
+<div class="step"><div class="step-title"><span class="step-num">1</span>Given</div>Categories: Delhi, Mumbai, Jaipur — koi natural order nahi hai (nominal data), isliye Label Encoding use karna galat hoga.</div>
+<div class="step"><div class="step-title"><span class="step-num">2</span>Ek Binary Column Per Category Banao</div>
+<div class="table-wrap"><table class="data-table"><tr><th>City</th><th>Delhi</th><th>Mumbai</th><th>Jaipur</th></tr>
+<tr><td>Delhi</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Mumbai</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>Jaipur</td><td>0</td><td>0</td><td>1</td></tr></table></div></div>
+<div class="step"><div class="step-title"><span class="step-num">3</span>Why This Works</div>Har city ka apna independent binary column hai, isliye koi bhi city dusri se "bada/chhota" nahi dikh rahi — artificial ordering ka problem avoid ho gaya.</div>
+<div class="final-answer">Final Answer: 3 categories → 3 binary columns (Delhi, Mumbai, Jaipur)</div>
+<div class="box tip-box"><strong class="label">Exam Tip</strong>Nominal data (no order) → hamesha One-Hot Encoding use karein, Label Encoding nahi.</div>
+</div>
+
+</div>
+</details>
+</section>
+
+
+<section id="revision">
+<details class="topic-card" open>
+<summary class="topic-title"><span>15. One-Day Revision Sheet</span></summary>
+<div class="topic-body">
+
+<h3 class="sub-heading">Key Definitions (One-Liners)</h3>
+<ul>
+<li><b>Machine Learning</b> — Enables computers to learn from data &amp; predict without explicit programming.</li>
+<li><b>Feature</b> — Input variable used by the model. <b>Label</b> — correct output given in training data.</li>
+<li><b>Supervised Learning</b> — Learns from labeled data. <b>Unsupervised</b> — finds patterns in unlabeled data. <b>Reinforcement</b> — learns via reward/penalty.</li>
+<li><b>Bias</b> — Error from oversimplified assumptions (→ Underfitting). <b>Variance</b> — Error from sensitivity to training data (→ Overfitting).</li>
+<li><b>Outlier</b> — Data point very different from the rest.</li>
+<li><b>Normalization</b> — Rescales to fixed range (0-1) using min/max. <b>Standardization</b> — Rescales to mean=0, std=1 using μ,σ.</li>
+<li><b>Label Encoding</b> — Integer per category. <b>One-Hot Encoding</b> — Binary column per category.</li>
+</ul>
+
+<h3 class="sub-heading">Important Formulas</h3>
+<div class="formula-box">Mean = (Sum of values) / (Count of values)</div>
+<div class="formula-box">IQR = Q3 − Q1</div>
+<div class="formula-box">Lower Bound = Q1 − 1.5 × IQR &nbsp;|&nbsp; Upper Bound = Q3 + 1.5 × IQR</div>
+<div class="formula-box">Normalization: x' = (x − xmin) / (xmax − xmin)</div>
+<div class="formula-box">Standardization: z = (x − μ) / σ</div>
+
+<h3 class="sub-heading">Types of ML — Quick Table</h3>
+<div class="table-wrap"><table class="data-table">
+<tr><th>Type</th><th>Data</th><th>Goal</th><th>Example</th></tr>
+<tr><td>Supervised</td><td>Labeled</td><td>Predict output</td><td>House price</td></tr>
+<tr><td>Unsupervised</td><td>Unlabeled</td><td>Find patterns</td><td>Customer segmentation</td></tr>
+<tr><td>Reinforcement</td><td>Reward/Penalty</td><td>Maximize reward</td><td>Game-playing AI</td></tr>
+</table></div>
+
+<h3 class="sub-heading">ML Process Flow (Order)</h3>
+<p>Define Problem → Collect Data → Explore → Clean → Preprocess → Feature Engineering → Split → Select Model → Train → Evaluate → Tune → Deploy → Monitor</p>
+
+<h3 class="sub-heading">Bias vs Variance — Quick Table</h3>
+<div class="table-wrap"><table class="data-table">
+<tr><th>Situation</th><th>Bias</th><th>Variance</th><th>Result</th></tr>
+<tr><td>Model too simple</td><td>High</td><td>Low</td><td>Underfitting</td></tr>
+<tr><td>Model too complex</td><td>Low</td><td>High</td><td>Overfitting</td></tr>
+<tr><td>Model balanced</td><td>Low</td><td>Low</td><td>Good Generalization</td></tr>
+</table></div>
+
+<h3 class="sub-heading">Missing Value Methods</h3>
+<ul><li>Deletion — remove row/column</li><li>Mean — numeric, no outliers</li><li>Median — numeric, with outliers</li><li>Mode — categorical data</li><li>Forward/Backward Fill — time-series</li></ul>
+
+<h3 class="sub-heading">Outlier Detection — IQR Steps</h3>
+<ol><li>Sort data ascending</li><li>Find Q1 (median of lower half)</li><li>Find Q3 (median of upper half)</li><li>IQR = Q3−Q1</li><li>Bounds = Q1−1.5×IQR, Q3+1.5×IQR</li><li>Values outside bounds = Outliers</li></ol>
+
+<h3 class="sub-heading">Normalization vs Standardization</h3>
+<div class="table-wrap"><table class="data-table">
+<tr><th>Normalization</th><th>Standardization</th></tr>
+<tr><td>Min-Max, range 0-1</td><td>Z-score, mean=0, std=1</td></tr>
+<tr><td>Uses min &amp; max</td><td>Uses mean (μ) &amp; std dev (σ)</td></tr>
+<tr><td>Sensitive to outliers</td><td>Less sensitive to outliers</td></tr>
+</table></div>
+
+<h3 class="sub-heading">Encoding Methods</h3>
+<ul><li>Label Encoding → integers per category → good for <b>ordinal</b> data</li><li>One-Hot Encoding → binary columns per category → good for <b>nominal</b> data</li></ul>
+
+<h3 class="sub-heading">Common Exam Mistakes to Avoid</h3>
+<ul>
+<li>Normalization aur Standardization ko confuse karna</li>
+<li>Bias aur Variance ko unrelated concepts samajhna</li>
+<li>IQR numerical mein data sort karna bhool jaana</li>
+<li>Label Encoding ko nominal (no-order) data par galat use kar dena</li>
+<li>Numerical mein direct answer likh dena bina formula/steps dikhaye</li>
+</ul>
+
+</div>
+</details>
+</section>
+
+<section id="exam-questions">
+<details class="topic-card" open>
+<summary class="topic-title"><span>16. Important Exam Questions</span></summary>
+<div class="topic-body">
+
+<div class="q-group">
+<h4>2-Mark Questions</h4>
+<ol>
+<li>Define Machine Learning.</li>
+<li>What is a feature and a label?</li>
+<li>Define Bias and Variance.</li>
+<li>What is an outlier?</li>
+<li>Define Normalization and Standardization.</li>
+<li>What is Label Encoding?</li>
+<li>What is One-Hot Encoding?</li>
+<li>What is Data Preprocessing?</li>
+</ol>
+</div>
+
+<div class="q-group">
+<h4>5-Mark Questions</h4>
+<ol>
+<li>Differentiate between Traditional Programming and Machine Learning with an example.</li>
+<li>Differentiate between Supervised and Unsupervised Learning.</li>
+<li>Explain Reinforcement Learning using agent, environment, action, and reward.</li>
+<li>List and explain any five applications of Machine Learning.</li>
+<li>Explain any five challenges faced in Machine Learning.</li>
+<li>Explain the relationship between Bias, Variance, Underfitting, and Overfitting.</li>
+<li>Explain different data quality issues found in raw datasets.</li>
+<li>Differentiate between Label Encoding and One-Hot Encoding.</li>
+</ol>
+</div>
+
+<div class="q-group">
+<h4>10-Mark Questions</h4>
+<ol>
+<li>Explain the types of Machine Learning in detail with examples and a comparison table.</li>
+<li>Describe the complete Machine Learning process flow with a diagram, explaining each step.</li>
+<li>Explain the Bias-Variance Tradeoff in detail with diagrams and a comparison table.</li>
+<li>What are missing values? Explain all methods to handle them with examples.</li>
+<li>Explain the IQR method for outlier detection with a complete numerical example.</li>
+<li>Explain Feature Scaling. Differentiate Normalization and Standardization with numericals.</li>
+</ol>
+</div>
+
+<div class="q-group">
+<h4>Numerical Questions</h4>
+<ol>
+<li>Given a dataset with a missing value, calculate it using Mean Imputation.</li>
+<li>Given a set of numbers, detect outliers using the IQR method (show all steps).</li>
+<li>Given x, xmin, and xmax, calculate the normalized value of x.</li>
+<li>Given x, mean (μ), and standard deviation (σ), calculate the z-score.</li>
+<li>Given an ordinal categorical column, show its Label Encoding.</li>
+<li>Given a nominal categorical column, show its One-Hot Encoding.</li>
+</ol>
+</div>
+
+<div class="box important-box"><strong class="label">All the Best!</strong>
+Revise the formulas and the IQR / Normalization / Standardization numericals one last time before going in.</div>
+
+</div>
+</details>
+</section>
+
+    <footer class="site-footer">
+      Machine Learning — Unit 1 &amp; Unit 2 Exam Notes · Built for quick revision and exam-ready answers.
+    </footer>
+  </main>
+</div>
+
+<button class="back-top" id="backTop" title="Back to top">↑</button>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { theme: "light", sidebarOpen: false };
+
+  /* ---------- THEME TOGGLE (in-memory only) ---------- */
+  var themeBtn = document.getElementById("themeToggle");
+  function applyTheme(t){
+    state.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    if(themeBtn) themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+  }
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+    });
+  }
+
+  /* ---------- MOBILE SIDEBAR ---------- */
+  var hamburger = document.getElementById("hamburger");
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  function setSidebar(open){
+    state.sidebarOpen = open;
+    sidebar.classList.toggle("open", open);
+    overlay.classList.toggle("show", open);
+  }
+  if(hamburger){ hamburger.addEventListener("click", function(){ setSidebar(!state.sidebarOpen); }); }
+  if(overlay){ overlay.addEventListener("click", function(){ setSidebar(false); }); }
+  document.querySelectorAll("#sidebar nav a").forEach(function(a){
+    a.addEventListener("click", function(){ if(window.innerWidth <= 900) setSidebar(false); });
+  });
+
+  /* ---------- PROGRESS BAR ---------- */
+  var progressFill = document.getElementById("progressFill");
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    if(progressFill) progressFill.style.width = pct + "%";
+  }
+
+  /* ---------- BACK TO TOP ---------- */
+  var backTop = document.getElementById("backTop");
+  function updateBackTop(){
+    if(!backTop) return;
+    backTop.classList.toggle("show", window.scrollY > 500);
+  }
+  if(backTop){
+    backTop.addEventListener("click", function(){
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------- SCROLLSPY ---------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("#sidebar nav a"));
+  function linkFor(id){ return navLinks.find(function(a){ return a.getAttribute("href") === "#" + id; }); }
+
+  if("IntersectionObserver" in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = linkFor(entry.target.id);
+        if(!link) return;
+        if(entry.isIntersecting){
+          navLinks.forEach(function(l){ l.classList.remove("active"); });
+          link.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
+    sections.forEach(function(s){ observer.observe(s); });
+  }
+
+  window.addEventListener("scroll", function(){
+    updateProgress();
+    updateBackTop();
+  }, { passive: true });
+  updateProgress();
+  updateBackTop();
+
+  /* ---------- COPY BUTTONS ---------- */
+  document.querySelectorAll(".formula-box").forEach(function(box){
+    var btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function(){
+      var text = box.getAttribute("data-formula") || box.textContent;
+      text = text.replace(/Copy\s*$/, "").trim();
+      if(navigator.clipboard){
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent = "Copied!";
+          setTimeout(function(){ btn.textContent = "Copy"; }, 1400);
+        });
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---------- SEARCH ---------- */
+  var searchInput = document.getElementById("searchInput");
+  var searchCount = document.getElementById("searchCount");
+  var searchNav = document.getElementById("searchNav");
+  var prevBtn = document.getElementById("searchPrev");
+  var nextBtn = document.getElementById("searchNext");
+  var mainContent = document.getElementById("mainContent");
+  var hits = [];
+  var hitIndex = -1;
+
+  function clearHighlights(){
+    document.querySelectorAll("mark.search-hit").forEach(function(m){
+      var parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+    hits = [];
+    hitIndex = -1;
+  }
+
+  function highlightMatches(query){
+    clearHighlights();
+    if(!query || query.length < 2) return;
+    var lower = query.toLowerCase();
+    var walker = document.createTreeWalker(mainContent, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        if(!node.nodeValue.toLowerCase().includes(lower)) return NodeFilter.FILTER_REJECT;
+        if(node.parentNode.closest("script,style")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var textNodes = [];
+    var n;
+    while((n = walker.nextNode())) textNodes.push(n);
+
+    textNodes.forEach(function(node){
+      var text = node.nodeValue;
+      var lowerText = text.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var lastIndex = 0;
+      var idx;
+      while((idx = lowerText.indexOf(lower, lastIndex)) !== -1){
+        frag.appendChild(document.createTextNode(text.slice(lastIndex, idx)));
+        var mark = document.createElement("mark");
+        mark.className = "search-hit";
+        mark.textContent = text.slice(idx, idx + query.length);
+        frag.appendChild(mark);
+        hits.push(mark);
+        lastIndex = idx + query.length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+      node.parentNode.replaceChild(frag, node);
+    });
+
+    if(hits.length){
+      searchCount.style.display = "inline-block";
+      searchCount.textContent = "1/" + hits.length;
+      searchNav.style.display = "flex";
+      goToHit(0);
+    } else {
+      searchCount.style.display = "inline-block";
+      searchCount.textContent = "0 results";
+      searchNav.style.display = "none";
+    }
+  }
+
+  function goToHit(i){
+    if(!hits.length) return;
+    if(hitIndex >= 0 && hits[hitIndex]) hits[hitIndex].classList.remove("current");
+    hitIndex = (i + hits.length) % hits.length;
+    var el = hits[hitIndex];
+    el.classList.add("current");
+    var details = el.closest("details");
+    if(details && !details.open) details.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    searchCount.textContent = (hitIndex + 1) + "/" + hits.length;
+  }
+
+  if(searchInput){
+    var debounceTimer;
+    searchInput.addEventListener("input", function(){
+      clearTimeout(debounceTimer);
+      var val = searchInput.value.trim();
+      debounceTimer = setTimeout(function(){ highlightMatches(val); }, 250);
+    });
+    searchInput.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); goToHit(hitIndex + 1); }
+    });
+  }
+  if(nextBtn) nextBtn.addEventListener("click", function(){ goToHit(hitIndex + 1); });
+  if(prevBtn) prevBtn.addEventListener("click", function(){ goToHit(hitIndex - 1); });
+
+  /* ---------- SMOOTH SCROLL OFFSET FIX (fixed header) ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener("click", function(e){
+      var id = a.getAttribute("href").slice(1);
+      var target = document.getElementById(id);
+      if(!target) return;
+      e.preventDefault();
+      var details = target.closest("details");
+      if(details && !details.open) details.open = true;
+      var y = target.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: y, behavior: "smooth" });
+      history.replaceState(null, "", "#" + id);
+    });
+  });
+
+  applyTheme("light");
+})();
+
+</script>
+</body>
+</html>

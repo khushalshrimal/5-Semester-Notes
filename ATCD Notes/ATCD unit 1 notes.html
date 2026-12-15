@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automata Theory & Compiler Design — Engineering Notes</title>
+<style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+</style>
+</head>
+<body>
+<div id="progressBar"></div>
+<header>
+  <div class="brand">ATCD Notes<small>Automata & Compilers</small></div>
+  <nav class="topnav">
+    <a href="#cover">Home</a>
+    <a href="#syllabus">Syllabus</a>
+    <a href="#alphabets">Notes</a>
+    <a href="#dfa">Examples</a>
+    <a href="#exammaster">Numericals</a>
+    <a href="#exammaster">Exam Qs</a>
+    <a href="#revision">Revision</a>
+  </nav>
+  <input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)">
+  <div id="searchResults"></div>
+  <button id="themeToggle" onclick="toggleTheme()">🌙</button>
+</header>
+<div class="wrap">
+<aside id="sidebar">
+  <div class="unit-label">Start</div>
+  <a href="#cover">Cover</a>
+  <a href="#syllabus">Syllabus</a>
+  <div class="unit-label">Unit 1 · Automata</div>
+  <a href="#alphabets">1. Alphabets</a>
+  <a href="#strings">2. Strings</a>
+  <a href="#kleene">3. Kleene Closure</a>
+  <a href="#languages">4. Languages</a>
+  <a href="#dfa">5. DFA</a>
+  <a href="#nfa">6. NFA</a>
+  <a href="#equivalence">7. DFA ≡ NFA</a>
+  <a href="#regex">8. Regular Expressions</a>
+  <a href="#retofa">9. RE → FA</a>
+  <a href="#fatore">10. FA → RE</a>
+  <div class="unit-label">Unit 2 · Compilers</div>
+  <a href="#translators">11. Translators</a>
+  <a href="#compvsint">12. Compiler vs Interpreter</a>
+  <a href="#phases">13. Phases of Compilation</a>
+  <a href="#lexical">14. Lexical Analysis</a>
+  <a href="#tokens">15. Tokens/Lexemes/Patterns</a>
+  <a href="#buffering">16. Input Buffering</a>
+  <a href="#errors">17. Error Handling</a>
+  <a href="#bootstrapping">18. Bootstrapping</a>
+  <div class="unit-label">Exam Prep</div>
+  <a href="#exammaster">Exam Master Section</a>
+  <a href="#answerkey">Answer Key</a>
+  <a href="#revision">One-Day Revision</a>
+</aside>
+<main>
+
+<section class="topic" id="cover">
+  <div class="cover">
+    <div class="sub">Concepts • Hinglish Explanations • Hard Examples • Numericals • Visuals • Exam Preparation</div>
+    <h1>AUTOMATA THEORY &amp; COMPILER DESIGN</h1>
+    <div class="sub" style="color:var(--text-dim); font-weight:400;">Complete Engineering 2nd Year Notes</div>
+    <div class="unitpills">
+      <span>Unit 1 — Automata Foundations (10 topics)</span>
+      <span>Unit 2 — Compiler Basics (8 topics)</span>
+    </div>
+    <p style="max-width:600px;margin:22px auto 0;color:var(--text-dim);font-family:var(--sans);font-size:13.5px;">
+      Har topic English + Hinglish dono me samjhaya gaya hai, saath me hard-level solved problems, diagrams aur exam tips ke saath. Sidebar se kisi bhi topic par seedha jump kar sakte ho.
+    </p>
+  </div>
+</section>
+
+<section class="topic" id="syllabus">
+  <div class="topic-head"><span class="icon">📘</span><h2>Syllabus Overview</h2></div>
+  <div class="card">
+    <h3>Unit 1 — Automata Theory Foundations</h3>
+    <ul class="keypoints">
+      <li>Alphabets, Strings, Kleene Closure/Star, Languages</li>
+      <li>Deterministic Finite Automata (DFA)</li>
+      <li>Non-Deterministic Finite Automata (NFA)</li>
+      <li>Equivalence of DFA and NFA</li>
+      <li>Regular Expressions</li>
+      <li>Conversion: RE → FA and FA → RE</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Unit 2 — Compiler Basics</h3>
+    <ul class="keypoints">
+      <li>Translators, Compiler vs Interpreter</li>
+      <li>Phases of Compilation</li>
+      <li>Lexical Analysis, Tokens/Lexemes/Patterns</li>
+      <li>Input Buffering</li>
+      <li>Error Handling</li>
+      <li>Bootstrapping</li>
+    </ul>
+  </div>
+  <div class="callout intuition"><b>💡 Kaise padhein:</b> Pehle definition + intuition padho, phir key points yaad karo, phir hard examples khud solve karne ki koshish karo before opening the solution box. Yahi exam me sabse zyada kaam aata hai.</div>
+</section>
+
+<section class="topic" id="alphabets">
+  <div class="topic-head"><span class="icon">🔤</span><h2>1. Alphabets</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>An <b>alphabet</b> is a finite, non-empty set of symbols. It is usually denoted by the Greek letter <b>Σ (sigma)</b>. Every symbol in the alphabet is atomic — it cannot be broken further for the purpose of the language being defined.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Alphabet symbols ka ek finite set hota hai. In symbols ko use karke hum strings banate hain. For example, agar Σ = {0,1}, to binary strings isi alphabet ke symbols se banengi. Alphabet khud koi string nahi hota — ye sirf "building blocks" hain.</p>
+  </div>
+  <div class="formula">Σ = {a, b, c, ...}</div>
+  <div class="card">
+    <h3>Intuition</h3>
+    <p>Think of an alphabet like a box of Lego pieces of fixed shapes. You cannot create a new shape mid-way — you can only combine the pieces you already have. Σ = {0,1} gives you binary strings; Σ = {a,b,...,z} gives you strings over English letters.</p>
+    <div class="callout intuition"><b>🎯 Important:</b> Alphabet is always <b>finite</b> and <b>non-empty</b>. An "infinite alphabet" or "empty alphabet" is not a valid alphabet in automata theory.</div>
+    <h3 style="margin-top:14px;">Key Points</h3>
+    <ul class="keypoints">
+      <li>Denoted Σ (sigma); individual symbol usually lowercase like a, b, 0, 1.</li>
+      <li>Must be finite — cannot have infinitely many symbols.</li>
+      <li>Must be non-empty — Σ = {} is not allowed as an alphabet.</li>
+      <li>Examples: Σ = {0,1} (binary), Σ = {a,b} , Σ = {A,B,...,Z,0-9} (ASCII-like).</li>
+      <li>Symbols themselves have no internal structure inside the theory.</li>
+      <li>Different problems can use different alphabets — always check what Σ is before solving.</li>
+    </ul>
+    <h3 style="margin-top:14px;">Example</h3>
+    <p>Σ = {0, 1} — the binary alphabet. Any binary number, like 1011, is built only from these two symbols.</p>
+  </div>
+
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — Alphabet size and string counting <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> If Σ has 4 symbols, how many distinct strings of length exactly 3 can be formed? Also find how many strings of length ≤ 3 exist (including ε).</p>
+      <p><b>Approach:</b> Number of strings of length n over an alphabet of size k = k<sup>n</sup>.</p>
+      <p><b>Solution:</b> Length 3 → 4³ = 64 strings. Length ≤ 3 (0,1,2,3) → 4⁰+4¹+4²+4³ = 1+4+16+64 = <b>85 strings</b>.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Total strings of length ≤ n over |Σ|=k is a geometric series: (k<sup>n+1</sup> − 1)/(k − 1).</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — Alphabet vs Language confusion <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Σ = {0,1,2}. A GATE-style question asks: "Is {0,1,2,00,01,...} an alphabet?" Justify why or why not.</p>
+      <p><b>Solution:</b> No. An alphabet contains only atomic symbols, never multi-character strings like "00" or "01". The set given is actually a <i>language</i> (a set of strings) built from the alphabet {0,1,2}, not an alphabet itself.</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Students often confuse alphabet (symbols) with language (strings made from symbols). Σ is always symbols; L is always strings.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="strings">
+  <div class="topic-head"><span class="icon">🔡</span><h2>2. Strings</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>A <b>string</b> (or word) is a finite sequence of symbols chosen from an alphabet Σ. The <b>empty string</b>, denoted <b>ε (epsilon)</b>, is a string with zero symbols, i.e. length 0.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>String basically alphabet ke symbols ka ek finite sequence hota hai — jaise letters se milkar word banta hai, waise symbols se milkar string banti hai. Length 0 wali string ko ε (epsilon) kehte hain — matlab kuch bhi nahi likha hua, ek "empty" string.</p>
+  </div>
+  <div class="formula small">|w| = length of string w</div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li>|w| denotes the length of string w (number of symbols).</li>
+      <li>ε has |ε| = 0, and ε is a valid string over every alphabet.</li>
+      <li><b>Concatenation:</b> if x = "ab", y = "cd", then xy = "abcd".</li>
+      <li><b>Reverse:</b> reverse of "abc" is "cba", written w<sup>R</sup>.</li>
+      <li><b>Substring, Prefix, Suffix</b> are contiguous parts of a string.</li>
+      <li>w<sup>n</sup> means w concatenated with itself n times (w² = ww).</li>
+    </ul>
+    <h3 style="margin-top:14px;">Example</h3>
+    <p>Σ = {a,b}. w = "abab" is a string of length 4. Prefixes: ε, a, ab, aba, abab. Suffixes: ε, b, ab, bab, abab.</p>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — Counting substrings <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> How many distinct non-empty substrings does the string "aab" have?</p>
+      <p><b>Given:</b> w = "aab", |w| = 3.</p>
+      <p><b>Approach:</b> List all contiguous substrings of every length, then remove duplicates.</p>
+      <p><b>Step-by-step:</b> Length 1: a, a, b → distinct = {a, b}. Length 2: aa, ab → {aa, ab}. Length 3: aab → {aab}.</p>
+      <p><b>Final Answer:</b> Distinct substrings = {a, b, aa, ab, aab} → <b>5 distinct substrings</b>.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Max possible substrings (with repetition) of a string of length n is n(n+1)/2 — but distinct count can be less if characters repeat.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — String equation solving <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> If xy = "abcabc" and |x| = |y|, find x, y, and check if x = y.</p>
+      <p><b>Approach:</b> Since |xy| = 6 and |x| = |y|, each has length 3.</p>
+      <p><b>Solution:</b> x = "abc", y = "abc". Here x = y, so xy = xx = x².</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> A string w is called "primitive" if it cannot be written as u<sup>k</sup> for k≥2. "abc" is primitive; "abcabc" is not (it equals ("abc")²).</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="kleene">
+  <div class="topic-head"><span class="icon">⭐</span><h2>3. Kleene Closure / Kleene Star</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>The <b>Kleene Star</b> of an alphabet/set Σ, written <b>Σ*</b>, is the set of all possible strings (including ε) that can be formed by concatenating zero or more symbols from Σ. <b>Σ⁺ (Kleene Plus)</b> is the same but excludes ε (at least one symbol).</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Σ* ka matlab hai Σ ke symbols se ban sakne wali <i>saari possible strings</i> — chhoti se chhoti (ε) se lekar infinitely lambi tak. Σ⁺ same hai bas ε exclude ho jaata hai, matlab kam se kam 1 symbol zaroor hona chahiye.</p>
+  </div>
+  <div class="formula">Σ* = Σ⁰ ∪ Σ¹ ∪ Σ² ∪ ...</div>
+  <div class="formula small">Σ⁺ = Σ* − {ε}</div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li>Σ* always contains ε, even if Σ is empty: {}* = {ε}.</li>
+      <li>Σ* is always an infinite set (as long as Σ is non-empty).</li>
+      <li>Σ⁺ = Σ* − {ε}, i.e., Σ* without the empty string.</li>
+      <li>Σⁿ = set of all strings of length exactly n.</li>
+      <li>Every language L over Σ satisfies L ⊆ Σ*.</li>
+      <li>Kleene star is also used as an operator on regular expressions and languages, not just alphabets: L* means "zero or more concatenations of strings from L".</li>
+    </ul>
+    <h3 style="margin-top:14px;">Example</h3>
+    <p>Σ = {0,1}. Σ* = {ε, 0, 1, 00, 01, 10, 11, 000, ...} — an infinite set containing every binary string.</p>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — Counting strings up to length n <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Σ = {a,b,c}. How many strings are there in Σ* with length strictly less than 4?</p>
+      <p><b>Given:</b> |Σ| = 3, lengths 0,1,2,3.</p>
+      <p><b>Step-by-step:</b> 3⁰+3¹+3²+3³ = 1+3+9+27 = <b>40 strings</b>.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> This is exactly the same formula used in the Alphabets section — always recognize it's a geometric series (k<sup>n+1</sup>−1)/(k−1).</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — L* construction <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Let L = {ab, ba}. List the first few strings of L* systematically (up to length 4) and describe L* in words.</p>
+      <p><b>Approach:</b> L* = ε ∪ L ∪ LL ∪ LLL ∪ ... (concatenations of members of L).</p>
+      <p><b>Step-by-step:</b> Length 0: ε. Length 2: ab, ba. Length 4: ab·ab=abab, ab·ba=abba, ba·ab=baab, ba·ba=baba.</p>
+      <p><b>Final Answer:</b> L* = {ε, ab, ba, abab, abba, baab, baba, ...} — every string is a concatenation of blocks "ab"/"ba", so length is always even.</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Students often forget that L* is built from concatenating <i>whole elements of L</i>, not individual symbols — a common exam-losing error.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="languages">
+  <div class="topic-head"><span class="icon">🗣️</span><h2>4. Languages</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>A <b>language</b> L over an alphabet Σ is any subset of Σ*, i.e. <b>L ⊆ Σ*</b>. A language is simply a well-defined set of strings — it may be finite or infinite, and may be described by a rule, a regular expression, or a grammar.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Language matlab kuch specific strings ka collection jo ek rule follow karti hain. Jaise "saari strings jinme even number of 1's hon" — ye ek language hai. Har language Σ* ka subset hoti hai, matlab Σ* me se select ki gayi strings hi language banati hain.</p>
+  </div>
+  <div class="formula">L ⊆ Σ*</div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li>∅ (empty language, no strings) and {ε} (language with only the empty string) are both valid but different languages.</li>
+      <li>A language can be finite (e.g. {a, ab, abb}) or infinite (e.g. all strings with even length).</li>
+      <li>Languages can be combined: union (L₁∪L₂), concatenation (L₁L₂), intersection, complement, and Kleene star (L*).</li>
+      <li>A language is "regular" if it can be described by a DFA/NFA/regular expression.</li>
+      <li>Membership question: "is string w in L?" is the core decision problem in automata theory.</li>
+    </ul>
+    <h3 style="margin-top:14px;">Example</h3>
+    <p>Σ = {0,1}. L = { w ∈ Σ* | w has an even number of 0's } — an infinite regular language.</p>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — Set operations on languages <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Let L₁ = {strings ending in 0}, L₂ = {strings of even length} over Σ={0,1}. Is "0000" in L₁∩L₂? Is "1" in L₁∪L₂? Is "01" in L₁?</p>
+      <p><b>Solution:</b> "0000": ends in 0 ✔ and length 4 (even) ✔ → in L₁∩L₂. "1": doesn't end in 0, length 1 (odd) → NOT in L₁∪L₂. "01": ends in 1, not 0 → NOT in L₁.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Always test membership condition-by-condition instead of guessing — examiners plant strings that satisfy only one of two similar-looking conditions.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — Language cardinality reasoning <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Prove that if Σ is non-empty, the number of possible languages over Σ is uncountably infinite, while the number of possible strings (Σ*) is only countably infinite.</p>
+      <p><b>Approach:</b> Σ* is countably infinite (can be listed 1-by-1 by length then order). A language is any subset of Σ*, i.e. an element of the power set P(Σ*).</p>
+      <p><b>Solution:</b> By Cantor's theorem, |P(S)| > |S| for any set S, so P(Σ*) is strictly larger than Σ* — uncountably infinite (same cardinality as real numbers).</p>
+      <div class="callout remember"><b>🧠 Remember:</b> This is exactly why not every language is "regular" or even "recognizable" by a Turing Machine — there are more languages than there are possible machines/programs to recognize them, since programs (like strings) are countable too!</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="dfa">
+  <div class="topic-head"><span class="icon">⚙️</span><h2>5. Deterministic Finite Automata (DFA)</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>A DFA is a finite-state machine where, for every state and every input symbol, there is <b>exactly one</b> transition to a next state. It is formally defined as a 5-tuple.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>DFA ek aisi machine hai jisme har state se, har input symbol ke liye, sirf <b>ek hi</b> fixed transition hota hai — koi confusion ya choice nahi. Jaise ek strict traffic system jaha har signal se sirf ek hi raasta nikalta hai har condition ke liye.</p>
+  </div>
+  <div class="formula small">M = (Q, Σ, δ, q₀, F)</div>
+  <div class="card">
+    <h3>5-Tuple Components</h3>
+    <ul class="keypoints">
+      <li><b>Q</b> — finite set of states</li>
+      <li><b>Σ</b> — input alphabet</li>
+      <li><b>δ</b> — transition function, δ: Q × Σ → Q (exactly one output)</li>
+      <li><b>q₀</b> — initial state, q₀ ∈ Q</li>
+      <li><b>F</b> — set of final/accepting states, F ⊆ Q</li>
+    </ul>
+    <h3 style="margin-top:14px;">How a DFA Processes a String</h3>
+    <p>Start at q₀. Read each symbol left to right, moving to δ(current, symbol) each time. After the last symbol, if the machine is in a state ∈ F, the string is <b>accepted</b>; otherwise <b>rejected</b>.</p>
+    <div class="callout mistake"><b>⚠️ Common Mistake:</b> Forgetting to define δ for <i>every</i> state-symbol pair — a DFA transition table must be completely filled, unlike NFA.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔥 Hard DFA Problem 1 — Even number of 1's AND ends with 0</h3>
+    <p><b>Problem:</b> Construct a DFA over Σ={0,1} accepting strings with an even number of 1's <i>and</i> ending in 0.</p>
+    <p><b>Given:</b> Σ = {0,1}. Accept condition = (count of 1's is even) AND (last symbol = 0).</p>
+    <p><b>Approach:</b> Since acceptance depends on two independent facts (parity of 1's, and last symbol read), track both together as a combined state: (parity, last-symbol).</p>
+    <p><b>Step-by-step Solution:</b> Define q₀ = start (even 1's so far, no 0 seen at end yet), q₁ = even 1's & last=0 (FINAL), q₂ = odd 1's & last=1, q₃ = odd 1's & last=0.</p>
+    <div class="table-wrap"><table>
+      <tr><th>State</th><th>0</th><th>1</th></tr>
+      <tr><td>→ q₀</td><td>q₁</td><td>q₂</td></tr>
+      <tr><td>* q₁</td><td>q₁</td><td>q₂</td></tr>
+      <tr><td>q₂</td><td>q₃</td><td>q₀</td></tr>
+      <tr><td>q₃</td><td>q₃</td><td>q₀</td></tr>
+    </table></div>
+    <div class="diagram-wrap"><svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="context-stroke" style="fill:var(--text-dim)"/></marker></defs>
+      <line x1="10" y1="60" x2="48" y2="60" class="trans-line" marker-end="url(#a1)"/>
+      <circle cx="70" cy="60" r="26" class="state-circle"/><text x="70" y="65" text-anchor="middle" font-size="14">q0</text>
+      <circle cx="300" cy="60" r="26" class="final-circle"/><circle cx="300" cy="60" r="21" class="final-circle"/><text x="300" y="65" text-anchor="middle" font-size="14">q1</text>
+      <circle cx="300" cy="200" r="26" class="state-circle"/><text x="300" y="205" text-anchor="middle" font-size="14">q2</text>
+      <circle cx="70" cy="200" r="26" class="state-circle"/><text x="70" y="205" text-anchor="middle" font-size="14">q3</text>
+      <line x1="96" y1="60" x2="272" y2="60" class="trans-line" marker-end="url(#a1)"/><text x="185" y="50" text-anchor="middle" font-size="13">0</text>
+      <path d="M285,38 C270,15 330,15 315,38" class="trans-line" marker-end="url(#a1)"/><text x="300" y="15" text-anchor="middle" font-size="13">0</text>
+      <path d="M280,80 C230,140 140,140 90,82" class="trans-line" marker-end="url(#a1)"/><text x="185" y="150" text-anchor="middle" font-size="13">1</text>
+      <line x1="70" y1="86" x2="70" y2="174" class="trans-line" marker-end="url(#a1)"/><text x="45" y="130" text-anchor="middle" font-size="13">0</text>
+      <path d="M55,38 C40,15 100,15 85,38" class="trans-line" marker-end="url(#a1)"/><text x="70" y="15" text-anchor="middle" font-size="13">0</text>
+      <line x1="96" y1="200" x2="272" y2="200" class="trans-line" marker-end="url(#a1)" transform="rotate(180 185 200)"/><text x="185" y="220" text-anchor="middle" font-size="13">0</text>
+      <path d="M280,178 C220,110 150,110 92,178" class="trans-line" marker-end="url(#a1)"/><text x="185" y="105" text-anchor="middle" font-size="13">1</text>
+    </svg></div>
+    <p><b>Final Answer:</b> DFA with 4 states, start q₀, final state {q₁}, as per table above.</p>
+    <div class="callout tip"><b>📝 Exam Trick:</b> Whenever acceptance depends on 2 conditions, multiply the state counts of each sub-machine (2 parity states × 2 last-symbol states = 4 states) — a fast way to guess how many states you'll need before drawing.</div>
+  </div>
+
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD DFA PROBLEM 2 — Binary number divisible by 3 <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Construct a DFA over Σ={0,1} that accepts binary strings whose value (read as a binary number) is divisible by 3.</p>
+      <p><b>Given:</b> Reading left to right (MSB first). Remainder mod 3 must become 0 at the end.</p>
+      <p><b>Approach:</b> Track "remainder so far mod 3" as the state. If current remainder is r and next bit is b, new value = old value×2 + b, so new remainder = (2r + b) mod 3.</p>
+      <p><b>Step-by-step:</b> States q0 (rem 0, START & FINAL), q1 (rem 1), q2 (rem 2).<br>
+      δ(q0,0)=(0×2+0)%3=q0; δ(q0,1)=(0×2+1)%3=q1<br>
+      δ(q1,0)=(1×2+0)%3=q2; δ(q1,1)=(1×2+1)%3=q0<br>
+      δ(q2,0)=(2×2+0)%3=q1; δ(q2,1)=(2×2+1)%3=q2</p>
+      <div class="table-wrap"><table>
+        <tr><th>State</th><th>0</th><th>1</th></tr>
+        <tr><td>→* q0</td><td>q0</td><td>q1</td></tr>
+        <tr><td>q1</td><td>q2</td><td>q0</td></tr>
+        <tr><td>q2</td><td>q1</td><td>q2</td></tr>
+      </table></div>
+      <div class="diagram-wrap"><svg viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+        <circle cx="70" cy="100" r="24" class="final-circle"/><circle cx="70" cy="100" r="19" class="final-circle"/><text x="70" y="105" text-anchor="middle" font-size="13">q0</text>
+        <circle cx="300" cy="50" r="24" class="state-circle"/><text x="300" y="55" text-anchor="middle" font-size="13">q1</text>
+        <circle cx="300" cy="150" r="24" class="state-circle"/><text x="300" y="155" text-anchor="middle" font-size="13">q2</text>
+        <path d="M50,80 C30,50 60,20 75,45" class="trans-line" marker-end="url(#a3)"/><text x="30" y="45" font-size="12">0</text>
+        <path d="M92,88 C160,60 220,55 274,52" class="trans-line" marker-end="url(#a3)"/><text x="185" y="55" font-size="12">1</text>
+        <path d="M280,68 C240,90 240,110 280,132" class="trans-line" marker-end="url(#a3)"/><text x="230" y="100" font-size="12">0</text>
+        <path d="M282,38 C220,-10 120,50 90,80" class="trans-line" marker-end="url(#a3)"/><text x="185" y="10" font-size="12">1</text>
+        <path d="M276,140 C170,150 120,130 90,112" class="trans-line" marker-end="url(#a3)"/><text x="185" y="168" font-size="12">0</text>
+        <path d="M312,127 C330,105 330,75 312,53" class="trans-line" marker-end="url(#a3)"/><text x="345" y="100" font-size="12">1</text>
+      </svg></div>
+      <p><b>Final Answer:</b> Start = q0, Final = {q0}. e.g. "110" = 6 → 6%3=0 → accept: q0→(1)q1→(1)q0→(0)q0 ✓.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> This "remainder-tracking" style construction is a classic GATE pattern — works for divisibility by any k (needs k states) as long as it's tested in binary.</div>
+    </div>
+  </div>
+  <div class="callout mistake"><b>⚠️ Common Mistakes in DFA construction:</b> (1) leaving a transition undefined (add a trap/dead state if needed), (2) marking wrong state as final, (3) forgetting the start-state arrow, (4) confusing "ends with" vs "contains" conditions.</div>
+</section>
+
+<section class="topic" id="nfa">
+  <div class="topic-head"><span class="icon">🔀</span><h2>6. Non-Deterministic Finite Automata (NFA)</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>An NFA is a finite-state machine where, from a given state, on a given symbol, there can be <b>zero, one, or many</b> possible next states. NFAs may also have <b>ε-transitions</b> (moves without consuming any input).</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>NFA me ek state se same symbol par multiple raste ja sakte hain, ya kabhi koi raasta bhi nahi hota. Machine "guess" karti hai sabse best path, aur agar <i>kisi bhi</i> path se accepting state pahunch jaaye to string accept ho jaati hai. Ye DFA se zyada flexible hoti hai construct karne me.</p>
+  </div>
+  <div class="formula small">δ: Q × (Σ ∪ {ε}) → P(Q)</div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li>5-tuple same as DFA: (Q, Σ, δ, q₀, F) — only δ's range differs (a <i>set</i> of states, not a single state).</li>
+      <li>δ: Q × Σ → P(Q) — power set of Q, allows multiple/zero next states.</li>
+      <li>ε-transitions let the machine change state without reading any symbol.</li>
+      <li>A string is accepted if <b>at least one</b> valid computation path ends in a final state.</li>
+      <li>NFAs are often easier/shorter to construct than equivalent DFAs.</li>
+      <li>Every NFA can be converted to an equivalent DFA (see next topic) — same expressive power.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🔥 Hard NFA Problem 1 — Strings ending in "01"</h3>
+    <p><b>Problem:</b> Construct an NFA over Σ={0,1} accepting all strings that end with "01".</p>
+    <p><b>Given:</b> Σ={0,1}, accept iff last two symbols = "01".</p>
+    <p><b>Approach:</b> Stay in q0 on any symbol (to allow arbitrary prefix), guess when the "01" pattern begins, move to q1 on 0, then q2 on 1 (final).</p>
+    <div class="table-wrap"><table>
+      <tr><th>State</th><th>0</th><th>1</th></tr>
+      <tr><td>→ q0</td><td>{q0, q1}</td><td>{q0}</td></tr>
+      <tr><td>q1</td><td>{}</td><td>{q2}</td></tr>
+      <tr><td>* q2</td><td>{}</td><td>{}</td></tr>
+    </table></div>
+    <div class="diagram-wrap"><svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+      <line x1="8" y1="80" x2="40" y2="80" class="trans-line" marker-end="url(#a4)"/>
+      <circle cx="65" cy="80" r="24" class="state-circle"/><text x="65" y="85" text-anchor="middle" font-size="13">q0</text>
+      <circle cx="200" cy="80" r="24" class="state-circle"/><text x="200" y="85" text-anchor="middle" font-size="13">q1</text>
+      <circle cx="320" cy="80" r="22" class="final-circle"/><circle cx="320" cy="80" r="17" class="final-circle"/><text x="320" y="85" text-anchor="middle" font-size="13">q2</text>
+      <path d="M50,58 C30,35 90,35 78,58" class="trans-line" marker-end="url(#a4)"/><text x="65" y="30" text-anchor="middle" font-size="12">0,1</text>
+      <line x1="89" y1="80" x2="176" y2="80" class="trans-line" marker-end="url(#a4)"/><text x="132" y="70" text-anchor="middle" font-size="12">0</text>
+      <line x1="224" y1="80" x2="298" y2="80" class="trans-line" marker-end="url(#a4)"/><text x="260" y="70" text-anchor="middle" font-size="12">1</text>
+    </svg></div>
+    <p><b>Final Answer:</b> Start=q0, Final={q2}. Note q0 has TWO transitions on 0 ({q0,q1}) — this non-determinism is exactly what makes it an NFA, not a DFA.</p>
+    <div class="callout tip"><b>📝 Exam Trick:</b> For "ends with X" type languages, NFA needs only |X|+1 states while the DFA equivalent can sometimes need more — always try NFA first if the question doesn't specifically demand a DFA.</div>
+  </div>
+
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD NFA PROBLEM 2 — ε-NFA for "starts with a" OR "ends with b" <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Build an ε-NFA over Σ={a,b} for L = {strings that start with 'a'} ∪ {strings that end with 'b'}.</p>
+      <p><b>Approach:</b> Build two small NFAs separately (one per condition) and join them with ε-transitions from a common new start state — classic "union via ε" construction.</p>
+      <p><b>Step-by-step:</b> q0 (start) --ε--> q1 and q0 --ε--> q2.<br>
+      Branch 1 (starts with a): q1 --a--> q3(final); q3 --a,b--> q3 (loop, anything after is fine).<br>
+      Branch 2 (ends with b): q2 --a,b--> q2 (loop, any prefix); q2 --b--> q4(final).</p>
+      <div class="table-wrap"><table>
+        <tr><th>State</th><th>ε</th><th>a</th><th>b</th></tr>
+        <tr><td>→ q0</td><td>{q1,q2}</td><td>{}</td><td>{}</td></tr>
+        <tr><td>q1</td><td>{}</td><td>{q3}</td><td>{}</td></tr>
+        <tr><td>* q3</td><td>{}</td><td>{q3}</td><td>{q3}</td></tr>
+        <tr><td>q2</td><td>{}</td><td>{q2}</td><td>{q2,q4}</td></tr>
+        <tr><td>* q4</td><td>{}</td><td>{}</td><td>{}</td></tr>
+      </table></div>
+      <p><b>Final Answer:</b> Start=q0, Final={q3,q4}. e.g. "bab": via q0→ε→q2→a→q2→b→{q2,q4}: q4 reached → accepted (ends in b) ✓.</p>
+      <div class="callout remember"><b>🧠 Remember:</b> ε-transitions are the standard way to combine automata for union, and are also the backbone of Thompson's Construction (see RE → FA section).</div>
+    </div>
+  </div>
+  <div class="callout intuition"><b>💡 DFA vs NFA — the core intuition:</b> DFA = "exactly one path, no guessing." NFA = "try every path in parallel, accept if any path wins." Computationally they recognize the exact same class of languages (regular languages) — this is proven in the next topic.</div>
+</section>
+
+<section class="topic" id="equivalence">
+  <div class="topic-head"><span class="icon">🔁</span><h2>7. Equivalence of DFA and NFA</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>Although NFAs look more powerful (multiple/zero transitions, ε-moves), <b>every NFA has an equivalent DFA</b> that accepts exactly the same language. This is proven constructively using the <b>Subset Construction</b> (also called the Powerset Construction) algorithm.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>NFA dikhne me zyada powerful lagti hai kyunki usme multiple paths hote hain, lekin actually DFA aur NFA <b>same expressive power</b> rakhte hain — dono exactly "regular languages" hi accept kar sakte hain. Subset construction ek algorithm hai jisse har NFA ko equivalent DFA me convert kiya ja sakta hai — bas states ko "sets of NFA states" bana dete hain.</p>
+  </div>
+  <div class="card">
+    <h3>Subset Construction — Algorithm</h3>
+    <ul class="keypoints">
+      <li>Start state of DFA = ε-closure({q₀}) of the NFA.</li>
+      <li>For each DFA state (a set of NFA states) and each symbol, compute the union of NFA transitions from every state in the set, then take its ε-closure.</li>
+      <li>Repeat until no new subsets appear.</li>
+      <li>Any DFA state (subset) containing at least one NFA final state becomes a DFA final state.</li>
+      <li>Worst case: an n-state NFA can need up to 2ⁿ DFA states (rare in practice, most are much smaller).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🔥 Hard Conversion Problem 1 — NFA (ends in "01") → DFA</h3>
+    <p><b>Given NFA</b> (from Topic 6): Q={q0,q1,q2}, start q0, final {q2}, δ(q0,0)={q0,q1}, δ(q0,1)={q0}, δ(q1,1)={q2}.</p>
+    <p><b>Step 1 — Start state:</b> A = {q0} (no ε here, so ε-closure trivial).</p>
+    <p><b>Step 2 — Subset construction:</b><br>
+    A={q0}: on 0 → {q0,q1}=B; on 1 → {q0}=A<br>
+    B={q0,q1}: on 0 → δ(q0,0)∪δ(q1,0) = {q0,q1}∪{} = B; on 1 → δ(q0,1)∪δ(q1,1) = {q0}∪{q2} = C={q0,q2}<br>
+    C={q0,q2}: on 0 → {q0,q1}∪{} = B; on 1 → {q0}∪{} = A</p>
+    <div class="table-wrap"><table>
+      <tr><th>DFA State</th><th>0</th><th>1</th></tr>
+      <tr><td>→ A={q0}</td><td>B</td><td>A</td></tr>
+      <tr><td>B={q0,q1}</td><td>B</td><td>C</td></tr>
+      <tr><td>* C={q0,q2}</td><td>B</td><td>A</td></tr>
+    </table></div>
+    <p><b>Final Answer:</b> DFA final states = {C} (only C contains q2). This DFA correctly accepts all strings ending in "01" using just 3 states — no blow-up in this case.</p>
+    <div class="callout tip"><b>📝 Exam Trick:</b> Always double check: any subset that includes an NFA final state must be marked final in the DFA — a very common marks-losing slip.</div>
+  </div>
+
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD CONVERSION PROBLEM 2 — ε-NFA (starts with a / ends with b) → DFA <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Given ε-NFA</b> (from Topic 6): q0 start, q0--ε-->{q1,q2}; q1--a-->q3(final); q3--a,b-->q3; q2--a-->q2; q2--b-->{q2,q4}; q4 final.</p>
+      <p><b>Step 1 — ε-closure of start:</b> ECLOSE(q0) = {q0,q1,q2} = S0 (DFA start state).</p>
+      <p><b>Step 2 — Subset construction with ε-closure applied after every move:</b><br>
+      S0={q0,q1,q2}: on a → q1→q3, q2→q2 ⇒ {q2,q3}=S1; on b → q2→{q2,q4} ⇒ {q2,q4}=S2<br>
+      S1={q2,q3}: on a → {q2,q3}=S1; on b → q2→{q2,q4}, q3→q3 ⇒ {q2,q3,q4}=S3<br>
+      S2={q2,q4}: on a → {q2}=S4; on b → {q2,q4}=S2<br>
+      S3={q2,q3,q4}: on a → {q2,q3}=S1; on b → {q2,q3,q4}=S3<br>
+      S4={q2}: on a → {q2}=S4; on b → {q2,q4}=S2</p>
+      <div class="table-wrap"><table>
+        <tr><th>DFA State</th><th>a</th><th>b</th></tr>
+        <tr><td>→ S0={q0,q1,q2}</td><td>S1</td><td>S2</td></tr>
+        <tr><td>* S1={q2,q3}</td><td>S1</td><td>S3</td></tr>
+        <tr><td>* S2={q2,q4}</td><td>S4</td><td>S2</td></tr>
+        <tr><td>* S3={q2,q3,q4}</td><td>S1</td><td>S3</td></tr>
+        <tr><td>S4={q2}</td><td>S4</td><td>S2</td></tr>
+      </table></div>
+      <p><b>Final Answer:</b> 5-state DFA, start S0, final = {S1, S2, S3} (any subset with q3 or q4). Verify "ba": S0--b-->S2--a-->S4 (S4 not final) — correct, "ba" doesn't start with a nor end with b... wait it ends in 'a', not 'b', and doesn't start with 'a' — correctly rejected ✓.</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Forgetting to re-apply ε-closure after <i>every single move</i>, not just at the start state — this is the #1 reason students get wrong DFAs from ε-NFA conversions.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="regex">
+  <div class="topic-head"><span class="icon">∑</span><h2>8. Regular Expressions</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>A <b>Regular Expression (RE)</b> is a compact algebraic notation for describing regular languages, built from symbols of Σ using three core operators: union (+), concatenation, and Kleene star (*).</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Regular expression ek short-hand formula hoti hai jisse hum ek poori language ko compactly likh sakte hain — bina har string ko individually list kiye. Jaise (0+1)* likhne se matlab hai "0 aur 1 se banne wali saari possible strings".</p>
+  </div>
+  <div class="card">
+    <h3>Operators &amp; Precedence (high to low)</h3>
+    <ul class="keypoints">
+      <li><b>*</b> Kleene star — highest precedence</li>
+      <li><b>·</b> Concatenation (often just written together, e.g. ab)</li>
+      <li><b>+</b> Union / OR — lowest precedence</li>
+      <li>Parentheses ( ) override precedence, just like in normal algebra</li>
+      <li><b>ε</b> represents the language {ε}; <b>∅</b> represents the empty language {}</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <tr><th>Expression</th><th>Meaning</th></tr>
+      <tr><td>a+b</td><td>either "a" or "b"</td></tr>
+      <tr><td>ab</td><td>"a" followed by "b" (only the string "ab")</td></tr>
+      <tr><td>a*</td><td>zero or more a's: ε, a, aa, aaa, ...</td></tr>
+      <tr><td>(a+b)*</td><td>any string made of a's and b's, including ε</td></tr>
+      <tr><td>(a+b)*abb</td><td>any string over {a,b} that ends with "abb"</td></tr>
+    </table></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — RE for exactly two 1's <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Find a regular expression for all binary strings containing exactly two 1's.</p>
+      <p><b>Approach:</b> Any amount of 0's can appear before, between, and after the two 1's.</p>
+      <p><b>Solution:</b></p>
+      <div class="formula small">0* 1 0* 1 0*</div>
+      <p>Explanation: 0* (any 0's) then a 1, then 0* then the second 1, then 0* again — guarantees exactly two 1's total, any number of 0's anywhere else.</p>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — Substring restriction <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Give a regular expression over {a,b} for strings that do NOT contain "aa" as a substring.</p>
+      <p><b>Approach:</b> Every 'a' must be immediately followed by a 'b' or be the very last symbol. Think of the string as blocks of "b" or "ab", possibly ending in a single "a".</p>
+      <p><b>Solution:</b></p>
+      <div class="formula small">(b + ab)* (a + ε)</div>
+      <p>Explanation: (b+ab)* generates any sequence of blocks that never place two a's together; the trailing (a+ε) allows the string to optionally end on a lone 'a'.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> "No substring XX" style problems are almost always solved by re-modeling the string as blocks that structurally prevent XX from forming — very common GATE pattern.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="retofa">
+  <div class="topic-head"><span class="icon">➡️</span><h2>9. Regular Expression → Finite Automata</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p><b>Thompson's Construction</b> is a standard algorithm that converts any regular expression into an equivalent NFA (with ε-transitions), by combining small building-block NFAs using union, concatenation, and star rules.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Thompson's Construction ek step-by-step method hai jisme chhote-chhote NFA pieces (ek symbol ke liye) ko combine karke poore regular expression ka NFA bana dete hain — union, concatenation aur star ke fixed rules follow karke.</p>
+  </div>
+  <div class="card">
+    <h3>Basic Construction Rules</h3>
+    <ul class="keypoints">
+      <li><b>Single symbol a:</b> two states with one edge labeled 'a'.</li>
+      <li><b>Union (R+S):</b> new start with ε to both R's and S's start; both ends ε into a new common final state.</li>
+      <li><b>Concatenation (RS):</b> R's final state is ε-connected directly to S's start state.</li>
+      <li><b>Kleene Star (R*):</b> new start/final wrap R with ε-edges: allow skipping R entirely (ε) or looping back through R any number of times.</li>
+    </ul>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD CONVERSION 1 — RE = (a+b)*abb → NFA <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>RE:</b> (a+b)*abb — a classic textbook example (Aho/Ullman "dragon book").</p>
+      <p><b>Construction steps:</b><br>
+      1. Build NFA for 'a' alone and 'b' alone (2 states each, 1 edge).<br>
+      2. Union them: (a+b) → a 4-state NFA with a new start branching via ε to both, both merging via ε into a new final.<br>
+      3. Star it: (a+b)* → wrap with ε-loop back and ε-bypass.<br>
+      4. Concatenate three more single-symbol NFAs for a, b, b in sequence via ε-edges.</p>
+      <div class="diagram-wrap"><svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+        <circle cx="30" cy="95" r="18" class="state-circle"/><text x="30" y="100" text-anchor="middle" font-size="11">i</text>
+        <circle cx="160" cy="50" r="18" class="state-circle"/><text x="160" y="55" text-anchor="middle" font-size="11">A</text>
+        <circle cx="160" cy="140" r="18" class="state-circle"/><text x="160" y="145" text-anchor="middle" font-size="11">B</text>
+        <circle cx="260" cy="95" r="18" class="state-circle"/><text x="260" y="100" text-anchor="middle" font-size="11">j</text>
+        <circle cx="360" cy="95" r="18" class="state-circle"/><text x="360" y="100" text-anchor="middle" font-size="10">·a</text>
+        <circle cx="450" cy="95" r="18" class="state-circle"/><text x="450" y="100" text-anchor="middle" font-size="10">·b</text>
+        <circle cx="540" cy="95" r="20" class="final-circle"/><circle cx="540" cy="95" r="15" class="final-circle"/><text x="540" y="100" text-anchor="middle" font-size="10">·b</text>
+        <path d="M14,85 C0,60 20,55 20,80" class="trans-line" marker-end="url(#a5)"/>
+        <line x1="46" y1="85" x2="145" y2="55" class="trans-line" marker-end="url(#a5)"/><text x="90" y="60" font-size="11">ε / a</text>
+        <line x1="46" y1="105" x2="145" y2="135" class="trans-line" marker-end="url(#a5)"/><text x="90" y="140" font-size="11">ε / b</text>
+        <line x1="175" y1="58" x2="248" y2="90" class="trans-line" marker-end="url(#a5)"/>
+        <line x1="175" y1="132" x2="248" y2="100" class="trans-line" marker-end="url(#a5)"/>
+        <path d="M255,80 C230,20 60,20 35,78" class="trans-line" marker-end="url(#a5)"/><text x="140" y="20" font-size="11">ε (loop back)</text>
+        <line x1="278" y1="95" x2="342" y2="95" class="trans-line" marker-end="url(#a5)"/><text x="310" y="85" font-size="11">a</text>
+        <line x1="378" y1="95" x2="432" y2="95" class="trans-line" marker-end="url(#a5)"/><text x="405" y="85" font-size="11">b</text>
+        <line x1="468" y1="95" x2="518" y2="95" class="trans-line" marker-end="url(#a5)"/><text x="493" y="85" font-size="11">b</text>
+      </svg></div>
+      <p><b>Final Answer:</b> This 9-state NFA (states i, A, B, j, then 3 more for a-b-b) is the standard Thompson's Construction result for (a+b)*abb — states 'i' and 'j' form the star loop, and the final 3 states enforce the literal suffix "abb".</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> In exams, you can skip drawing every intermediate ε-state and directly build the "shortcut" NFA: one loop state accepting a/b, then a chain of 3 states for a→b→b. Examiners accept the simplified equivalent NFA if states/transitions are correctly justified.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD CONVERSION 2 — RE = a(a+b)*b → NFA <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>RE:</b> a(a+b)*b — strings starting with a, ending with b, anything in between.</p>
+      <p><b>Construction steps:</b> Concatenate: [single 'a' NFA] → [(a+b)* NFA, built via union+star as shown in Problem 1] → [single 'b' NFA].</p>
+      <div class="table-wrap"><table>
+        <tr><th>State</th><th>a</th><th>b</th><th>ε</th></tr>
+        <tr><td>→ p0</td><td>{p1}</td><td>{}</td><td>{}</td></tr>
+        <tr><td>p1</td><td>{}</td><td>{}</td><td>{p2}</td></tr>
+        <tr><td>p2 (loop start)</td><td>{p3}</td><td>{p3}</td><td>{p4}</td></tr>
+        <tr><td>p3</td><td>{}</td><td>{}</td><td>{p2}</td></tr>
+        <tr><td>p4</td><td>{}</td><td>{p5}</td><td>{}</td></tr>
+        <tr><td>* p5</td><td>{}</td><td>{}</td><td>{}</td></tr>
+      </table></div>
+      <p><b>Final Answer:</b> Start=p0, Final={p5}. Test "aab": p0-a->p1-ε->p2-a->p3-ε->p2-ε->p4-b->p5 ✓ accepted.</p>
+      <div class="callout remember"><b>🧠 Remember:</b> Every Thompson's-construction NFA has exactly <b>one</b> start and <b>one</b> final state per sub-expression — this invariant makes concatenation trivially easy (just ε-link final-of-left to start-of-right).</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="fatore">
+  <div class="topic-head"><span class="icon">⬅️</span><h2>10. Finite Automata → Regular Expression</h2><span class="topic-num">UNIT 1</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>The <b>State Elimination Method</b> converts a finite automaton back into a regular expression by progressively removing intermediate states, labeling remaining edges with regular expressions that summarize the removed paths.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>State elimination method me hum ek-ek karke beech ke states hata dete hain, aur jo path us state se hokar guzarta tha use ek regular expression label me convert kar dete hain. Aakhir me sirf start aur final state bachte hain, aur unke beech ka label hi final RE hota hai.</p>
+  </div>
+  <div class="card">
+    <h3>Method — Steps</h3>
+    <ul class="keypoints">
+      <li>1. Ensure a single start state (no incoming edges) and single final state (no outgoing edges) — add new ε-start/final if needed.</li>
+      <li>2. Pick an intermediate state to remove.</li>
+      <li>3. For every pair (in-edge → removed state → out-edge), create a direct edge labeled: in-label · (self-loop-label)* · out-label.</li>
+      <li>4. If multiple parallel edges result between the same pair of states, combine with union (+).</li>
+      <li>5. Repeat until only start and final states remain.</li>
+      <li>6. The label on the single remaining edge is the final regular expression.</li>
+    </ul>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 1 — DFA of "even number of 0's" → RE <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Given DFA:</b> Q={q0,q1}, start=q0(final), δ(q0,0)=q1, δ(q0,1)=q0, δ(q1,0)=q0, δ(q1,1)=q1.</p>
+      <p><b>Step 1:</b> q0 is both start and final already; only q1 needs elimination.</p>
+      <p><b>Step 2 — Eliminate q1:</b> Self-loop at q1 on '1' → label 1*. Path q0→(0)→q1→(1)*→q1→(0)→q0 becomes a new self-loop at q0: <span class="mono">0 1* 0</span>. Combine with existing self-loop at q0 on '1': total self-loop label = <span class="mono">1 + 0 1* 0</span>.</p>
+      <p><b>Final Answer:</b></p>
+      <div class="formula small">(1 + 0 1* 0)*</div>
+      <p>This correctly represents all strings with an even number of 0's — verify: "0110" has two 0's (even) → 1 + (01*0) applied twice-ish, consistent with the language.</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Always eliminate states with the <i>fewest</i> connections first — reduces algebra complexity dramatically.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 2 — 3-state DFA → RE via elimination <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Given DFA:</b> q0(start)--a-->q1--b-->q2(final); q0--b-->q0 (self loop); q1--a-->q1 (self loop); q2--a,b-->q2 (self loop, trap-final).</p>
+      <p><b>Step 1:</b> Already single start (q0) and single final (q2). Eliminate q1.</p>
+      <p><b>Step 2 — Eliminate q1:</b> Incoming to q1: q0--a-->q1. Self-loop at q1: a*. Outgoing: q1--b-->q2. New direct edge q0→q2 gets label: <span class="mono">a · a* · b = a⁺b</span>.</p>
+      <p><b>Step 3:</b> Remaining edges: q0 self-loop on b, q0→q2 labeled a⁺b, q2 self-loop on (a+b). Path from start q0 to final q2: (self-loop at q0)* then the connecting edge, then (self-loop at q2)* to allow trailing symbols.</p>
+      <p><b>Final Answer:</b></p>
+      <div class="formula small">b* a⁺ b (a+b)*</div>
+      <p>Explanation: any number of b's, then one-or-more a's, then a single b (to reach q2), then anything afterwards since q2 is a trap-final state.</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Forgetting the trailing (a+b)* when the final state has a self-loop absorbing further input — a very common half-mark deduction.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="translators">
+  <div class="topic-head"><span class="icon">🖥️</span><h2>11. Translators</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>Definition <span class="lang-tag">English</span></h3>
+    <p>A <b>translator</b> is a program that converts a <b>source program</b> written in one language into a <b>target program</b> in another language (or the same language, in some cases), while preserving its meaning.</p>
+    <h3 style="margin-top:14px;">Definition <span class="lang-tag">Hinglish</span></h3>
+    <p>Translator ek aisa program hota hai jo source code (jo humne likha) ko kisi doosri language me convert karta hai — jaise high-level code ko machine code me. Iska kaam hota hai meaning ko waisa hi rakhte hue form badalna.</p>
+  </div>
+  <div class="diagram-wrap"><svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+    <rect x="10" y="45" width="100" height="40" rx="4" class="state-circle"/><text x="60" y="69" text-anchor="middle" font-size="12">Source Program</text>
+    <line x1="112" y1="65" x2="148" y2="65" class="trans-line" marker-end="url(#a6)"/>
+    <rect x="150" y="45" width="90" height="40" rx="4" class="final-circle"/><text x="195" y="69" text-anchor="middle" font-size="12">Translator</text>
+    <line x1="242" y1="65" x2="278" y2="65" class="trans-line" marker-end="url(#a6)"/>
+    <rect x="280" y="45" width="100" height="40" rx="4" class="state-circle" transform="translate(-30,0)"/><text x="320" y="69" text-anchor="middle" font-size="12">Target Program</text>
+  </svg></div>
+  <div class="card">
+    <h3>Types of Translators</h3>
+    <ul class="keypoints">
+      <li><b>Compiler:</b> translates entire source code into target code (usually machine/assembly code) before execution.</li>
+      <li><b>Interpreter:</b> translates and executes source code statement-by-statement, without producing a separate target file.</li>
+      <li><b>Assembler:</b> translates assembly language (mnemonics) into machine code.</li>
+    </ul>
+    <div class="callout tip"><b>📝 Exam Tip:</b> Loaders, linkers, and preprocessors are related tools but are NOT translators themselves — they don't change the language of the code.</div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD QUESTION 1 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> A cross-assembler runs on machine X but produces machine code for machine Y. Is it still a "translator" by definition? Justify.</p>
+    <p><b>A:</b> Yes — the definition of a translator only requires converting a source language into a target language while preserving meaning; it says nothing about the source/target languages needing to match the host machine. A cross-assembler is a valid translator (specifically a cross-assembler variant), commonly used in embedded systems development.</p></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD QUESTION 2 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> Why is a "decompiler" (machine code → high-level-like code) considered a much harder translator to build correctly than a compiler?</p>
+    <p><b>A:</b> Compilation is lossy in the forward direction — high-level structure (variable names, loop constructs, types) is discarded during compilation/optimization. A decompiler must "reconstruct" information that no longer exists in the target code, making the process fundamentally ambiguous (many different source programs can compile to the same machine code), unlike compilation which is a well-defined, information-preserving-enough forward mapping.</p></div>
+  </div>
+</section>
+
+<section class="topic" id="compvsint">
+  <div class="topic-head"><span class="icon">⚖️</span><h2>12. Compiler vs Interpreter</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3 style="margin-bottom:6px;">English</h3>
+    <p>A compiler translates the whole program before execution, producing a standalone target program. An interpreter translates and executes line-by-line, with no separate object file produced.</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Compiler poora code ek saath translate karke ek alag executable file bana deta hai, jise baad me kabhi bhi run kar sakte ho. Interpreter line-by-line padh-padh kar turant execute karta hai — koi separate file nahi banti, har baar source code chahiye hota hai.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Aspect</th><th>Compiler</th><th>Interpreter</th></tr>
+    <tr><td>Translation</td><td>Whole program at once</td><td>Line by line / statement by statement</td></tr>
+    <tr><td>Execution</td><td>Separate step, after full translation</td><td>Simultaneous with translation</td></tr>
+    <tr><td>Speed</td><td>Faster execution (pre-translated)</td><td>Slower (re-translates each run)</td></tr>
+    <tr><td>Error Reporting</td><td>All errors after full compilation</td><td>Stops at first error encountered</td></tr>
+    <tr><td>Memory</td><td>Needs memory for full target code</td><td>Generally less memory for object code</td></tr>
+    <tr><td>Object Code</td><td>Produces one (.exe, .o, etc.)</td><td>Does not produce persistent object code</td></tr>
+    <tr><td>Debugging</td><td>Harder (errors shown after full pass)</td><td>Easier (errors shown immediately, in context)</td></tr>
+    <tr><td>Examples</td><td>C, C++, Rust, Go</td><td>Classic BASIC, shell scripts (some)</td></tr>
+    <tr><td>Use Case</td><td>Performance-critical software</td><td>Rapid prototyping, scripting</td></tr>
+  </table></div>
+  <div class="callout intuition"><b>💡 Note (Hinglish):</b> Modern languages jaise Python aur Java asal me hybrid hote hain — Python bytecode me compile hota hai fir interpret hota hai; Java bytecode+JIT compilation use karta hai. Exam ke liye "pure" compiler/interpreter ka difference yaad rakho, real world me boundary blur hoti hai.</div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 SCENARIO QUESTION 1 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> A student writes a program with a syntax error on line 500 of a 500-line program. Compare what a pure compiler vs a pure interpreter would report, and why.</p>
+    <p><b>A:</b> A pure compiler scans the entire source first (lexical + syntax analysis over all 500 lines), so it would report the line-500 error along with any other errors found across the whole file in one pass/report. A pure interpreter executes sequentially, so it would only discover and report the line-500 error <i>after</i> successfully running lines 1–499 — potentially producing partial output/side-effects before crashing.</p></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 SCENARIO QUESTION 2 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> Why do embedded/real-time systems almost always prefer compiled code over interpreted code?</p>
+    <p><b>A:</b> Real-time systems need predictable, fast execution with minimal runtime overhead and minimal memory footprint (no interpreter/runtime needs to be resident). Compiled code executes directly as native machine instructions, giving deterministic timing — critical for meeting hard real-time deadlines, unlike an interpreter which adds per-statement translation overhead and less predictable timing.</p></div>
+  </div>
+</section>
+
+<section class="topic" id="phases">
+  <div class="topic-head"><span class="icon">🏗️</span><h2>13. Phases of Compilation</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>English</h3>
+    <p>A compiler is organized as a sequence of phases, each transforming the program into a different representation, moving from source text closer to machine-executable code. A <b>Symbol Table</b> is maintained and consulted throughout, and an <b>Error Handler</b> is invoked by every phase.</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Compiler kaam ko chhote-chhote phases me todta hai — har phase code ko ek naye "form" me convert karta hai, jab tak wo machine-executable na ban jaaye. Symbol table ek shared data structure hai jisme variables/functions ki info store hoti hai, aur har phase me use hoti hai. Error handler har phase ke saath judaa rehta hai taaki galtiyan turant pakdi ja sakein.</p>
+  </div>
+  <div class="diagram-wrap"><svg viewBox="0 0 260 620" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="a7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+    <g font-size="12" text-anchor="middle">
+      <rect x="40" y="10" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="34">Source Code</text>
+      <line x1="130" y1="48" x2="130" y2="76" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="78" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="102">Lexical Analysis</text>
+      <line x1="130" y1="116" x2="130" y2="144" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="146" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="170">Syntax Analysis</text>
+      <line x1="130" y1="184" x2="130" y2="212" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="214" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="238">Semantic Analysis</text>
+      <line x1="130" y1="252" x2="130" y2="280" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="24" y="282" width="212" height="38" rx="4" class="state-circle"/><text x="130" y="306">Intermediate Code Gen.</text>
+      <line x1="130" y1="320" x2="130" y2="348" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="350" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="374">Code Optimization</text>
+      <line x1="130" y1="388" x2="130" y2="416" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="418" width="180" height="38" rx="4" class="state-circle"/><text x="130" y="442">Code Generation</text>
+      <line x1="130" y1="456" x2="130" y2="484" class="trans-line" marker-end="url(#a7)"/>
+      <rect x="40" y="486" width="180" height="38" rx="4" class="final-circle"/><text x="130" y="510">Target Code</text>
+    </g>
+    <line x1="236" y1="30" x2="236" y2="505" stroke="var(--accent-2)" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <text x="248" y="270" font-size="11" fill="var(--accent-2)" transform="rotate(90 248 270)">Symbol Table + Error Handler (used by all phases)</text>
+  </svg></div>
+
+  <div class="card">
+    <h3>Tracing one program through every phase</h3>
+    <div class="codeblock"><pre id="srccode">a = b + c * 10;</pre><button class="copybtn" onclick="copyBlock('srccode')">Copy</button></div>
+    <h3 style="margin-top:16px;">Tokens</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Lexeme</th><th>Token</th></tr>
+      <tr><td>a</td><td>ID (id1)</td></tr>
+      <tr><td>=</td><td>ASSIGN_OP</td></tr>
+      <tr><td>b</td><td>ID (id2)</td></tr>
+      <tr><td>+</td><td>PLUS_OP</td></tr>
+      <tr><td>c</td><td>ID (id3)</td></tr>
+      <tr><td>*</td><td>MUL_OP</td></tr>
+      <tr><td>10</td><td>NUM (10)</td></tr>
+      <tr><td>;</td><td>SEMICOLON</td></tr>
+    </table></div>
+    <h3 style="margin-top:16px;">Parse Tree / AST (Syntax Analysis)</h3>
+    <div class="diagram-wrap"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="160" cy="25" r="20" class="state-circle"/><text x="160" y="30" text-anchor="middle" font-size="13">=</text>
+      <circle cx="90" cy="95" r="20" class="state-circle"/><text x="90" y="100" text-anchor="middle" font-size="13">id1</text>
+      <circle cx="230" cy="95" r="20" class="state-circle"/><text x="230" y="100" text-anchor="middle" font-size="13">+</text>
+      <circle cx="185" cy="160" r="18" class="state-circle"/><text x="185" y="165" text-anchor="middle" font-size="12">id2</text>
+      <circle cx="280" cy="160" r="20" class="state-circle"/><text x="280" y="165" text-anchor="middle" font-size="13">*</text>
+      <line x1="147" y1="38" x2="102" y2="80" class="trans-line"/>
+      <line x1="173" y1="38" x2="218" y2="80" class="trans-line"/>
+      <line x1="218" y1="112" x2="192" y2="145" class="trans-line"/>
+      <line x1="242" y1="112" x2="270" y2="145" class="trans-line"/>
+      <text x="345" y="105" font-size="11" fill="var(--text-dim)">(id3, 10 are children of *)</text>
+    </svg></div>
+    <h3 style="margin-top:16px;">Semantic Information</h3>
+    <p>Type checking confirms b, c, 10 are compatible numeric types; c*10 is computed before b+(...) due to operator precedence; result type of the whole expression matches type of a. Symbol table records id1=a, id2=b, id3=c with their types.</p>
+    <h3 style="margin-top:16px;">Intermediate Code (Three-Address Code)</h3>
+    <div class="codeblock"><pre id="tac">t1 = c * 10
+t2 = b + t1
+a  = t2</pre><button class="copybtn" onclick="copyBlock('tac')">Copy</button></div>
+    <h3 style="margin-top:16px;">Optimized Code</h3>
+    <div class="codeblock"><pre id="opt">t1 = c * 10
+a  = b + t1</pre><button class="copybtn" onclick="copyBlock('opt')">Copy</button></div>
+    <p style="font-size:14px;">(t2 was redundant — its value is directly assigned to a, so the optimizer eliminates one copy/temporary.)</p>
+    <h3 style="margin-top:16px;">Target-like Code (Assembly-style)</h3>
+    <div class="codeblock"><pre id="asm">MOV R0, c
+MUL R0, #10
+MOV R1, b
+ADD R1, R0
+MOV a, R1</pre><button class="copybtn" onclick="copyBlock('asm')">Copy</button></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAM QUESTION 1 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> A statement has correct tokens and correct grammar structure but assigns a string value to an integer variable. Which phase catches this, and why not earlier?</p>
+    <p><b>A:</b> Semantic Analysis catches it, using type-checking rules against the symbol table. Lexical analysis only checks token validity (does "abc" look like a valid identifier/string?), and syntax analysis only checks grammatical structure (is "x = y;" a valid assignment statement shape?) — neither phase understands the <i>meaning</i>/types of the operands, which is exactly semantic analysis's job.</p></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAM QUESTION 2 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> Why is intermediate code generation useful even though the compiler could technically go straight from AST to machine code?</p>
+    <p><b>A:</b> Intermediate code (like three-address code) is machine-independent, which lets the front-end (lexical/syntax/semantic analysis) be written once, and back-ends (code generation) be written separately per target machine — enabling retargetable compilers. It also gives the optimization phase a simple, uniform representation to work on, independent of any specific machine's instruction set.</p></div>
+  </div>
+</section>
+
+<section class="topic" id="lexical">
+  <div class="topic-head"><span class="icon">🔍</span><h2>14. Lexical Analysis</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>English</h3>
+    <p>Lexical Analysis is the first phase of compilation. The <b>lexical analyzer</b> (scanner) reads the source program character-by-character and groups characters into meaningful sequences called <b>tokens</b>, which are then passed to the syntax analyzer (parser).</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Lexical Analysis compiler ka pehla phase hai. Scanner source code ko character-by-character padhta hai aur unhe meaningful groups — tokens — me todta hai. Ye tokens phir parser ko diye jaate hain. Lexical analyzer whitespace aur comments bhi yahin hata deta hai.</p>
+  </div>
+  <div class="diagram-wrap"><svg viewBox="0 0 420 90" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="a8" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+    <rect x="10" y="25" width="100" height="38" rx="4" class="state-circle"/><text x="60" y="49" text-anchor="middle" font-size="12">Characters</text>
+    <line x1="112" y1="44" x2="138" y2="44" class="trans-line" marker-end="url(#a8)"/>
+    <rect x="140" y="25" width="130" height="38" rx="4" class="state-circle"/><text x="205" y="49" text-anchor="middle" font-size="12">Lexical Analyzer</text>
+    <line x1="272" y1="44" x2="298" y2="44" class="trans-line" marker-end="url(#a8)"/>
+    <rect x="300" y="25" width="60" height="38" rx="4" class="state-circle"/><text x="330" y="49" text-anchor="middle" font-size="12">Tokens</text>
+    <line x1="362" y1="44" x2="388" y2="44" class="trans-line" marker-end="url(#a8)"/>
+    <text x="405" y="49" font-size="12">Parser</text>
+  </svg></div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li>Also called the "scanner" — implemented internally as a DFA (this is why automata theory matters for compilers!).</li>
+      <li>Removes whitespace, comments, and formatting characters.</li>
+      <li>Interacts with the Symbol Table — new identifiers are entered/looked up here.</li>
+      <li>Reports lexical errors (invalid tokens) using the error handler.</li>
+      <li>Uses "longest match" rule: always picks the longest possible valid lexeme (e.g., "==" over "=" followed by "=").</li>
+      <li>Output stream of tokens is consumed one-at-a-time by the parser (often via a function like <span class="mono">getNextToken()</span>).</li>
+    </ul>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 1 — Tokenize a snippet <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Tokenize: <span class="mono">if(x&gt;=10) y=x+1;</span></p>
+      <p><b>Solution:</b> if(KEYWORD), ((LPAREN), x(ID), &gt;=(RELOP), 10(NUM), )(RPAREN), y(ID), =(ASSIGN), x(ID), +(PLUS), 1(NUM), ;(SEMI).</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Watch for multi-character operators (&gt;=, ==, &amp;&amp;) — the "longest match" rule means the scanner must look ahead one extra character before deciding.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD EXAMPLE 2 — Longest match ambiguity <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Explain why the scanner reads "intx" as a single identifier token, not as keyword "int" followed by identifier "x", even though "int" is a valid keyword.</p>
+      <p><b>Solution:</b> The longest-match rule states the scanner keeps consuming characters as long as they extend a valid lexeme. "intx" matches the identifier pattern (letter followed by letters/digits) in its entirety, and this longest match wins over stopping early at "int". This is exactly why languages require a separator/whitespace between a keyword and following identifier.</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Assuming keywords are always recognized first — actually identifiers and keywords share the same pattern; keyword-ness is checked only <i>after</i> the longest match is found, by looking it up in a reserved-word table.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="tokens">
+  <div class="topic-head"><span class="icon">🏷️</span><h2>15. Tokens, Lexemes and Patterns</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>Token <span class="lang-tag">English</span></h3>
+    <p>A <b>token</b> is a category/class name representing a group of similar lexemes (e.g., ID, NUMBER, KEYWORD). It's what the parser actually sees.</p>
+    <h3 style="margin-top:12px;">Lexeme <span class="lang-tag">English</span></h3>
+    <p>A <b>lexeme</b> is the actual sequence of characters in the source code that matches a token's pattern (e.g., "count", "25").</p>
+    <h3 style="margin-top:12px;">Pattern <span class="lang-tag">English</span></h3>
+    <p>A <b>pattern</b> is the rule (often expressed as a regular expression) that describes the set of strings that can form a lexeme for a given token.</p>
+    <div class="callout intuition" style="margin-top:14px;"><b>💡 Hinglish me samjho:</b> Token ek "category" hai (jaise "IDENTIFIER"), lexeme wo actual text hai jo code me likha hai (jaise "count"), aur pattern wo rule hai jo batata hai kaunsi strings us category me fit hoti hain (jaise "letter se shuru, phir letters/digits"). Teeno alag-alag cheez hain — exam me confuse mat karo!</div>
+  </div>
+  <div class="codeblock"><pre id="tokexample">int count = 25;</pre><button class="copybtn" onclick="copyBlock('tokexample')">Copy</button></div>
+  <div class="table-wrap"><table>
+    <tr><th>Lexeme</th><th>Token</th><th>Pattern</th></tr>
+    <tr><td>int</td><td>KEYWORD</td><td>int</td></tr>
+    <tr><td>count</td><td>IDENTIFIER</td><td>letter(letter|digit)*</td></tr>
+    <tr><td>=</td><td>ASSIGNMENT</td><td>=</td></tr>
+    <tr><td>25</td><td>NUMBER</td><td>digit⁺</td></tr>
+    <tr><td>;</td><td>SEMICOLON</td><td>;</td></tr>
+  </table></div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 1 — Break source into tokens <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Break this into a full lexeme/token/pattern table: <span class="mono">float avg = (a+b)/2.0;</span></p>
+      <div class="table-wrap"><table>
+        <tr><th>Lexeme</th><th>Token</th><th>Pattern</th></tr>
+        <tr><td>float</td><td>KEYWORD</td><td>float</td></tr>
+        <tr><td>avg</td><td>IDENTIFIER</td><td>letter(letter|digit)*</td></tr>
+        <tr><td>=</td><td>ASSIGNMENT</td><td>=</td></tr>
+        <tr><td>(</td><td>LPAREN</td><td>(</td></tr>
+        <tr><td>a</td><td>IDENTIFIER</td><td>letter(letter|digit)*</td></tr>
+        <tr><td>+</td><td>PLUS_OP</td><td>+</td></tr>
+        <tr><td>b</td><td>IDENTIFIER</td><td>letter(letter|digit)*</td></tr>
+        <tr><td>)</td><td>RPAREN</td><td>)</td></tr>
+        <tr><td>/</td><td>DIV_OP</td><td>/</td></tr>
+        <tr><td>2.0</td><td>FLOAT_NUM</td><td>digit⁺.digit⁺</td></tr>
+        <tr><td>;</td><td>SEMICOLON</td><td>;</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 2 — Pattern writing <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Write a regular-expression pattern for the NUMBER token that must accept integers, decimals, and optional exponent notation (e.g., 25, 3.14, 2e10, 1.5e-3).</p>
+      <p><b>Solution:</b></p>
+      <div class="formula small">digit⁺ (. digit⁺)? ((e|E)(+|−)? digit⁺)?</div>
+      <p>Explanation: mandatory integer part, optional decimal part (. followed by digits), optional exponent part (e/E, optional sign, digits).</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> Use "?" style optional grouping (equivalent to (X+ε)) when describing patterns in prose — examiners accept both RE-with-? and RE-with-(X+ε) notation.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="buffering">
+  <div class="topic-head"><span class="icon">📦</span><h2>16. Input Buffering</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>English</h3>
+    <p>Reading the source program one character at a time directly from disk is slow (each read may require a system call). <b>Input buffering</b> loads large blocks of characters into memory at once, and the lexical analyzer works on this buffer instead, refilling it only when needed.</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Agar hum har character ke liye seedha disk se read karein to bahut slow ho jaayega (har baar system call lagti hai). Isliye ek badi chunk memory me load kar li jaati hai — isse buffer kehte hain — aur scanner usi buffer par kaam karta hai, jab buffer khatam hone laga tabhi agla block load hota hai.</p>
+  </div>
+  <div class="card">
+    <h3>Two-Buffer Scheme</h3>
+    <ul class="keypoints">
+      <li>Two buffers, each of size N (e.g., 4096 bytes), are used alternately.</li>
+      <li><b>lexemeBegin</b> pointer marks the start of the current lexeme being scanned.</li>
+      <li><b>forward</b> pointer scans ahead, character by character, until a pattern match is found.</li>
+      <li>Each buffer ends with a special <b>sentinel</b> character (usually <span class="mono">eof</span>) to detect buffer-end in a single comparison, instead of checking both "end of buffer" and "actual character" separately every step.</li>
+      <li>When <span class="mono">forward</span> hits a sentinel: if it's genuinely the end of input, lexical analysis stops; otherwise, the other buffer is refilled and forward "wraps" into it.</li>
+      <li>This sentinel trick means only <b>one</b> test is needed per character advance instead of two — a real efficiency win.</li>
+    </ul>
+  </div>
+  <div class="diagram-wrap"><svg viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="20" width="200" height="40" fill="none" stroke="var(--text-dim)"/>
+    <rect x="210" y="20" width="200" height="40" fill="none" stroke="var(--text-dim)"/>
+    <text x="110" y="15" text-anchor="middle" font-size="12">Buffer 1</text>
+    <text x="310" y="15" text-anchor="middle" font-size="12">Buffer 2</text>
+    <text x="205" y="45" text-anchor="middle" font-size="14" fill="var(--accent-2)">eof</text>
+    <text x="405" y="45" text-anchor="middle" font-size="14" fill="var(--accent-2)">eof</text>
+    <line x1="70" y1="60" x2="70" y2="90" class="trans-line"/><text x="70" y="105" text-anchor="middle" font-size="11">lexemeBegin</text>
+    <line x1="150" y1="60" x2="150" y2="90" class="trans-line"/><text x="150" y="105" text-anchor="middle" font-size="11">forward</text>
+  </svg></div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 1 — Pointer movement trace <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Buffer content: <span class="mono">"c=a+b" + eof</span>. Trace lexemeBegin and forward while scanning the identifier "a" as a standalone token (positions numbered from 1).</p>
+      <p><b>Solution:</b> Start: lexemeBegin=forward=position of 'a' (position 3, after "c="). Scanner advances forward one char at a time as long as the character continues a valid identifier pattern. Since 'a' is followed by '+' (not letter/digit), forward stops right after 'a' — forward = position 3 still (single char lexeme), token "a" is emitted, then lexemeBegin is reset to forward's new position (position 4, the '+').</p>
+      <div class="callout tip"><b>📝 Exam Trick:</b> forward always moves at least one step beyond the lexeme to "peek" at the character that breaks the pattern, then retracts by one (this is called "retraction") before emitting the token.</div>
+    </div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD PROBLEM 2 — Buffer boundary crossing <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <p><b>Problem:</b> Buffer size = 8 characters. Source = "internat" | "ional;" (split across two buffers as shown). Explain what happens when forward reaches the sentinel exactly in the middle of scanning the identifier "international".</p>
+      <p><b>Solution:</b> forward reaches the sentinel at the end of Buffer 1 while still inside a valid identifier lexeme (mid-word). The scanner detects this is NOT true end-of-file (a real eof would follow actual program end), so it triggers a <b>reload</b>: Buffer 2 is filled with the next chunk ("ional;" + eof), and forward simply continues moving into Buffer 2 seamlessly, treating both buffers as one logical continuous stream. Scanning resumes and completes at the ';' character, correctly identifying the full lexeme "international".</p>
+      <div class="callout mistake"><b>⚠️ Common Mistake:</b> Thinking a lexeme can never span two buffers — the whole point of the two-buffer scheme (vs one buffer) is to allow exactly this, without losing any characters.</div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="errors">
+  <div class="topic-head"><span class="icon">⚠️</span><h2>17. Error Handling</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>English</h3>
+    <p>Errors can occur in any compilation phase. A good compiler must <b>detect</b>, <b>report</b> (clearly, with line/column info), and where possible, <b>recover</b> from errors to keep finding further errors in the same pass, rather than stopping at the very first one.</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Errors kisi bhi phase me ho sakti hain. Achhe compiler ka kaam hai error ko detect karna, clearly report karna (line number ke saath), aur jahan tak possible ho recover karke aage badhna — taaki ek hi run me multiple errors mil jaayein, sirf first error par ruk na jaaye.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Error Type</th><th>Phase Detected</th><th>Example</th></tr>
+    <tr><td>Lexical Error</td><td>Lexical Analysis</td><td>Invalid character, unterminated string, malformed number</td></tr>
+    <tr><td>Syntax Error</td><td>Syntax Analysis</td><td>Missing semicolon, unbalanced parentheses</td></tr>
+    <tr><td>Semantic Error</td><td>Semantic Analysis</td><td>Type mismatch, undeclared variable</td></tr>
+    <tr><td>Runtime Error</td><td>Execution (after compilation)</td><td>Division by zero, null pointer access</td></tr>
+  </table></div>
+  <div class="card">
+    <h3>Common Lexical Errors &amp; Recovery Strategies</h3>
+    <ul class="keypoints">
+      <li><b>Invalid character:</b> e.g. "@" outside a valid context — skip the character and continue (panic mode).</li>
+      <li><b>Invalid identifier:</b> e.g. "2count" (starts with digit) — flag error, try to resynchronize at next whitespace/delimiter.</li>
+      <li><b>Unterminated string:</b> missing closing quote — assume string ends at end of line, report error.</li>
+      <li><b>Invalid numeric literal:</b> e.g. "3.14.15" — take the longest valid prefix as a token, flag remainder as error.</li>
+      <li><b>Panic mode recovery:</b> delete characters until a synchronizing token is found (widely used, simple, general-purpose).</li>
+      <li><b>Phrase-level recovery:</b> locally repair (e.g., insert a missing semicolon) so parsing can continue.</li>
+    </ul>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 SCENARIO QUESTION 1 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> A student writes <span class="mono">let x = "hello;</span> (missing closing quote) followed by more valid code on the next line. What happens under panic-mode recovery in the lexer?</p>
+    <p><b>A:</b> The lexer detects the unterminated string at end-of-line (no closing quote found), reports a lexical error ("unterminated string literal"), and typically treats the string as ending at the newline so scanning can resume cleanly on the next line — preventing one error from cascading into false errors on every subsequent line.</p></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 SCENARIO QUESTION 2 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> Why can a single missing semicolon sometimes cause a cascade of many (mostly false) syntax errors being reported?</p>
+    <p><b>A:</b> Without error recovery, the parser's internal state gets thrown off after the missing token — it starts trying to fit subsequent, otherwise-correct tokens into the wrong grammar rule, generating a chain of misleading errors. Good parsers use synchronizing tokens (like statement-ending symbols) to "resynchronize" state after the first real error, so later correct code isn't falsely flagged.</p></div>
+  </div>
+</section>
+
+<section class="topic" id="bootstrapping">
+  <div class="topic-head"><span class="icon">🔄</span><h2>18. Bootstrapping</h2><span class="topic-num">UNIT 2</span></div>
+  <div class="card">
+    <h3>English</h3>
+    <p><b>Bootstrapping</b> is the technique of using a simpler/existing compiler to build a more complete compiler for a language — including using a compiler written in a language to compile itself, once a minimal working version exists (a "self-hosting" compiler).</p>
+    <h3 style="margin-top:14px;">Hinglish</h3>
+    <p>Bootstrapping ka matlab hai ek chhote/existing compiler ka use karke ek naya, bada compiler banana. Sabse interesting cheez ye hai ki language B ka compiler khud language B me likha ja sakta hai — bas shuruaat ke liye ek chhota "seed" compiler kisi doosri language me chahiye hota hai.</p>
+  </div>
+  <div class="diagram-wrap"><svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="a9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" style="fill:var(--text-dim)"/></marker></defs>
+    <rect x="30" y="10" width="240" height="40" rx="4" class="state-circle"/><text x="150" y="34" text-anchor="middle" font-size="12">Compiler A (written in Language X) compiles a subset of Language B</text>
+    <line x1="150" y1="50" x2="150" y2="78" class="trans-line" marker-end="url(#a9)"/>
+    <rect x="30" y="80" width="240" height="40" rx="4" class="state-circle"/><text x="150" y="104" text-anchor="middle" font-size="12">Minimal Compiler for Language B (running, but written in X)</text>
+    <line x1="150" y1="120" x2="150" y2="148" class="trans-line" marker-end="url(#a9)"/>
+    <rect x="30" y="150" width="240" height="40" rx="4" class="state-circle"/><text x="150" y="174" text-anchor="middle" font-size="12">Full Compiler for B, written IN Language B itself</text>
+    <line x1="150" y1="190" x2="150" y2="218" class="trans-line" marker-end="url(#a9)"/>
+    <rect x="30" y="220" width="240" height="40" rx="4" class="final-circle"/><text x="150" y="244" text-anchor="middle" font-size="12">Self-Hosting Compiler ✔</text>
+  </svg></div>
+  <div class="card">
+    <h3>Key Points</h3>
+    <ul class="keypoints">
+      <li><b>Self-hosting compiler:</b> a compiler for language B that is itself written in language B.</li>
+      <li><b>Cross compiler:</b> a compiler that runs on one machine/platform but generates code for a different target machine/platform.</li>
+      <li>Initial "seed" compiler is usually written in an already-existing language (or even hand-written machine code, historically).</li>
+      <li><b>Compiler migration:</b> once self-hosted, future versions of the compiler can be developed and improved using the language itself.</li>
+      <li>Classic example: early C compilers were bootstrapped, GCC and many modern compilers are self-hosting today.</li>
+    </ul>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD QUESTION 1 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> If the very first compiler for language B must be written in some other language, how can B's compiler ever end up "written in B"? Isn't this circular?</p>
+    <p><b>A:</b> It's not circular — it's incremental. First, a minimal subset of B (say, B₀) is compiled using an existing language X, producing a working-but-limited compiler. That minimal compiler is then used to compile a program <i>written in B</i> that implements a fuller compiler for B — this program is source code in B, but it doesn't need the final compiler to exist yet, only the minimal B₀ compiler to translate it. Each generation extends the language features supported, until eventually a full-featured compiler for B, written in B, can compile itself.</p></div>
+  </div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">🔥 HARD QUESTION 2 <span class="arrow">▶</span></button>
+    <div class="cbody"><p><b>Q:</b> Why is a self-hosting compiler considered strong evidence that a programming language is "mature" or "production-ready"?</p>
+    <p><b>A:</b> Writing a compiler is a large, complex, real-world software project (parsing, optimization, code generation, error handling, performance-sensitive data structures). If a language is expressive and robust enough for its own compiler-writers to comfortably build and maintain such a system in the language itself, that's a strong practical signal the language has the necessary features, tooling, and performance characteristics for serious software engineering — not just toy programs.</p></div>
+  </div>
+</section>
+
+<section class="topic" id="exammaster">
+  <div class="topic-head"><span class="icon">🎯</span><h2>Exam Master Section</h2></div>
+
+  <div class="card">
+    <h3>1. Important Definitions (one-liners)</h3>
+    <ul class="keypoints">
+      <li><b>Alphabet (Σ):</b> finite non-empty set of symbols.</li>
+      <li><b>String:</b> finite sequence of symbols from Σ; ε = empty string.</li>
+      <li><b>Σ*:</b> set of all strings over Σ, including ε. Σ⁺ = Σ* − {ε}.</li>
+      <li><b>Language:</b> any subset L ⊆ Σ*.</li>
+      <li><b>DFA:</b> 5-tuple (Q,Σ,δ,q₀,F) where δ: Q×Σ→Q (exactly one transition).</li>
+      <li><b>NFA:</b> like DFA but δ: Q×Σ→P(Q) (multiple/zero transitions, ε allowed).</li>
+      <li><b>Subset Construction:</b> algorithm converting NFA to an equivalent DFA.</li>
+      <li><b>Regular Expression:</b> algebraic formula (using +, ·, *) describing a regular language.</li>
+      <li><b>Thompson's Construction:</b> algorithm converting RE to NFA.</li>
+      <li><b>State Elimination:</b> algorithm converting FA to RE.</li>
+      <li><b>Translator:</b> program converting source code to target code.</li>
+      <li><b>Compiler:</b> translates whole program before execution. <b>Interpreter:</b> translates+executes line by line.</li>
+      <li><b>Token:</b> category of lexemes. <b>Lexeme:</b> actual matched text. <b>Pattern:</b> rule defining a token's lexemes.</li>
+      <li><b>Input Buffering:</b> technique of reading source code in large in-memory blocks for efficiency.</li>
+      <li><b>Bootstrapping:</b> building a compiler using a simpler/existing compiler, eventually self-hosting.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>2. Important Differences</h3>
+    <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">DFA vs NFA <span class="arrow">▶</span></button>
+      <div class="cbody"><div class="table-wrap"><table><tr><th>DFA</th><th>NFA</th></tr>
+      <tr><td>Exactly one transition per (state,symbol)</td><td>Zero, one, or many transitions allowed</td></tr>
+      <tr><td>No ε-transitions</td><td>ε-transitions allowed</td></tr>
+      <tr><td>Easier to implement directly</td><td>Easier/shorter to construct from a problem statement</td></tr>
+      <tr><td>Same expressive power as NFA</td><td>Same expressive power as DFA</td></tr>
+      </table></div></div>
+    </div>
+    <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">Compiler vs Interpreter <span class="arrow">▶</span></button>
+      <div class="cbody"><p>See full comparison table in Topic 12 above — key difference: whole-program translation with separate object code (compiler) vs line-by-line translate+execute with no persistent object code (interpreter).</p></div>
+    </div>
+    <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">Token vs Lexeme vs Pattern <span class="arrow">▶</span></button>
+      <div class="cbody"><p>Token = category name (IDENTIFIER). Lexeme = actual text ("count"). Pattern = rule describing valid lexemes for a token (letter(letter|digit)*).</p></div>
+    </div>
+    <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">Compiler vs Assembler <span class="arrow">▶</span></button>
+      <div class="cbody"><p>A compiler translates a high-level language to a lower-level language (often assembly or machine code); an assembler specifically translates assembly language (mnemonics) into machine code. An assembler is a simpler, more direct 1-to-1-ish translation than a compiler.</p></div>
+    </div>
+    <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">Regular Expression vs Finite Automata <span class="arrow">▶</span></button>
+      <div class="cbody"><p>A regular expression is a declarative, algebraic notation ("what" the language is); a finite automaton is an operational machine model ("how" to check membership by processing symbols). Both describe exactly the class of regular languages and can be converted into each other.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Important Formulas / Notation</h3>
+    <div class="formula small">Σ* = Σ⁰ ∪ Σ¹ ∪ Σ² ∪ ...</div>
+    <div class="formula small">M = (Q, Σ, δ, q₀, F)</div>
+    <div class="formula small">δ: Q × Σ → Q  (DFA)</div>
+    <div class="formula small">δ: Q × (Σ ∪ {ε}) → P(Q)  (NFA)</div>
+    <div class="formula small">L ⊆ Σ*</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Frequently Asked University Questions</h3>
+    <ol class="keypoints" style="padding-left:22px;">
+      <li>Define alphabet, string, and language with examples.</li>
+      <li>Explain Kleene closure and Kleene plus with an example each.</li>
+      <li>Define DFA formally and explain each component of its 5-tuple.</li>
+      <li>Construct a DFA for binary strings divisible by 3.</li>
+      <li>Differentiate between DFA and NFA with a suitable example.</li>
+      <li>Explain the subset construction algorithm for NFA to DFA conversion.</li>
+      <li>Convert a given NFA (with ε-transitions) to its equivalent DFA.</li>
+      <li>Write regular expressions for: (a) strings with exactly two 1's, (b) strings not containing "aa".</li>
+      <li>Explain Thompson's Construction with a suitable regular expression example.</li>
+      <li>Explain the state elimination method to convert an FA to a regular expression.</li>
+      <li>What is a translator? Explain its types with a diagram.</li>
+      <li>Differentiate between a compiler and an interpreter.</li>
+      <li>List and explain the phases of a compiler with a neat diagram.</li>
+      <li>Explain the role of the symbol table and error handler in compilation.</li>
+      <li>Trace a simple expression through all phases of compilation.</li>
+      <li>What is lexical analysis? Explain the role of a lexical analyzer.</li>
+      <li>Differentiate between token, lexeme, and pattern with an example.</li>
+      <li>Explain the two-buffer input scheme with a diagram.</li>
+      <li>Explain different types of compiler errors with examples.</li>
+      <li>What is bootstrapping? Explain self-hosting and cross-compilers.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>5. Hard Practice Problems (attempt before opening Answer Key)</h3>
+    <ol class="keypoints" style="padding-left:22px;">
+      <li>Construct a DFA over {0,1} accepting strings that contain "11" as a substring.</li>
+      <li>Construct a DFA over {a,b} accepting strings where every 'a' is immediately followed by a 'b'.</li>
+      <li>Construct an NFA over {0,1} for strings ending in "10".</li>
+      <li>Convert the NFA from Q3 to an equivalent DFA using subset construction.</li>
+      <li>Write a regular expression for strings over {0,1} that start and end with the same symbol.</li>
+      <li>Write a regular expression for strings over {a,b} with length divisible by 3.</li>
+      <li>Convert the RE a*b(a+b)* into an NFA using Thompson's Construction.</li>
+      <li>Convert a 3-state DFA of your choice (accepting strings ending in "ab") into a regular expression using state elimination.</li>
+      <li>Design a DFA for binary strings whose decimal value is divisible by 4.</li>
+      <li>Explain, with a suitable diagram, why (a+b)* and (a*b*)* describe the same language.</li>
+      <li>List all tokens for the statement: <span class="mono">while(i&lt;=n){sum=sum+i;i++;}</span></li>
+      <li>Explain how the lexical analyzer would report an error for the input <span class="mono">2var = 10;</span></li>
+      <li>Trace the buffer/pointer movement for scanning ">=" versus ">" alone in "x>=5" vs "x>5".</li>
+      <li>Compare, with an example, how a compiler and an interpreter handle a runtime division-by-zero.</li>
+      <li>Explain why writing a compiler for language B in language B (bootstrapping) requires at least one prior "seed" compiler.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="topic" id="answerkey">
+  <div class="topic-head"><span class="icon">✅</span><h2>Answer Key / Solutions</h2></div>
+  <div class="collapsible"><button class="ctoggle" onclick="toggleC(this)">Show All Solutions <span class="arrow">▶</span></button>
+    <div class="cbody">
+      <ol class="keypoints" style="padding-left:22px;">
+        <li><b>Contains "11":</b> States q0(start)→(0)q0,(1)q1; q1→(1)q2[final],(0)q0; q2→(0,1)q2 (final, trap). Accepts anything once "11" seen.</li>
+        <li><b>Every 'a' followed by 'b':</b> q0(start,final)→(b)q0,(a)q1; q1→(b)q0,(a)=dead/trap(reject). Only q0 is final, so string must never end right after an 'a'.</li>
+        <li><b>NFA ending "10":</b> q0(start)→(0,1)q0,(1)q1; q1→(0)q2[final]. Non-deterministic since q0 has two choices on '1'.</li>
+        <li><b>Subset construction of Q3's NFA:</b> A={q0}: on1→{q0,q1}=B, on0→{q0}=A. B: on1→{q0,q1}=B, on0→{q0,q2}=C. C={q0,q2}(final): on1→{q0,q1}=B, on0→{q0}=A. Final states={C}.</li>
+        <li><b>Same start/end symbol:</b> 0(0+1)*0 + 1(0+1)*1 + 0 + 1 (the last two cover single-character strings).</li>
+        <li><b>Length divisible by 3:</b> ((a+b)(a+b)(a+b))* — group any 3 symbols at a time, repeated zero or more times.</li>
+        <li><b>a*b(a+b)* via Thompson:</b> Concatenate: [loop-NFA for a*] → [single edge for b] → [loop-NFA for (a+b)*], linked by ε-transitions between each block's final and the next block's start.</li>
+        <li><b>DFA (ends "ab") → RE via elimination:</b> Typical result: (a+b)*ab — any prefix, ending exactly in "ab".</li>
+        <li><b>Divisible by 4 (binary):</b> Track last two bits read as state (00,01,10,11 mod-4 remainder groups); accept when remainder ≡ 0, i.e., last two bits = "00" (for strings of length ≥2); state machine has 4 "remainder" states plus care for short strings.</li>
+        <li><b>(a+b)* vs (a*b*)*:</b> Both generate every possible string over {a,b} including ε — (a*b*)* allows any interleaving because the outer star can repeat "some a's then some b's" blocks in any order/count, ultimately covering all combinations, same as (a+b)*.</li>
+        <li><b>Tokens for while-loop:</b> while(KEYWORD) ((LPAREN) i(ID) &lt;=(RELOP) n(ID) )(RPAREN) {(LBRACE) sum(ID) =(ASSIGN) sum(ID) +(PLUS) i(ID) ;(SEMI) i(ID) ++(INCR) ;(SEMI) }(RBRACE).</li>
+        <li><b>"2var = 10;" error:</b> Lexical analyzer starts matching an identifier pattern which requires starting with a letter, but sees a digit first — flags a "malformed identifier" / invalid token error at that position, then attempts recovery (e.g., treating "2" as NUMBER and "var" as a separate ID, or flagging outright, depending on the compiler's recovery policy).</li>
+        <li><b>">=" vs ">" pointer trace:</b> forward always advances one extra character to check for "=" after seeing ">" (lookahead). If "=" follows, forward includes it in the lexeme (token RELOP "&gt;="); if not, forward retracts one position, emitting just "&gt;" (token GT), and lexemeBegin moves to the retracted position.</li>
+        <li><b>Compiler vs interpreter on div-by-zero:</b> A compiler cannot always detect this at compile time (depends on runtime values), so the compiled program crashes/throws at runtime when actually executed. An interpreter, executing statement-by-statement, hits the same runtime error exactly when it reaches that statement during its single execution pass — the difference is mainly in when compilation vs execution happened, not in error detection capability itself.</li>
+        <li><b>Bootstrapping needs a seed compiler:</b> Because a program written in B can only be turned into a running compiler if *something* can translate B source code — and until B's own compiler exists, that "something" must be an already-existing compiler (the seed), even if only for a minimal subset of B's features.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="revision">
+  <div class="topic-head"><span class="icon">📋</span><h2>One-Day Revision Sheet</h2></div>
+  <div class="card">
+    <h3>Unit 1 — Automata (quick recall)</h3>
+    <ul class="keypoints">
+      <li>Σ = finite symbol set → Σ* = all strings (incl. ε) → L ⊆ Σ* = a language.</li>
+      <li>DFA = (Q,Σ,δ,q₀,F), δ single-valued. NFA = same but δ can give a set, ε allowed.</li>
+      <li>Every NFA → DFA via <b>Subset Construction</b> (ε-closure at every step if ε present).</li>
+      <li>RE operators (precedence high→low): * → concatenation → + (union). ε, ∅ special.</li>
+      <li>RE → FA: <b>Thompson's Construction</b> (build small pieces, glue with ε).</li>
+      <li>FA → RE: <b>State Elimination</b> (remove states one by one, label = in · loop* · out).</li>
+    </ul>
+    <div class="formula small">(a+b)*abb — classic RE example</div>
+  </div>
+  <div class="card">
+    <h3>Unit 2 — Compilers (quick recall)</h3>
+    <ul class="keypoints">
+      <li>Translator: source → target. Types: compiler, interpreter, assembler.</li>
+      <li>Compiler = whole-program translation + separate object code. Interpreter = line-by-line translate+execute.</li>
+      <li>Phases: Lexical → Syntax → Semantic → Intermediate Code → Optimization → Code Generation. Symbol Table + Error Handler support all phases.</li>
+      <li>Lexical analysis: characters → tokens, implemented as a DFA internally.</li>
+      <li>Token = category, Lexeme = actual text, Pattern = matching rule.</li>
+      <li>Input buffering: two buffers + sentinel + lexemeBegin/forward pointers, avoids char-by-char disk reads.</li>
+      <li>Errors: lexical, syntax, semantic, runtime — panic-mode & phrase-level recovery.</li>
+      <li>Bootstrapping: seed compiler → minimal B compiler → full compiler written in B → self-hosting.</li>
+    </ul>
+  </div>
+  <div class="callout important"><b>🎯 Night-before-exam checklist:</b> Redraw the DFA for "divisible by 3", redo the NFA→DFA subset construction once by hand, rewrite the 6 compiler phases with the symbol-table/error-handler side-note, and recite token vs lexeme vs pattern out loud. These four alone cover a huge share of typical question papers.</div>
+</section>
+
+</main>
+</div>
+
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+<footer>
+  Automata Theory &amp; Compiler Design — Complete Engineering Notes · For personal study use · Works fully offline
+</footer>
+
+<script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('atcd-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('atcd-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Artificial Intelligence Unit 4 — Planning Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">AI Notes<small>Unit 4 · Planning</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#prob">prob</a><a href="#ss">ss</a><a href="#pg">pg</a><a href="#pop">pop</a><a href="#bw">bw</a><a href="#revision">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"><div class="unit-label">Start</div><a href="#cover">Cover</a><div class="unit-label">Topics</div><a href="#prob">1. The Planning Problem</a><a href="#ss">2. Planning with State Space Search</a><a href="#pg">3. Planning Graphs</a><a href="#pop">4. Partial-Order Planning (POP)</a><a href="#bw">5. Block World</a><a href="#revision">6. Revision Table</a></aside><main><section class="topic" id="cover"><div class="cover"><div class="sub">Definitions • Hinglish • Easy / Medium / Hard Examples • 6-Marks Ready</div><h1>ARTIFICIAL INTELLIGENCE</h1><div class="sub" style="color:var(--text-dim);font-weight:400;">Unit 4 · Planning</div><div class="unitpills"><span>Planning Problem</span><span>State Space Search</span><span>Planning Graphs</span><span>POP</span><span>Block World</span></div></div><div class="callout tip"><b>💡 How to use:</b> Har topic me pehle definition (6 marks), phir Hinglish, key points, aur Easy/Medium/Hard example.</div></section><section class="topic" id="prob"><div class="topic-head"><span class="icon">🗺️</span><h2>1. The Planning Problem</h2><span class="topic-num">Plan · Basics</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Planning</b> is the task of finding a sequence of actions that changes an <i>initial state</i> into a state that satisfies the <i>goal</i>. A <b>planning problem</b> has 3 parts: (1) the initial state, (2) the set of actions, where each action has <b>preconditions</b> (what must be true before it) and <b>effects</b> (what changes after it: an add list and a delete list), and (3) the goal. It is written in the <b>STRIPS/PDDL</b> language. Classical planning assumes that the environment is fully observable (we can see everything), deterministic (the result of an action is certain), static (nothing changes by itself) and that only one action happens at a time.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Planning = goal tak pahunchne ke liye actions ki sahi list banana. Har action: pehle kya chahiye (precondition), baad me kya badla (effect).</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>STRIPS:</b> state = literals ki list, action = Pre + Add + Delete.</li><li><b>Planner vs search:</b> planner states ko logic me dekhta hai, to strong heuristics milti hain.</li><li><b>Frame problem:</b> jo nahi badla wo state me waisa hi rehta hai.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Planning ka matlab hai goal tak pahunchne ke liye actions ki sahi sequence banana. Pehle batate hain abhi kya situation hai (initial state), kya chahiye (goal), aur kaunse actions allowed hain. Har action ke 2 hisse hote hain: precondition (action chalane ke liye kya sahi hona chahiye) aur effect (action ke baad kya badal jata hai). Isko STRIPS ya PDDL language me likhte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>3 cheezein:</b> Initial state, Goal, Actions.</li><li><b>Action = Precondition + Effect</b> (effect me Add list aur Delete list).</li><li><b>Classical planning assumptions:</b> fully observable, deterministic, ek time pe ek action.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Make tea by writing it as a planning problem.</p><ul><li><b>Initial state:</b> Water, TeaBag</li><li><b>Action MakeTea:</b> precondition = Water &and; TeaBag, effect = Tea</li><li><b>Goal:</b> Tea</li><li><b>Find:</b> A plan to reach the goal</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Check the precondition:</b> MakeTea ko Water aur TeaBag dono chahiye. Initial state me dono hain, to MakeTea <b>applicable</b> hai.<div class="why">&#128161; Action tabhi chal sakta hai jab uski saari preconditions current state me sach hon.</div></div>
+<div class="stp"><b>Step 2 &mdash; Apply the action:</b> MakeTea ka effect Tea hai, to naye state me Tea add ho jaati hai.</div>
+<div class="stp"><b>Step 3 &mdash; Check the goal:</b> Goal Tea hai aur wo ab state me hai, to goal mil gaya.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>MakeTea</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Find a plan for the air cargo problem: move cargo C1 from SFO to JFK.</p><ul><li><b>Initial state:</b> At(C1,SFO) &and; At(P1,SFO)</li><li><b>Goal:</b> At(C1,JFK)</li><li><b>Actions:</b> given in the table below (c = cargo, p = plane, a = airport)</li><li><b>Find:</b> A sequence of actions that reaches the goal</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Load(c,p,a)</td><td>At(c,a) &and; At(p,a)</td><td>&not;At(c,a) &and; In(c,p)</td></tr><tr><td>Fly(p,f,t)</td><td>At(p,f)</td><td>&not;At(p,f) &and; At(p,t)</td></tr><tr><td>Unload(c,p,a)</td><td>In(c,p) &and; At(p,a)</td><td>&not;In(c,p) &and; At(c,a)</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write S0 and the goal:</b> S0 = {At(C1,SFO), At(P1,SFO)}. Goal: At(C1,JFK). Cargo abhi SFO me hai aur use JFK pahunchana hai.</div>
+<div class="stp"><b>Step 2 &mdash; Load the cargo:</b> Load(C1,P1,SFO): precondition At(C1,SFO) &and; At(P1,SFO) dono sach hain. Effect: In(C1,P1) add, At(C1,SFO) delete. To S1 = {In(C1,P1), At(P1,SFO)}.<div class="why">&#128161; Cargo ko plane me rakhna zaroori hai, tabhi plane ke saath ud sakta hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Fly the plane:</b> Fly(P1,SFO,JFK): precondition At(P1,SFO) sach hai. Effect: At(P1,JFK) add, At(P1,SFO) delete. To S2 = {In(C1,P1), At(P1,JFK)}.</div>
+<div class="stp"><b>Step 4 &mdash; Unload the cargo:</b> Unload(C1,P1,JFK): precondition In(C1,P1) &and; At(P1,JFK) dono sach hain. Effect: At(C1,JFK) add, In(C1,P1) delete. To S3 = {At(C1,JFK), At(P1,JFK)}.</div>
+<div class="stp"><b>Step 5 &mdash; Check the goal:</b> At(C1,JFK) S3 me hai, to goal mil gaya.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK)</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Solve the spare tire problem: put the spare tire on the axle.</p><ul><li><b>Initial state:</b> At(Flat,Axle) &and; At(Spare,Trunk)</li><li><b>Goal:</b> At(Spare,Axle)</li><li><b>Actions:</b> given in the table below</li><li><b>Find:</b> A sequence of actions that reaches the goal</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Remove(Spare,Trunk)</td><td>At(Spare,Trunk)</td><td>&not;At(Spare,Trunk) &and; At(Spare,Ground)</td></tr><tr><td>Remove(Flat,Axle)</td><td>At(Flat,Axle)</td><td>&not;At(Flat,Axle) &and; At(Flat,Ground)</td></tr><tr><td>PutOn(Spare,Axle)</td><td>At(Spare,Ground) &and; &not;At(Flat,Axle)</td><td>&not;At(Spare,Ground) &and; At(Spare,Axle)</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Try the goal action first:</b> Goal At(Spare,Axle) PutOn(Spare,Axle) se milta hai. Uski precondition At(Spare,Ground) abhi false hai, to PutOn abhi <b>applicable nahi</b>.<div class="why">&#128161; Pehle dekho kaunsa action goal banata hai, phir uski preconditions ke liye kaam karo.</div></div>
+<div class="stp"><b>Step 2 &mdash; Remove the flat tire:</b> Remove(Flat,Axle): precondition At(Flat,Axle) sach hai. Effect: At(Flat,Ground) add, At(Flat,Axle) delete. To S1 = {At(Flat,Ground), At(Spare,Trunk)}.<div class="why">&#128161; PutOn ko &not;At(Flat,Axle) bhi chahiye, isliye flat tire hataana zaroori hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Remove the spare from the trunk:</b> Remove(Spare,Trunk): precondition At(Spare,Trunk) sach hai. Effect: At(Spare,Ground) add, At(Spare,Trunk) delete. To S2 = {At(Flat,Ground), At(Spare,Ground)}.</div>
+<div class="stp"><b>Step 4 &mdash; Apply PutOn:</b> Ab PutOn ki dono preconditions sach hain: At(Spare,Ground) aur &not;At(Flat,Axle). Effect: At(Spare,Axle) add. To S3 = {At(Flat,Ground), At(Spare,Axle)}. Goal mil gaya.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Remove(Flat,Axle), Remove(Spare,Trunk), PutOn(Spare,Axle)</b>. The two Remove actions can be swapped, but PutOn must come after both.</div>
+</div>
+</section><section class="topic" id="ss"><div class="topic-head"><span class="icon">🔎</span><h2>2. Planning with State Space Search</h2><span class="topic-num">Plan · Search</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>State-space planning</b> means solving a planning problem by searching in the graph of states. <b>Forward (progression) search</b> starts at the initial state and applies every applicable action until a goal state is reached. <b>Backward (regression) search</b> starts from the goal and looks only at <i>relevant</i> actions (actions that achieve some goal literal and do not delete any goal literal). The new goal is found by <b>g' = (g &minus; Eff<sup>+</sup>(a)) &cup; Pre(a)</b>, and this continues until g' is true in the initial state. Heuristics are made by <i>relaxing</i> (simplifying) the problem.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Forward = start se aage badho. Backward = goal se peeche chalo aur dekho kaunsa action chahiye. Backward me kam branching hoti hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Forward:</b> simple, par bekaar actions bhi try karta hai.</li><li><b>Backward:</b> sirf relevant actions, par goal states me variables ho sakte hain.</li><li><b>Heuristic 1:</b> ignore preconditions. <b>Heuristic 2:</b> ignore delete list (relaxed plan length).</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> State space search me planning ko search problem ki tarah solve karte hain. Forward search initial state se shuru karke applicable actions lagata hai. Backward search goal se shuru karta hai aur dekhta hai kaunsa action ye goal bana sakta hai, phir uski precondition ko naya goal bana leta hai. Heuristic se search tez hoti hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Forward (progression):</b> state &rarr; action &rarr; naya state.</li><li><b>Backward (regression):</b> g' = (g &minus; effects) &cup; preconditions.</li><li><b>Heuristics:</b> ignore preconditions, ignore delete list.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Use forward search to reach the goal.</p><ul><li><b>Initial state:</b> A</li><li><b>Actions:</b> a1 changes A into B, a2 changes B into C</li><li><b>Goal:</b> C</li><li><b>Find:</b> A plan using forward search</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start at the initial state:</b> State = A. Applicable action sirf a1 hai (a2 ko B chahiye, jo abhi nahi hai).<div class="why">&#128161; Forward search initial state se shuru hoti hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Apply a1:</b> A &rarr; B. Ab state = B. Ab a2 applicable hai.</div>
+<div class="stp"><b>Step 3 &mdash; Apply a2:</b> B &rarr; C. State = C, jo goal hai.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>a1, a2</b> (A &rarr; B &rarr; C).</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Use forward (progression) search to find a plan for the air cargo problem.</p><ul><li><b>Initial state S0:</b> At(C,A) &and; At(P,A)</li><li><b>Goal:</b> At(C,B)</li><li><b>Actions:</b> given in the table below</li><li><b>Find:</b> A plan by forward search (try all applicable actions)</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Load(c,p,a)</td><td>At(c,a) &and; At(p,a)</td><td>&not;At(c,a) &and; In(c,p)</td></tr><tr><td>Fly(p,f,t)</td><td>At(p,f)</td><td>&not;At(p,f) &and; At(p,t)</td></tr><tr><td>Unload(c,p,a)</td><td>In(c,p) &and; At(p,a)</td><td>&not;In(c,p) &and; At(c,a)</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Find applicable actions in S0:</b> S0 = {At(C,A), At(P,A)}. Load(C,P,A) applicable hai (cargo aur plane dono A me). Fly(P,A,B) applicable hai (plane A me). Unload applicable nahi (cargo plane me nahi hai).<div class="why">&#128161; Forward search me har applicable action ek nayi branch banata hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Branch 1: Load:</b> Load(C,P,A) &rarr; {In(C,P), At(P,A)}. Ab Unload(C,P,A) (S0 par wapas, loop) aur Fly(P,A,B) applicable hain.</div>
+<div class="stp"><b>Step 3 &mdash; Branch 1: Fly:</b> Fly(P,A,B) &rarr; {In(C,P), At(P,B)}. Ab Unload(C,P,B) applicable hai.</div>
+<div class="stp"><b>Step 4 &mdash; Branch 1: Unload:</b> Unload(C,P,B) &rarr; {At(C,B), At(P,B)}. Goal At(C,B) mil gaya.</div>
+<div class="stp"><b>Step 5 &mdash; Branch 2: Fly first:</b> Agar pehle Fly(P,A,B) karein &rarr; {At(C,A), At(P,B)}. Ab Load nahi ho sakta (plane B me hai, cargo A me). Sirf wapas Fly karna bacha, to ye branch bekaar hai.<div class="why">&#128161; Forward search me kabhi kabhi aisi bekaar branches bhi dekhni padti hain.</div></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 600 310" style="width:100%;max-width:600px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="130" width="150" height="50" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="85.0" y="151.5" text-anchor="middle" style="font-size:12px">S0</text><text x="85.0" y="166.5" text-anchor="middle" style="font-size:12px">At(C,A), At(P,A)</text><rect x="210" y="40" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="285.0" y="66.0" text-anchor="middle" style="font-size:12px">In(C,P), At(P,A)</text><line x1="160" y1="145" x2="210" y2="70" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="173.0" y="101.5" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Load(C,P,A)</text><rect x="410" y="40" width="170" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="495.0" y="66.0" text-anchor="middle" style="font-size:12px">In(C,P), At(P,B)</text><line x1="360" y1="62" x2="410" y2="62" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="385.0" y="56.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Fly</text><rect x="410" y="140" width="170" height="44" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="495.0" y="158.5" text-anchor="middle" style="font-size:12px">At(C,B), At(P,B)</text><text x="495.0" y="173.5" text-anchor="middle" style="font-size:12px">GOAL</text><line x1="495" y1="84" x2="495" y2="140" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="547.0" y="107.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Unload(C,P,B)</text><text x="285" y="108" text-anchor="middle" style="font-size:11px;fill:var(--mistake);">Unload(C,P,A): wapas S0 (loop)</text><rect x="210" y="230" width="150" height="44" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="285.0" y="248.5" text-anchor="middle" style="font-size:12px">At(C,A), At(P,B)</text><text x="285.0" y="263.5" text-anchor="middle" style="font-size:12px">Dead end</text><line x1="160" y1="170" x2="210" y2="245" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="171.0" y="217.5" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Fly(P,A,B)</text></svg></div>
+<div class="table-wrap"><table><tr><th>Step</th><th>Action</th><th>Naya state</th></tr><tr><td>Start</td><td>-</td><td>S0 = {At(C,A), At(P,A)}</td></tr><tr><td>1</td><td>Load(C,P,A)</td><td>{In(C,P), At(P,A)}</td></tr><tr><td>2</td><td>Fly(P,A,B)</td><td>{In(C,P), At(P,B)}</td></tr><tr><td>3</td><td>Unload(C,P,B)</td><td>{At(C,B), At(P,B)} GOAL</td></tr><tr><td>Other</td><td>Pehle Fly(P,A,B)</td><td>{At(C,A), At(P,B)} dead end</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Load(C,P,A), Fly(P,A,B), Unload(C,P,B)</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Solve the same air cargo problem using backward (regression) search.</p><ul><li><b>Goal g0:</b> {At(C,B)}</li><li><b>Initial state:</b> {At(C,A), At(P,A)}</li><li><b>Actions:</b> given in the table below</li><li><b>Regression rule:</b> g&prime; = (g &minus; Eff<sup>+</sup>(a)) &cup; Pre(a)</li><li><b>Find:</b> A plan by going backward from the goal</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Load(c,p,a)</td><td>At(c,a) &and; At(p,a)</td><td>&not;At(c,a) &and; In(c,p)</td></tr><tr><td>Fly(p,f,t)</td><td>At(p,f)</td><td>&not;At(p,f) &and; At(p,t)</td></tr><tr><td>Unload(c,p,a)</td><td>In(c,p) &and; At(p,a)</td><td>&not;In(c,p) &and; At(c,a)</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Choose a relevant action for g0:</b> Relevant action = jo goal ki koi literal banaye aur goal ki koi literal delete na kare. At(C,B) kaun banata hai? Unload(C,P,B). Ye g0 ki koi literal delete nahi karta, to relevant hai.<div class="why">&#128161; Backward search me sirf relevant actions dekhte hain, isliye branching kam hoti hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Regress through Unload:</b> g1 = ({At(C,B)} &minus; {At(C,B)}) &cup; {In(C,P), At(P,B)} = {In(C,P), At(P,B)}.<div class="why">&#128161; Pehle goal ki achieved literal hatao, phir action ki precondition jodo.</div></div>
+<div class="stp"><b>Step 3 &mdash; Regress through Fly:</b> At(P,B) kaun banata hai? Fly(P,A,B). g2 = ({In(C,P), At(P,B)} &minus; {At(P,B)}) &cup; {At(P,A)} = {In(C,P), At(P,A)}.</div>
+<div class="stp"><b>Step 4 &mdash; Regress through Load:</b> In(C,P) kaun banata hai? Load(C,P,A). g3 = ({In(C,P), At(P,A)} &minus; {In(C,P)}) &cup; {At(C,A), At(P,A)} = {At(C,A), At(P,A)}.</div>
+<div class="stp"><b>Step 5 &mdash; Check with the initial state:</b> g3 bilkul initial state ke barabar hai, to search khatam.</div>
+<div class="stp"><b>Step 6 &mdash; Read the plan in reverse:</b> Humne actions goal se peeche ki taraf chune the (Unload, Fly, Load). Plan ko seedha padhne ke liye ulta karo.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 520 340" style="width:100%;max-width:520px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="20" y="10" width="250" height="48" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="145.0" y="38.0" text-anchor="middle" style="font-size:12px">g0 = {At(C,B)}</text><rect x="20" y="98" width="250" height="48" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="145.0" y="126.0" text-anchor="middle" style="font-size:12px">g1 = {In(C,P), At(P,B)}</text><rect x="20" y="186" width="250" height="48" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="145.0" y="214.0" text-anchor="middle" style="font-size:12px">g2 = {In(C,P), At(P,A)}</text><rect x="20" y="274" width="250" height="48" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="145.0" y="294.5" text-anchor="middle" style="font-size:12px">g3 = {At(C,A), At(P,A)}</text><text x="145.0" y="309.5" text-anchor="middle" style="font-size:12px">= Initial state, DONE</text><line x1="145" y1="58" x2="145" y2="98" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="160" y="84" text-anchor="start" style="font-size:12px;fill:var(--accent-2);font-weight:700">Unload(C,P,B)</text><line x1="145" y1="146" x2="145" y2="186" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="160" y="172" text-anchor="start" style="font-size:12px;fill:var(--accent-2);font-weight:700">Fly(P,A,B)</text><line x1="145" y1="234" x2="145" y2="274" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="160" y="260" text-anchor="start" style="font-size:12px;fill:var(--accent-2);font-weight:700">Load(C,P,A)</text></svg></div>
+<div class="table-wrap"><table><tr><th>Goal</th><th>Relevant action</th><th>Naya goal</th></tr><tr><td>g0 = {At(C,B)}</td><td>Unload(C,P,B)</td><td>g1 = {In(C,P), At(P,B)}</td></tr><tr><td>g1</td><td>Fly(P,A,B)</td><td>g2 = {In(C,P), At(P,A)}</td></tr><tr><td>g2</td><td>Load(C,P,A)</td><td>g3 = {At(C,A), At(P,A)} = Initial state, DONE</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Load(C,P,A), Fly(P,A,B), Unload(C,P,B)</b>.</div>
+</div>
+</section><section class="topic" id="pg"><div class="topic-head"><span class="icon">📶</span><h2>3. Planning Graphs</h2><span class="topic-num">Plan · GraphPlan</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>planning graph</b> is a layered graph of small (polynomial) size. It has <i>state levels</i> S<sub>i</sub> (literals) and <i>action levels</i> A<sub>i</sub> (actions whose preconditions are in S<sub>i</sub>) one after the other. <b>Persistence (no-op) actions</b> carry a literal forward to the next level unchanged. <b>Mutex</b> (mutual exclusion) links mark pairs that cannot be true together: actions with inconsistent effects, interference or competing needs, and literals that cannot hold together (they are opposites, or every way of making them is mutex). If all goal literals appear at some level and no two of them are mutex, a plan may exist. <b>GraphPlan</b> then extracts the plan by searching backward. The planning graph is also used to compute heuristics.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Planning graph level-by-level batata hai kya kya possible ho sakta hai. Mutex = ye dono ek saath nahi ho sakte. Goal jab bina mutex ke dikhe to plan nikalo.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>Levels badhte jaate hain jab tak graph leveled off na ho.</li><li>Literals sirf badhte hain, mutex ghatte hain.</li><li>Plan level = parallel steps.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Planning graph ek layered graph hai jisme state levels (S0, S1, ...) aur action levels (A0, A1, ...) ek ke baad ek aate hain. Isme ye dikhta hai ki kitne steps me goal possible ho sakta hai. Mutex link batata hai ki do cheezein ek saath nahi ho sakti. Jab graph aur nahi badhta to ise leveled off kehte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Levels:</b> S0 &rarr; A0 &rarr; S1 &rarr; A1 &rarr; S2.</li><li><b>Persistence action (no-op):</b> literal agle level me wahi rehta hai.</li><li><b>Mutex:</b> inconsistent effects, interference, competing needs.</li><li><b>GraphPlan:</b> goal jab bina mutex ke dikhe, tab backward plan nikalo.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Explain how the levels of a planning graph are built.</p><ul><li><b>S0:</b> the literals that are true in the initial state</li><li><b>A0:</b> the actions of the first action level</li><li><b>Find:</b> How S1 is made from S0 and A0</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start with S0:</b> S0 me wo saari literals hoti hain jo shuru me sach hain.</div>
+<div class="stp"><b>Step 2 &mdash; Build A0:</b> A0 me wo saare actions aate hain jinki preconditions S0 me hain. Saath me persistence (no-op) actions bhi aate hain, jo literal ko jaise ka taisa aage le jaate hain.</div>
+<div class="stp"><b>Step 3 &mdash; Build S1:</b> A0 ke actions ke effects (aur persist hui literals) milke S1 banate hain.</div>
+<div class="stp"><b>Step 4 &mdash; Repeat:</b> Isi tarah A1, S2, ... banate jaate hain jab tak saari goal literals ek level me aa jaayein aur unme mutex na ho.<div class="why">&#128161; Planning graph ek chain hai jo level-level aage badhti hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> S0 &rarr; A0 (actions with preconditions in S0) &rarr; S1 (their effects) &rarr; A1 &rarr; S2 &rarr; ... until the goal appears with no mutex.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Build the planning graph for the cake problem and find a plan.</p><ul><li><b>Initial state:</b> Have(Cake) (and &not;Eaten(Cake))</li><li><b>Goal:</b> Have(Cake) &and; Eaten(Cake)</li><li><b>Eat(Cake):</b> precondition Have(Cake); effect &not;Have(Cake) &and; Eaten(Cake)</li><li><b>Bake(Cake):</b> precondition &not;Have(Cake); effect Have(Cake)</li><li><b>Find:</b> The first level where the goal appears without mutex, and the plan</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Level S0:</b> S0 = {Have, &not;Eaten}.</div>
+<div class="stp"><b>Step 2 &mdash; Level A0:</b> Eat applicable hai (Have S0 me hai). Bake nahi (&not;Have S0 me nahi hai). Saath me persistence actions: persist(Have), persist(&not;Eaten).</div>
+<div class="stp"><b>Step 3 &mdash; Level S1:</b> Have (persist se), &not;Have (Eat se), Eaten (Eat se), &not;Eaten (persist se).</div>
+<div class="stp"><b>Step 4 &mdash; Mutex in S1:</b> Have aur &not;Have opposite hain, to mutex. Eaten aur &not;Eaten opposite hain, to mutex. Have aur Eaten bhi mutex hain, kyunki Have persist se aaya aur Eaten, Eat se aaya, aur Eat khud Have ko delete karta hai (interference).<div class="why">&#128161; Mutex = wo pair jo ek saath sach nahi ho sakte.</div></div>
+<div class="stp"><b>Step 5 &mdash; Check the goal at S1:</b> Goal Have &and; Eaten S1 me dono maujood hain, par ye dono mutex hain. To 1 level me goal possible nahi.</div>
+<div class="stp"><b>Step 6 &mdash; Level A1 and S2:</b> A1: Bake (&not;Have S1 me hai), Eat, persistence. S2 me Have (Bake se) aur Eaten (persist se) dono aate hain, aur ab ye mutex nahi hain.<div class="why">&#128161; Naye action Bake ne Have ko dobara banaya, isliye mutex khatam hua.</div></div>
+<div class="stp"><b>Step 7 &mdash; Extract the plan:</b> Goal S2 me hai. Peeche chalo: Have &larr; Bake (A1), Eaten &larr; Eat (A0).</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 790 225" style="width:100%;max-width:790px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="60" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S0</text><text x="225" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">A0</text><text x="390" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S1</text><text x="555" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">A1</text><text x="720" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S2</text><rect x="10" y="30" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="60.0" y="51.0" text-anchor="middle" style="font-size:11px">Have</text><rect x="10" y="110" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="60.0" y="131.0" text-anchor="middle" style="font-size:11px">&not;Eaten</text><rect x="170" y="20" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="225.0" y="41.0" text-anchor="middle" style="font-size:11px">Eat</text><rect x="170" y="76" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="225.0" y="97.0" text-anchor="middle" style="font-size:11px">persist Have</text><rect x="170" y="132" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="225.0" y="153.0" text-anchor="middle" style="font-size:11px">persist &not;Eaten</text><rect x="340" y="18" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="390.0" y="39.0" text-anchor="middle" style="font-size:11px">Have</text><rect x="340" y="62" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="390.0" y="83.0" text-anchor="middle" style="font-size:11px">&not;Have</text><rect x="340" y="106" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="390.0" y="127.0" text-anchor="middle" style="font-size:11px">Eaten</text><rect x="340" y="150" width="100" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="390.0" y="171.0" text-anchor="middle" style="font-size:11px">&not;Eaten</text><rect x="500" y="20" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="555.0" y="41.0" text-anchor="middle" style="font-size:11px">Eat</text><rect x="500" y="76" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="555.0" y="97.0" text-anchor="middle" style="font-size:11px">Bake</text><rect x="500" y="132" width="110" height="34" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="555.0" y="153.0" text-anchor="middle" style="font-size:11px">persist Eaten</text><rect x="670" y="56" width="100" height="34" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="720.0" y="77.0" text-anchor="middle" style="font-size:11px">Have</text><rect x="670" y="112" width="100" height="34" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="720.0" y="133.0" text-anchor="middle" style="font-size:11px">Eaten</text><line x1="110" y1="47" x2="170" y2="37" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="110" y1="47" x2="170" y2="93" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="110" y1="127" x2="170" y2="149" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="280" y1="37" x2="340" y2="79" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="280" y1="37" x2="340" y2="123" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="280" y1="93" x2="340" y2="35" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="280" y1="149" x2="340" y2="167" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="440" y1="92" x2="500" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="610" y1="93" x2="670" y2="73" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="610" y1="149" x2="670" y2="129" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="390" y="205" text-anchor="middle" style="font-size:12px;fill:var(--mistake);font-weight:700">Mutex in S1: Have&ndash;&not;Have, Eaten&ndash;&not;Eaten, Have&ndash;Eaten</text><text x="720" y="170" text-anchor="middle" style="font-size:12px;fill:var(--accent);font-weight:700">GOAL</text><text x="720" y="185" text-anchor="middle" style="font-size:11px;fill:var(--accent);">mutex nahi</text></svg></div>
+<div class="table-wrap"><table><tr><th>Level</th><th>Contents</th></tr><tr><td>S0</td><td>Have, &not;Eaten</td></tr><tr><td>A0</td><td>Eat, persist(Have), persist(&not;Eaten)</td></tr><tr><td>S1</td><td>Have, &not;Have, Eaten, &not;Eaten (mutex: Have&ndash;&not;Have, Eaten&ndash;&not;Eaten, Have&ndash;Eaten)</td></tr><tr><td>A1</td><td>Eat, Bake, persistence</td></tr><tr><td>S2</td><td>Have, Eaten (Have&ndash;Eaten ab mutex nahi) &rarr; GOAL</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The goal appears at S2 without mutex. Plan = <b>Eat, Bake</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Build the planning graph for the spare tire problem and extract a plan.</p><ul><li><b>Initial state S0:</b> At(Flat,Axle), At(Spare,Trunk)</li><li><b>Goal:</b> At(Spare,Axle)</li><li><b>Actions:</b> given in the table below</li><li><b>Find:</b> The level where the goal appears, and the plan (with parallel steps)</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Remove(Spare,Trunk)</td><td>At(Spare,Trunk)</td><td>&not;At(Spare,Trunk) &and; At(Spare,Ground)</td></tr><tr><td>Remove(Flat,Axle)</td><td>At(Flat,Axle)</td><td>&not;At(Flat,Axle) &and; At(Flat,Ground)</td></tr><tr><td>PutOn(Spare,Axle)</td><td>At(Spare,Ground) &and; &not;At(Flat,Axle)</td><td>&not;At(Spare,Ground) &and; At(Spare,Axle)</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Level A0:</b> Remove(Spare,Trunk) aur Remove(Flat,Axle) dono applicable hain. PutOn nahi, kyunki At(Spare,Ground) abhi nahi hai.</div>
+<div class="stp"><b>Step 2 &mdash; Level S1:</b> S1 me aate hain: At(Spare,Ground), &not;At(Spare,Trunk), At(Flat,Ground), &not;At(Flat,Axle) aur persist hui literals.</div>
+<div class="stp"><b>Step 3 &mdash; Check mutex:</b> At(Spare,Ground) aur &not;At(Flat,Axle) ko do alag actions ne banaya hai, aur ye dono actions mutex nahi hain. To ye dono literals bhi mutex nahi hain.<div class="why">&#128161; Do independent actions ke effects ek saath sach ho sakte hain.</div></div>
+<div class="stp"><b>Step 4 &mdash; Level A1 and S2:</b> Ab PutOn(Spare,Axle) applicable hai (uski dono preconditions S1 me hain aur mutex nahi). S2 me At(Spare,Axle) aa gaya. Goal level 2 par mil gaya.</div>
+<div class="stp"><b>Step 5 &mdash; Extract the plan (backward):</b> At(Spare,Axle) &larr; PutOn (A1). PutOn ki preconditions: At(Spare,Ground) &larr; Remove(Spare,Trunk) aur &not;At(Flat,Axle) &larr; Remove(Flat,Axle) (dono A0).<div class="why">&#128161; GraphPlan plan ko goal se peeche chalke nikalta hai.</div></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 840 215" style="width:100%;max-width:840px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="75" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S0</text><text x="260" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">A0</text><text x="440" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S1</text><text x="610" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">A1</text><text x="765" y="12" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">S2</text><rect x="10" y="30" width="130" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="75.0" y="54.0" text-anchor="middle" style="font-size:12px">At(Flat,Axle)</text><rect x="10" y="110" width="130" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="75.0" y="134.0" text-anchor="middle" style="font-size:12px">At(Spare,Trunk)</text><rect x="190" y="30" width="150" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="265.0" y="54.0" text-anchor="middle" style="font-size:12px">Remove(Flat,Axle)</text><rect x="190" y="110" width="150" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="265.0" y="134.0" text-anchor="middle" style="font-size:12px">Remove(Spare,Trunk)</text><rect x="370" y="30" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="445.0" y="48.5" text-anchor="middle" style="font-size:12px">&not;At(Flat,Axle)</text><text x="445.0" y="63.5" text-anchor="middle" style="font-size:12px">At(Flat,Ground)</text><rect x="370" y="106" width="150" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="445.0" y="124.5" text-anchor="middle" style="font-size:12px">At(Spare,Ground)</text><text x="445.0" y="139.5" text-anchor="middle" style="font-size:12px">&not;At(Spare,Trunk)</text><rect x="550" y="70" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="610.0" y="88.5" text-anchor="middle" style="font-size:12px">PutOn</text><text x="610.0" y="103.5" text-anchor="middle" style="font-size:12px">(Spare,Axle)</text><rect x="700" y="70" width="130" height="44" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="765.0" y="88.5" text-anchor="middle" style="font-size:12px">At(Spare,Axle)</text><text x="765.0" y="103.5" text-anchor="middle" style="font-size:12px">GOAL</text><line x1="140" y1="50" x2="190" y2="50" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="140" y1="130" x2="190" y2="130" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="340" y1="50" x2="370" y2="50" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="340" y1="130" x2="370" y2="128" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="520" y1="56" x2="550" y2="85" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="520" y1="128" x2="550" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="670" y1="92" x2="700" y2="92" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="420" y="185" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Plan: {Remove(Spare,Trunk), Remove(Flat,Axle)} ek saath, phir PutOn(Spare,Axle)</text></svg></div>
+<div class="table-wrap"><table><tr><th>Level</th><th>Contents</th></tr><tr><td>S0</td><td>At(Flat,Axle), At(Spare,Trunk)</td></tr><tr><td>A0</td><td>Remove(Spare,Trunk), Remove(Flat,Axle), persistence</td></tr><tr><td>S1</td><td>At(Spare,Ground), &not;At(Flat,Axle), At(Flat,Ground), &not;At(Spare,Trunk), ...</td></tr><tr><td>A1</td><td>PutOn(Spare,Axle), persistence</td></tr><tr><td>S2</td><td>At(Spare,Axle) &rarr; GOAL</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = {Remove(Spare,Trunk), Remove(Flat,Axle)} at the same time, then <b>PutOn(Spare,Axle)</b>. A planning graph also gives parallel steps.</div>
+</div>
+</section><section class="topic" id="pop"><div class="topic-head"><span class="icon">🧵</span><h2>4. Partial-Order Planning (POP)</h2><span class="topic-num">Plan · Example</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>partial-order planner</b> searches in the space of <i>plans</i> instead of the space of states. A plan has: <b>actions</b> (including Start and Finish), <b>ordering constraints</b> (A &lt; B means A comes before B), <b>causal links</b> (A &rarr;<sup>p</sup> B means A achieves condition p for B) and a set of <b>open preconditions</b> (preconditions that are not yet satisfied). The planner repeatedly picks an open precondition and satisfies it with an existing or a new action, and adds a causal link and an ordering. A <b>threat</b> is an action that could delete p between A and B. It is resolved by <b>promotion</b> (place the threat after B) or <b>demotion</b> (place it before A). The plan is complete when there are no open preconditions and no threats.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> POP me sirf zaruri order lagate hain. Baaki free rehte hain. Ye least-commitment approach hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Causal link:</b> A &rarr;p B = A ne p banaya, B ko chahiye.</li><li><b>Threat:</b> beech me koi action p ko tod de to problem.</li><li><b>Output:</b> ek partial order, jisse kai total orders nikal sakte hain.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Partial-order planning (POP) me plan ka poora order pehle se fix nahi karte. Sirf wahi order lagate hain jo zaruri hai. Plan ke 4 hisse hote hain: actions, ordering constraints (A &lt; B), causal links (A banata hai p, B ko p chahiye) aur open preconditions. Jab koi doosra action kisi link ko tod sakta ho to use threat kehte hain aur use order se hata dete hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Start</b> action ke effects = initial state, <b>Finish</b> action ki preconditions = goal.</li><li><b>Threat solve karna:</b> Promotion (threat action baad me) ya Demotion (threat action pehle).</li><li><b>Fayda:</b> flexible, kaam parallel ho sakte hain, galat order ka backtracking kam.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A person wants to wear socks and shoes. Which order is really needed?</p><ul><li>The right sock must be put on before the right shoe</li><li>The left sock must be put on before the left shoe</li><li>There is no order between the left side and the right side</li><li><b>Find:</b> The partial order and how many total orders it allows</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write the needed constraints:</b> RightSock &lt; RightShoe aur LeftSock &lt; LeftShoe. Bas yahi order zaroori hai.</div>
+<div class="stp"><b>Step 2 &mdash; Look for missing constraints:</b> Left aur right side ke beech koi order nahi hai, yaani wo kisi bhi order me ya saath me ho sakte hain.<div class="why">&#128161; Partial order me sirf zaroori order likhte hain, baaki free chhod dete hain.</div></div>
+<div class="stp"><b>Step 3 &mdash; Count the total orders:</b> Chaar actions me se do chain (har chain me 2 actions) ko mix karne ke 6 tareeke hain. Jaise: RightSock, RightShoe, LeftSock, LeftShoe, ya RightSock, LeftSock, RightShoe, LeftShoe.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> This is a <b>partial order</b>: two chains (RightSock &lt; RightShoe and LeftSock &lt; LeftShoe) that allow 6 total orders.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Build a partial-order plan for putting on socks and shoes.</p><ul><li><b>Actions:</b> RightSock (effect RightSockOn), RightShoe (precondition RightSockOn, effect RightShoeOn), LeftSock (effect LeftSockOn), LeftShoe (precondition LeftSockOn, effect LeftShoeOn)</li><li><b>Goal:</b> RightShoeOn &and; LeftShoeOn</li><li><b>Find:</b> The plan with causal links and ordering constraints</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Start with Finish:</b> Finish ki open preconditions RightShoeOn aur LeftShoeOn hain. RightShoeOn ko RightShoe deta hai. Causal link: RightShoe &rarr; Finish.</div>
+<div class="stp"><b>Step 2 &mdash; Satisfy RightShoe:</b> RightShoe ki open precondition RightSockOn hai. RightSock ye deta hai. Causal link RightSock &rarr; RightShoe aur ordering RightSock &lt; RightShoe.<div class="why">&#128161; Causal link yaad rakhta hai ki kaun action kiske liye kaunsi condition bana raha hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Satisfy the left side:</b> Wahi left ke liye: LeftShoe &rarr; Finish, LeftSock &rarr; LeftShoe, ordering LeftSock &lt; LeftShoe.</div>
+<div class="stp"><b>Step 4 &mdash; Check completeness:</b> Koi open precondition nahi bachi aur koi threat nahi hai, to plan complete hai.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 230" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="92" width="70" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="45.0" y="116.0" text-anchor="middle" style="font-size:13px">Start</text><rect x="130" y="30" width="110" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="185.0" y="54.0" text-anchor="middle" style="font-size:12px">RightSock</text><rect x="300" y="30" width="110" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="355.0" y="54.0" text-anchor="middle" style="font-size:12px">RightShoe</text><rect x="130" y="160" width="110" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="185.0" y="184.0" text-anchor="middle" style="font-size:12px">LeftSock</text><rect x="300" y="160" width="110" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="355.0" y="184.0" text-anchor="middle" style="font-size:12px">LeftShoe</text><rect x="470" y="92" width="80" height="40" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="510.0" y="116.0" text-anchor="middle" style="font-size:13px">Finish</text><line x1="80" y1="100" x2="130" y2="56" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="80" y1="124" x2="130" y2="176" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="240" y1="50" x2="300" y2="50" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="270.0" y="44.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">RightSockOn</text><line x1="240" y1="180" x2="300" y2="180" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="270.0" y="174.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">LeftSockOn</text><line x1="410" y1="56" x2="470" y2="100" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="454.0" y="72.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">RightShoeOn</text><line x1="410" y1="176" x2="470" y2="124" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="454.0" y="164.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">LeftShoeOn</text></svg></div>
+<div class="table-wrap"><table><tr><th>Causal link</th><th>Matlab</th></tr><tr><td>RightSock &rarr; RightShoe</td><td>RightSockOn (RightShoe ko chahiye)</td></tr><tr><td>RightShoe &rarr; Finish</td><td>RightShoeOn (goal)</td></tr><tr><td>LeftSock &rarr; LeftShoe</td><td>LeftSockOn (LeftShoe ko chahiye)</td></tr><tr><td>LeftShoe &rarr; Finish</td><td>LeftShoeOn (goal)</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The right chain and the left chain are independent, so the plan allows 6 total orders, for example RightSock, RightShoe, LeftSock, LeftShoe. One partial-order plan shows all of them in a compact way.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Build a partial-order plan for the spare tire problem. Check whether the extra action LeaveOvernight can be used.</p><ul><li><b>Initial state:</b> At(Flat,Axle), At(Spare,Trunk)</li><li><b>Goal:</b> At(Spare,Axle)</li><li><b>Actions:</b> given in the table below (LeaveOvernight is the extra action)</li><li><b>Find:</b> The ordering of actions and whether LeaveOvernight is allowed</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr><tr><td>Remove(Spare,Trunk)</td><td>At(Spare,Trunk)</td><td>&not;At(Spare,Trunk) &and; At(Spare,Ground)</td></tr><tr><td>Remove(Flat,Axle)</td><td>At(Flat,Axle)</td><td>&not;At(Flat,Axle) &and; At(Flat,Ground)</td></tr><tr><td>PutOn(Spare,Axle)</td><td>At(Spare,Ground) &and; &not;At(Flat,Axle)</td><td>&not;At(Spare,Ground) &and; At(Spare,Axle)</td></tr><tr><td>LeaveOvernight</td><td>(none)</td><td>&not;At(Spare,Ground) &and; &not;At(Spare,Axle) &and; &not;At(Spare,Trunk) &and; &not;At(Flat,Ground) &and; &not;At(Flat,Axle)</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Satisfy the goal:</b> Finish ki open precondition At(Spare,Axle) hai. Ise PutOn(Spare,Axle) deta hai. Link: PutOn &rarr; Finish.</div>
+<div class="stp"><b>Step 2 &mdash; Satisfy PutOn:</b> PutOn ki open preconditions: At(Spare,Ground) &larr; Remove(Spare,Trunk), aur &not;At(Flat,Axle) &larr; Remove(Flat,Axle). Dono links add karo.</div>
+<div class="stp"><b>Step 3 &mdash; Satisfy the Remove actions:</b> Remove(Spare,Trunk) ki precondition At(Spare,Trunk) Start se milti hai. Remove(Flat,Axle) ki At(Flat,Axle) bhi Start se. Ab koi open precondition nahi.</div>
+<div class="stp"><b>Step 4 &mdash; Threat check with LeaveOvernight:</b> Agar LeaveOvernight plan me daalein, wo At(Spare,Ground) ko delete karta hai. To wo link Remove(Spare,Trunk) &rarr; PutOn ko <b>threaten</b> karta hai.<div class="why">&#128161; Threat = aisa action jo kisi causal link ki condition ko beech me tod sakta hai.</div></div>
+<div class="stp"><b>Step 5 &mdash; Try promotion and demotion:</b> Promotion (PutOn ke baad rakho): wo At(Spare,Axle) ko tod deta hai, yaani link PutOn &rarr; Finish toot jaata hai. Demotion (Remove se pehle rakho): wo At(Spare,Trunk) ko tod deta hai, yaani link Start &rarr; Remove toot jaata hai. Dono fail.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 700 280" style="width:100%;max-width:700px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="100" width="70" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="45.0" y="124.0" text-anchor="middle" style="font-size:13px">Start</text><rect x="150" y="30" width="170" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="235.0" y="54.0" text-anchor="middle" style="font-size:12px">Remove(Flat,Axle)</text><rect x="150" y="170" width="170" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="235.0" y="194.0" text-anchor="middle" style="font-size:12px">Remove(Spare,Trunk)</text><rect x="400" y="100" width="170" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="485.0" y="124.0" text-anchor="middle" style="font-size:12px">PutOn(Spare,Axle)</text><rect x="620" y="100" width="70" height="40" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="655.0" y="124.0" text-anchor="middle" style="font-size:13px">Finish</text><line x1="80" y1="108" x2="150" y2="55" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="80" y1="132" x2="150" y2="190" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="320" y1="50" x2="400" y2="108" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="326.0" y="63.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">&not;At(Flat,Axle)</text><line x1="320" y1="190" x2="400" y2="132" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="326.0" y="187.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">At(Spare,Ground)</text><line x1="570" y1="120" x2="620" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="595" y="92" text-anchor="middle" style="font-size:10px;fill:var(--text-dim);">At(Spare,Axle)</text><rect x="400" y="215" width="200" height="40" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="500.0" y="239.0" text-anchor="middle" style="font-size:12px">LeaveOvernight  &#10007;</text><text x="500" y="270" text-anchor="middle" style="font-size:11px;fill:var(--mistake);">Threat promotion ya demotion se solve nahi hota, isliye use nahi hota</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> LeaveOvernight cannot be used. Final order: <b>Start &lt; {Remove(Flat,Axle), Remove(Spare,Trunk)} &lt; PutOn &lt; Finish</b>. The order of the two Remove actions is free.</div>
+</div>
+</section><section class="topic" id="bw"><div class="topic-head"><span class="icon">🧱</span><h2>5. Block World</h2><span class="topic-num">Plan · Example</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>The <b>blocks world</b> is a classic planning domain. Blocks lie on a table or on top of each other, and a robot arm moves one clear block (a block with nothing on top) at a time. State predicates: <b>On(x,y), OnTable(x), Clear(x), Holding(x), HandEmpty</b>. Operators: <b>Pickup(x), Putdown(x), Stack(x,y), Unstack(x,y)</b>, each with STRIPS preconditions and effects. This domain shows <b>goal interaction</b>, for example the <i>Sussman anomaly</i>, where achieving the goals one by one fails.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Block world me ek time pe ek hi block uthta hai aur sirf wo jiske upar kuch nahi. Is domain se planning ke saare idea samajh aate hain.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Pickup(x):</b> pre Clear(x), OnTable(x), HandEmpty; eff Holding(x).</li><li><b>Putdown(x):</b> pre Holding(x); eff OnTable(x), Clear(x), HandEmpty.</li><li><b>Stack(x,y):</b> pre Holding(x), Clear(y); eff On(x,y), Clear(x), HandEmpty.</li><li><b>Unstack(x,y):</b> pre On(x,y), Clear(x), HandEmpty; eff Holding(x), Clear(y).</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Block world ek classic planning problem hai. Table par blocks rakhe hain, robot arm ek time me ek hi block utha sakta hai, aur sirf wahi block utha sakta hai jiske upar kuch nahi (clear). Goal hota hai blocks ko ek khaas tower me lagana. Isme 4 actions hote hain: Pickup, Putdown, Stack, Unstack.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Predicates:</b> On(x,y), OnTable(x), Clear(x), Holding(x), HandEmpty.</li><li><b>Sussman anomaly:</b> jab 2 goals ek doosre ko tod dete hain.</li><li><b>Lesson:</b> goals ko alag alag solve karna kabhi kabhi fail hota hai.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Two blocks A and B are on the table. Make A stand on B.</p><ul><li><b>Initial state:</b> OnTable(A), OnTable(B), Clear(A), Clear(B), HandEmpty</li><li><b>Goal:</b> On(A,B)</li><li><b>Find:</b> A plan</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Pick up A:</b> Pickup(A): preconditions OnTable(A), Clear(A), HandEmpty sab sach hain. Ab Holding(A).<div class="why">&#128161; Robot arm ek baar me ek hi block utha sakta hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Stack A on B:</b> Stack(A,B): preconditions Holding(A) aur Clear(B) sach hain. Ab On(A,B) aur HandEmpty.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Pickup(A), Stack(A,B)</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In the blocks world, move A on top of B.</p><ul><li><b>Initial state:</b> On(C,A), OnTable(A), OnTable(B)</li><li><b>Goal:</b> On(A,B)</li><li><b>Actions:</b> given in the table below</li><li><b>Find:</b> A plan</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr>
+<tr><td>Pickup(x)</td><td>OnTable(x) &and; Clear(x) &and; HandEmpty</td><td>Holding(x) &and; &not;OnTable(x) &and; &not;Clear(x) &and; &not;HandEmpty</td></tr>
+<tr><td>Putdown(x)</td><td>Holding(x)</td><td>OnTable(x) &and; Clear(x) &and; HandEmpty &and; &not;Holding(x)</td></tr>
+<tr><td>Stack(x,y)</td><td>Holding(x) &and; Clear(y)</td><td>On(x,y) &and; Clear(x) &and; HandEmpty &and; &not;Holding(x) &and; &not;Clear(y)</td></tr>
+<tr><td>Unstack(x,y)</td><td>On(x,y) &and; Clear(x) &and; HandEmpty</td><td>Holding(x) &and; Clear(y) &and; &not;On(x,y) &and; &not;Clear(x) &and; &not;HandEmpty</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Understand the problem:</b> C, A ke upar rakha hai, to A <b>clear nahi</b> hai. Pickup(A) ke liye A clear hona chahiye, isliye pehle C hataana padega.</div>
+<div class="stp"><b>Step 2 &mdash; Unstack C:</b> Unstack(C,A): C clear hai aur hand empty hai. Ab Holding(C) aur Clear(A).</div>
+<div class="stp"><b>Step 3 &mdash; Put C down:</b> Putdown(C): hand khaali karne ke liye C ko table par rakho. Ab C table par hai aur HandEmpty.<div class="why">&#128161; Hand me C hai, to usse A nahi utha sakte. Isliye C ko pehle neeche rakhna zaroori hai.</div></div>
+<div class="stp"><b>Step 4 &mdash; Pick up A:</b> Pickup(A): A clear hai, table par hai aur hand empty hai. Ab Holding(A).</div>
+<div class="stp"><b>Step 5 &mdash; Stack A on B:</b> Stack(A,B): Holding(A) aur Clear(B) sach hain. Ab On(A,B).</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 480 210" style="width:100%;max-width:480px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="60" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Init</text><rect x="40" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="62.0" y="156.0" text-anchor="middle" style="font-size:15px">A</text><rect x="40" y="98" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="62.0" y="120.0" text-anchor="middle" style="font-size:15px">C</text><rect x="110" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="132.0" y="156.0" text-anchor="middle" style="font-size:15px">B</text><line x1="20" y1="170" x2="170" y2="170" style="stroke:var(--text-dim);stroke-width:2"/><line x1="190" y1="130" x2="290" y2="130" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="240.0" y="122.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Plan (4 actions)</text><text x="380" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Goal</text><rect x="340" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="362.0" y="156.0" text-anchor="middle" style="font-size:15px">B</text><rect x="340" y="98" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="362.0" y="120.0" text-anchor="middle" style="font-size:15px">A</text><line x1="310" y1="170" x2="420" y2="170" style="stroke:var(--text-dim);stroke-width:2"/></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan = <b>Unstack(C,A), Putdown(C), Pickup(A), Stack(A,B)</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Solve the Sussman anomaly: build the tower A on B on C.</p><ul><li><b>Initial state:</b> On(C,A), OnTable(A), OnTable(B)</li><li><b>Goal:</b> On(A,B) &and; On(B,C)</li><li><b>Actions:</b> given in the table below</li><li><b>Find:</b> A plan that achieves both goals</li></ul></div>
+<div class="table-wrap"><table><tr><th>Action</th><th>Precondition</th><th>Effect</th></tr>
+<tr><td>Pickup(x)</td><td>OnTable(x) &and; Clear(x) &and; HandEmpty</td><td>Holding(x) &and; &not;OnTable(x) &and; &not;Clear(x) &and; &not;HandEmpty</td></tr>
+<tr><td>Putdown(x)</td><td>Holding(x)</td><td>OnTable(x) &and; Clear(x) &and; HandEmpty &and; &not;Holding(x)</td></tr>
+<tr><td>Stack(x,y)</td><td>Holding(x) &and; Clear(y)</td><td>On(x,y) &and; Clear(x) &and; HandEmpty &and; &not;Holding(x) &and; &not;Clear(y)</td></tr>
+<tr><td>Unstack(x,y)</td><td>On(x,y) &and; Clear(x) &and; HandEmpty</td><td>Holding(x) &and; Clear(y) &and; &not;On(x,y) &and; &not;Clear(x) &and; &not;HandEmpty</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Wrong way: one goal at a time:</b> Pehle On(A,B) karo: Unstack(C,A), Putdown(C), Pickup(A), Stack(A,B). Ab On(B,C) chahiye, par B ke upar A hai, to B utha nahi sakte. Sab kuch ulta karna padta hai aur pehle goal ka kaam barbaad ho jaata hai.<div class="why">&#128161; Isi ko goal interaction kehte hain: ek goal pura karna doosre ko bigaad deta hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Right way: unstack C:</b> Unstack(C,A) &rarr; Holding(C), Clear(A).</div>
+<div class="stp"><b>Step 3 &mdash; Put C down:</b> Putdown(C) &rarr; C table par. Ab A, B, C teeno table par hain.</div>
+<div class="stp"><b>Step 4 &mdash; Build the bottom pair first:</b> Pickup(B) &rarr; Holding(B). Stack(B,C) &rarr; On(B,C). Pehle ye isliye, kyunki B neeche wali pair me aata hai aur baad me iske upar A aayega.<div class="why">&#128161; Goals ko sahi order me interleave karne se conflict nahi hota.</div></div>
+<div class="stp"><b>Step 5 &mdash; Add A on top:</b> Pickup(A) (A clear aur table par hai). Stack(A,B) (B clear hai) &rarr; On(A,B).</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 640 340" style="width:100%;max-width:640px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><text x="110" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Init</text><rect x="70" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="92.0" y="156.0" text-anchor="middle" style="font-size:15px">A</text><rect x="70" y="98" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="92.0" y="120.0" text-anchor="middle" style="font-size:15px">C</text><rect x="150" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="172.0" y="156.0" text-anchor="middle" style="font-size:15px">B</text><line x1="40" y1="170" x2="210" y2="170" style="stroke:var(--text-dim);stroke-width:2"/><text x="500" y="20" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Goal</text><rect x="478" y="134" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="500.0" y="156.0" text-anchor="middle" style="font-size:15px">C</text><rect x="478" y="98" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="500.0" y="120.0" text-anchor="middle" style="font-size:15px">B</text><rect x="478" y="62" width="44" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="500.0" y="84.0" text-anchor="middle" style="font-size:15px">A</text><line x1="440" y1="170" x2="560" y2="170" style="stroke:var(--text-dim);stroke-width:2"/><line x1="240" y1="120" x2="420" y2="120" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="330.0" y="112.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">Sussman anomaly</text><rect x="20" y="205" width="185" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="112.5" y="229.0" text-anchor="middle" style="font-size:12px">1. Unstack(C,A)</text><rect x="225" y="205" width="185" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="317.5" y="229.0" text-anchor="middle" style="font-size:12px">2. Putdown(C)</text><rect x="430" y="205" width="185" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="522.5" y="229.0" text-anchor="middle" style="font-size:12px">3. Pickup(B)</text><rect x="20" y="265" width="185" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="112.5" y="289.0" text-anchor="middle" style="font-size:12px">4. Stack(B,C)</text><rect x="225" y="265" width="185" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="317.5" y="289.0" text-anchor="middle" style="font-size:12px">5. Pickup(A)</text><rect x="430" y="265" width="185" height="40" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="522.5" y="289.0" text-anchor="middle" style="font-size:12px">6. Stack(A,B)</text><line x1="205" y1="225" x2="225" y2="225" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="410" y1="225" x2="430" y2="225" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="205" y1="285" x2="225" y2="285" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="410" y1="285" x2="430" y2="285" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="320" y="196" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">Sahi plan (goals interleave)</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Plan (6 actions) = <b>Unstack(C,A), Putdown(C), Pickup(B), Stack(B,C), Pickup(A), Stack(A,B)</b>. The tower is A on B on C. Partial-order planning handles such goal conflicts easily.</div>
+</div>
+</section><section class="topic" id="revision"><div class="topic-head"><span class="icon">📋</span><h2>6. Revision Table</h2></div><div class="card" style=""><h3>Quick Revision</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Core idea</th><th>Remember</th></tr><tr><td>Planning problem</td><td>Init + Actions (Pre/Eff) + Goal</td><td>STRIPS / PDDL</td></tr><tr><td>State space search</td><td>Forward from init, backward from goal</td><td>g' = (g &minus; eff) &cup; pre</td></tr><tr><td>Planning graph</td><td>Levels S, A with mutex</td><td>Leveled off, GraphPlan</td></tr><tr><td>Partial-order planning</td><td>Actions, orderings, causal links</td><td>Threat: promotion / demotion</td></tr><tr><td>Block world</td><td>On, Clear, Holding, HandEmpty</td><td>Sussman anomaly needs interleaving</td></tr></table></div></div></section></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>AI Unit 4 · Planning</footer><script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('ai4-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('ai4-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+</script></body></html>

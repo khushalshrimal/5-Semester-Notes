@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cryptography and Network Security Unit 5 — Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+
+/* ===== CNS Unit 1 content mapped to the AI notes design ===== */
+section.topic{padding-bottom:20px;}
+section.topic .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin:0 0 4px;}
+section.topic h1.pt{font-size:24px;margin:0 0 6px;color:var(--text);}
+section.topic .sub{font-family:var(--sans);font-size:14.5px;color:var(--text-dim);margin:0 0 16px;max-width:none;}
+section.topic h2{font-size:18px;margin:26px 0 10px;color:var(--accent-2);border-top:1px solid var(--border);padding-top:16px;}
+section.topic h3{font-size:15px;margin:18px 0 8px;color:var(--accent);}
+section.topic p{margin:0 0 12px;}
+section.topic ul,section.topic ol{padding-left:22px;}
+section.topic li{margin-bottom:6px;}
+section.topic .mono,section.topic code{font-family:var(--mono);background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+section.topic .toclist{columns:2;gap:24px;max-width:640px;margin:20px auto 0;text-align:left;}
+section.topic .toclist div{font-family:var(--sans);font-size:14px;margin-bottom:7px;break-inside:avoid;}
+section.topic .toclist .num{font-family:var(--mono);color:var(--accent);margin-right:8px;}
+@media (max-width:640px){section.topic .toclist{columns:1;}}
+.cover .kicker{font-family:var(--sans);font-size:13px;color:var(--accent-2);font-weight:700;margin-bottom:10px;}
+.cover .big{font-size:clamp(26px,5vw,42px);margin:0 0 8px;line-height:1.2;}
+.cover .accent{color:var(--accent);}
+.cover .lead{font-family:var(--sans);font-size:15px;color:var(--text-dim);max-width:62ch;margin:0 auto 18px;}
+.cover{padding-top:40px;}
+
+/* Hinglish box -> intuition callout */
+.hinglish{border-left:4px solid var(--accent-3);background:var(--remember-bg);padding:12px 16px;margin:14px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.hinglish .tag{display:block;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.6px;color:var(--accent-3);margin-bottom:6px;}
+.hinglish p{margin:0;max-width:none;}
+/* highlight boxes -> tip callout */
+.hi{border-left:4px solid var(--accent);background:var(--tip-bg);padding:12px 16px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid2 .hi{margin:0;}
+/* examples -> cards with given/solution look */
+.example{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);margin:16px 0;box-shadow:var(--shadow);overflow:hidden;}
+.example .exh{display:flex;align-items:center;gap:10px;background:var(--panel-2);padding:9px 16px;font-family:var(--sans);font-weight:800;font-size:13.5px;color:var(--accent);border-bottom:1px solid var(--border);}
+.example .exh .lvl{font-size:10.5px;background:var(--hard-bg);color:var(--accent-2);padding:2px 9px;border-radius:20px;border:1px solid var(--accent-2);letter-spacing:.5px;}
+.example .exb{padding:14px 16px;}
+.example .exb>p:first-child{border-left:5px solid var(--accent-3);background:var(--remember-bg);padding:10px 14px;margin:0 0 12px;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;max-width:none;}
+details.reveal{margin:0;border:none;padding:0;}
+details.reveal summary{display:inline-block;cursor:pointer;background:var(--accent);color:#fff;border-radius:3px;padding:6px 12px;font-family:var(--sans);font-weight:700;font-size:13px;list-style:none;user-select:none;}
+details.reveal summary::-webkit-details-marker{display:none;}
+details.reveal[open] summary{margin-bottom:12px;background:var(--accent-2);}
+ol.solution-steps{list-style:none;counter-reset:stp;margin:0;padding:0;max-width:none;}
+ol.solution-steps>li{counter-increment:stp;border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+ol.solution-steps>li::before{content:counter(stp) ".";font-weight:800;color:var(--accent);margin-right:8px;font-family:var(--mono);}
+ol.solution-steps>li.calc{background:var(--hard-bg);color:var(--text);border-left-color:var(--accent-2);font-family:var(--serif);font-size:15.5px;line-height:1.85;overflow-x:auto;}
+ol.solution-steps>li.calc::before{color:var(--accent-2);}
+ol.solution-steps>li.answer{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);}
+ol.solution-steps>li.answer::before{content:"\2705";margin-right:8px;font-family:var(--sans);}
+ol.solution-steps li.calc strong{color:var(--accent-2);}
+.cx{display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:1px 10px;margin:2px 8px 2px 0;}
+ol.solution-steps .mono,ol.solution-steps li.calc .mono{background:var(--panel);}
+/* cipher grids -> diagram block */
+.cipher-grid{display:block;background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:13.5px;white-space:pre;overflow-x:auto;padding:14px 16px;border-radius:var(--radius);margin:12px 0;line-height:1.5;}
+/* live tool -> card */
+.tool{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent-3);border-radius:var(--radius);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow);font-family:var(--sans);}
+.tool label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;font-family:var(--sans);font-weight:700;}
+.tool input[type=text],.tool input[type=number]{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-family:var(--mono);font-size:14px;margin-bottom:10px;}
+.tool .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.tool .row>div{flex:1;min-width:140px;}
+.tool .out{font-family:var(--mono);background:var(--code-bg);color:var(--code-text);border-left:4px solid var(--accent);padding:10px 12px;border-radius:3px;word-break:break-all;min-height:20px;}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;}
+.badge{font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+section.topic table th{text-align:left;color:var(--text);}
+section.topic table td{text-align:left;}
+@media print{details.reveal summary{display:none;} .example .exb>p:first-child{break-inside:avoid;}}
+
+/* ===== proper visuals (replace old black code blocks) ===== */
+.dg text{font-family:var(--sans);font-size:13.5px;fill:var(--text);dominant-baseline:central;}
+.dg text.m{font-family:var(--serif);font-style:italic;font-size:15px;}
+.dg text.sm{font-size:11.5px;fill:var(--text-dim);}
+.dg text.bd{font-weight:700;}
+.dg .lane{fill:var(--panel-2);stroke:var(--border);stroke-width:1;}
+.dg .bx{fill:var(--panel);stroke:var(--text-dim);stroke-width:1.3;}
+.dg .bxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+.dg .bxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+.dg .bxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+.dg .ln{stroke:var(--text-dim);stroke-width:1.7;fill:none;}
+.dg .lna{stroke:var(--accent-2);stroke-width:2;fill:none;}
+.dg .dash{stroke-dasharray:5 4;}
+.dg .ah{fill:var(--text-dim);}
+.dg .aha{fill:var(--accent-2);}
+.dg .xor{fill:var(--panel);stroke:var(--accent-3);stroke-width:1.8;}
+.dg .xl{stroke:var(--accent-3);stroke-width:1.8;fill:none;}
+.dg svg{display:block;margin:0 auto;}
+.fx{background:var(--panel-2);border:1px solid var(--border);border-left:4px solid var(--accent-2);border-radius:0 var(--radius) var(--radius) 0;padding:12px 18px;margin:14px 0;overflow-x:auto;}
+.fx-line{font-family:var(--serif);font-size:17px;line-height:2;white-space:nowrap;}
+.fx-big{font-size:clamp(17px,3.6vw,22px);}
+.fx-flex{display:flex;flex-wrap:wrap;gap:0 34px;}
+.fx-note,.fx-c{font-family:var(--sans);font-size:13.5px;color:var(--text-dim);}
+.fx-cap{font-family:var(--sans);font-weight:800;font-size:12.5px;letter-spacing:.4px;color:var(--accent);margin-bottom:2px;}
+.fx-ok{font-family:var(--sans);font-size:14.5px;margin-top:6px;padding:8px 12px;background:var(--tip-bg);border-left:4px solid var(--accent);border-radius:0 3px 3px 0;white-space:normal;}
+.fx-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.chip{display:inline-block;font-family:var(--sans);font-size:13px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:2px 12px;color:var(--text);}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:14px 0;}
+.fx-grid .fx-card{background:var(--panel-2);border:1px solid var(--border);border-top:3px solid var(--accent-3);border-radius:var(--radius);padding:8px 14px;overflow-x:auto;}
+.fx-card .fx-line{font-size:15.5px;line-height:1.8;}
+.op{font-family:var(--sans);font-size:.74em;font-weight:700;letter-spacing:.4px;color:var(--accent-3);margin:0 2px;}
+.cases{display:inline-block;vertical-align:middle;border-left:2px solid var(--text-dim);border-radius:10px 0 0 10px;padding-left:12px;margin-left:4px;}
+.cases .case{display:block;line-height:1.8;}
+.cases .cnd{font-family:var(--sans);font-size:14px;color:var(--text-dim);margin-left:22px;}
+.pflow{margin:14px 0;display:flex;flex-direction:column;gap:8px;font-family:var(--sans);}
+.pf-title{font-weight:800;font-size:13px;letter-spacing:.5px;color:var(--accent);text-transform:uppercase;}
+.pf-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 20px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-family:var(--sans);font-size:13.5px;margin:14px 0 6px;}
+.pf-legend b{font-family:var(--serif);font-weight:700;color:var(--accent-3);}
+.pf-step{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:var(--panel-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;}
+.pf-n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;}
+.pf-dir{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:28px;}
+.pf-party{background:var(--panel);border:1.5px solid var(--accent-3);color:var(--accent-3);border-radius:20px;padding:1px 12px;}
+.pf-arrow{color:var(--accent-2);font-size:20px;line-height:1;}
+.pf-verb{color:var(--accent-2);font-style:italic;font-weight:600;}
+.pf-note{color:var(--text-dim);font-weight:400;font-size:13px;margin-left:4px;}
+.pf-msg{display:block;margin-top:6px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:6px 12px;font-family:var(--serif);font-size:16px;line-height:1.7;overflow-x:auto;}
+.pf-def{display:block;margin:5px 0 0 6px;padding:2px 12px;border-left:3px solid var(--border);font-family:var(--serif);font-size:15px;color:var(--text-dim);overflow-x:auto;}
+@media print{.dg text{fill:#000;} .fx,.pf-step{break-inside:avoid;}}
+.hinglish p+p,.hinglish p+ul{margin-top:8px;}.hinglish ul{margin:6px 0 0 18px;padding:0;}.hinglish li{margin:4px 0;}
+</style></head><body><div id="progressBar"></div><header><div class="brand">CNS Notes<small>Unit 5 · Transport &amp; Wireless Security</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#t1">Transport-level Security</a><a href="#t6">Wireless Security</a><a href="#t9">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"></aside><main id="stage"></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>Cryptography and Network Security · Unit 5</footer><script>
+const pages = [];
+pages.push({group:"A", title:"Cover", html:"<div class=\"cover\"><div class=\"kicker\">CRYPTOGRAPHY &amp; NETWORK SECURITY \u00b7 UNIT 5 \u00b7 STUDY NOTES</div>\n<h1 class=\"big\">Transport-level &amp;<br><span class=\"accent\">Wireless Security</span></h1>\n<p class=\"lead\">Simple-English notes for exam preparation. Every topic includes a clear definition, diagrams, a Hinglish explanation box, and two solved examples (one Medium, one Hard). Try each question yourself first, then tap \"Reveal solution\" to check your answer.</p>\n<div class=\"toclist\"><div><span class=\"num\">01</span>Web Security Considerations</div><div><span class=\"num\">02</span>SSL / TLS</div><div><span class=\"num\">03</span>HTTPS</div><div><span class=\"num\">04</span>SSH</div><div><span class=\"num\">05</span>SET (Secure Electronic Transaction)</div><div><span class=\"num\">06</span>Wireless & Mobile Device Security</div><div><span class=\"num\">07</span>IEEE 802.11 Wi-Fi, WEP, WPA, WPA2</div><div><span class=\"num\">08</span>WPA3</div><div><span class=\"num\">09</span>Quick Revision Sheet</div></div></div>"});
+pages.push({group:"A", title:"Web Security Considerations", html:"<div class=\"kicker\">TRANSPORT-LEVEL SECURITY \u00b7 01</div><h1 class=\"pt\">Web Security Considerations</h1><div class=\"sub\">What can go wrong on the web, and which layer we use to fix it.</div>\n<h2>Why the web needs security</h2>\n<p>The Internet is an open network. Any machine between you and the server can read or modify your packets. Web servers are also easy targets, and many users do not understand security risks. For these reasons, we add protection at one or more layers.</p>\n<h3>Web threats</h3><table><tr><th>Threat</th><th>Example</th><th>Counter-measure</th></tr><tr><td>Integrity</td><td>Modifying user data, memory or messages in transit</td><td>Cryptographic checksum (MAC)</td></tr><tr><td>Confidentiality</td><td>Eavesdropping on the network, stealing data from the server</td><td>Encryption, web proxies</td></tr><tr><td>Denial of service</td><td>Flooding the server, killing threads, filling up the disk</td><td>Hard to prevent completely</td></tr><tr><td>Authentication</td><td>Impersonating a user or a server</td><td>Digital signatures, certificates</td></tr></table>\n<h3>Where to apply security</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 560 180\" width=\"560\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"8\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxb\"/><text x=\"280.0\" y=\"24.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">Application layer</tspan> \u2014 S/MIME, PGP, Kerberos, SET</text><text x=\"280.0\" y=\"40.0\" text-anchor=\"middle\" class=\"bd\">specific to one application</text><rect x=\"10\" y=\"66\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxa\"/><text x=\"280.0\" y=\"82.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">Transport layer</tspan> \u2014 SSL / TLS</text><text x=\"280.0\" y=\"98.0\" text-anchor=\"middle\" class=\"bd\">between TCP and HTTP, browser \u2194 server</text><rect x=\"10\" y=\"124\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxc\"/><text x=\"280.0\" y=\"140.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">Network layer</tspan> \u2014 IPSec</text><text x=\"280.0\" y=\"156.0\" text-anchor=\"middle\" class=\"bd\">protects all traffic, apps need no change</text></svg><div class=\"svgcap\">Three layers where security can be added. The higher the layer, the more specific the protection.</div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Web ek <b>khuli sadak</b> jaisa hai, jahan beech raste mein koi bhi aapka packet <b>padh</b> sakta hai ya <b>badal</b> sakta hai. Isliye security teen layers par lagayi jaati hai: <b>network layer</b> (IPSec, poora traffic protect karta hai), <b>transport layer</b> (TLS, browser aur server ke beech) aur <b>application layer</b> (jaise email ya payment ke liye alag security).</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Classify each attack: (a) \"Pay \u20b9100\" is changed to \"Pay \u20b910000\" in transit. (b) A password is captured on public Wi-Fi. (c) Thousands of fake connections crash a website. (d) A fake bank website is created.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(a) The message was modified \u2192 <strong>Integrity</strong> (fix: MAC / TLS).</li><li>(b) Secret data was read by an outsider \u2192 <strong>Confidentiality</strong> (fix: encryption / TLS).</li><li>(c) The service was made unavailable \u2192 <strong>Denial of service</strong>.</li><li>(d) Someone is impersonating the bank \u2192 <strong>Authentication</strong> (fix: server certificate).</li><li class=\"answer\">Answer: Integrity, Confidentiality, DoS, Authentication.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Choose the best layer for each case: (1) browser \u2194 online shop, (2) head office \u2194 branch office, all traffic, (3) an email that must stay encrypted even on the mail server, (4) a card order where the merchant must not see the card number.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>(1) TLS</strong> \u2014 protects the HTTP session without changing the application.</li><li><strong>(2) IPSec</strong> \u2014 every application is protected at once.</li><li><strong>(3) S/MIME or PGP</strong> \u2014 TLS protects only each connection (hop), not the mail stored on the server.</li><li><strong>(4) SET</strong> \u2014 the dual signature hides the card number from the merchant. With TLS alone, the merchant would receive the full data.</li><li class=\"answer\">Answer: TLS, IPSec, S/MIME-PGP, SET. Rule: the more specific the need, the higher the layer.</li></ol></details></div></div>"});
+pages.push({group:"A", title:"SSL / TLS", html:"<div class=\"kicker\">TRANSPORT-LEVEL SECURITY \u00b7 02</div><h1 class=\"pt\">Secure Socket Layer (SSL) &amp; Transport Layer Security (TLS)</h1><div class=\"sub\">A secure channel between browser and server, built on top of TCP.</div>\n<h2>What is SSL/TLS?</h2>\n<p><strong>SSL</strong> (developed by Netscape) and its successor <strong>TLS</strong> (standardised by the IETF) provide <strong>confidentiality, integrity and server authentication</strong> for data sent over TCP. They sit between TCP and the application protocol (for example, HTTP).</p>\n<h3>Architecture</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 560 150\" width=\"560\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"8\" width=\"170\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"95.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">Handshake</text><rect x=\"195\" y=\"8\" width=\"170\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"280.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">Change Cipher Spec</text><rect x=\"380\" y=\"8\" width=\"170\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"465.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">Alert</text><rect x=\"10\" y=\"58\" width=\"540\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"280.0\" y=\"78.0\" text-anchor=\"middle\" class=\"bd\">Record Protocol (fragment, MAC, encrypt)</text><rect x=\"10\" y=\"108\" width=\"540\" height=\"36\" rx=\"7\" class=\"bxc\"/><text x=\"280.0\" y=\"126.0\" text-anchor=\"middle\" class=\"bd\">TCP</text></svg><div class=\"svgcap\">The upper-layer protocols use the Record Protocol, which runs on top of TCP.</div></div>\n<ul><li><strong>Connection</strong> = one temporary transport link. <strong>Session</strong> = an association created by the Handshake Protocol. Many connections can share one session, which avoids the cost of repeating the handshake.</li></ul>\n<h3>Record Protocol</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 682 74\" width=\"682\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"8\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxa\"/><text x=\"56.0\" y=\"37.0\" text-anchor=\"middle\" class=\"bd\">Application data</text><path d=\"M104,37.0 L113.0,37.0\" class=\"ln\"/><polygon points=\"122,37.0 113.0,41.5 113.0,32.5\" class=\"ah\"/><rect x=\"122\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxc\"/><text x=\"170.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">Fragment</text><text x=\"170.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">\u2264 16,384 bytes</text><path d=\"M218,37.0 L227.0,37.0\" class=\"ln\"/><polygon points=\"236,37.0 227.0,41.5 227.0,32.5\" class=\"ah\"/><rect x=\"236\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxb\"/><text x=\"284.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">Compress</text><text x=\"284.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">(optional)</text><path d=\"M332,37.0 L341.0,37.0\" class=\"ln\"/><polygon points=\"350,37.0 341.0,41.5 341.0,32.5\" class=\"ah\"/><rect x=\"350\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxa\"/><text x=\"398.0\" y=\"37.0\" text-anchor=\"middle\" class=\"bd\">Add MAC</text><path d=\"M446,37.0 L455.0,37.0\" class=\"ln\"/><polygon points=\"464,37.0 455.0,41.5 455.0,32.5\" class=\"ah\"/><rect x=\"464\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxc\"/><text x=\"512.0\" y=\"37.0\" text-anchor=\"middle\" class=\"bd\">Encrypt</text><path d=\"M560,37.0 L569.0,37.0\" class=\"ln\"/><polygon points=\"578,37.0 569.0,41.5 569.0,32.5\" class=\"ah\"/><rect x=\"578\" y=\"10\" width=\"96\" height=\"54\" rx=\"7\" class=\"bxb\"/><text x=\"626.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">Add 5-byte</text><text x=\"626.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">header</text></svg><div class=\"svgcap\">Record Protocol: how each block of data is prepared before it is sent.</div></div>\n<p>The 5-byte header contains: content type (8 bits: 20 = change cipher spec, 21 = alert, 22 = handshake, 23 = application data), major version (8 bits), minor version (8 bits) and length (16 bits).</p>\n<h3>Handshake Protocol (4 phases)</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 274\" width=\"640\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"105.0\" y=\"4\" width=\"110\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"160.0\" y=\"19.0\" text-anchor=\"middle\" class=\"bd\">Client</text><path d=\"M160.0,34 L160.0,268\" class=\"ln dash\"/><rect x=\"425.0\" y=\"4\" width=\"110\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"480.0\" y=\"19.0\" text-anchor=\"middle\" class=\"bd\">Server</text><path d=\"M480.0,34 L480.0,268\" class=\"ln dash\"/><path d=\"M160.0,62 L471.0,62.0\" class=\"lna\"/><polygon points=\"480.0,62 471.0,66.5 471.0,57.5\" class=\"aha\"/><text x=\"320.0\" y=\"50.0\" text-anchor=\"middle\" class=\"sm\">1  ClientHello (version, random, cipher suites)</text><path d=\"M480.0,98 L169.0,98.0\" class=\"lna\"/><polygon points=\"160.0,98 169.0,93.5 169.0,102.5\" class=\"aha\"/><text x=\"320.0\" y=\"86.0\" text-anchor=\"middle\" class=\"sm\">2  ServerHello, Certificate, ServerHelloDone</text><path d=\"M160.0,134 L471.0,134.0\" class=\"lna\"/><polygon points=\"480.0,134 471.0,138.5 471.0,129.5\" class=\"aha\"/><text x=\"320.0\" y=\"122.0\" text-anchor=\"middle\" class=\"sm\">3  ClientKeyExchange (pre-master secret)</text><path d=\"M160.0,170 L471.0,170.0\" class=\"lna\"/><polygon points=\"480.0,170 471.0,174.5 471.0,165.5\" class=\"aha\"/><text x=\"320.0\" y=\"158.0\" text-anchor=\"middle\" class=\"sm\">4  ChangeCipherSpec + Finished</text><path d=\"M480.0,206 L169.0,206.0\" class=\"lna\"/><polygon points=\"160.0,206 169.0,201.5 169.0,210.5\" class=\"aha\"/><text x=\"320.0\" y=\"194.0\" text-anchor=\"middle\" class=\"sm\">5  ChangeCipherSpec + Finished</text><path d=\"M160.0,242 L471.0,242.0\" class=\"lna\"/><polygon points=\"480.0,242 471.0,246.5 471.0,237.5\" class=\"aha\"/><text x=\"320.0\" y=\"230.0\" text-anchor=\"middle\" class=\"sm\">\ud83d\udd12 Encrypted application data</text></svg><div class=\"svgcap\">Simplified TLS 1.2 handshake with server authentication only. Application data can flow after 2 round trips.</div></div>\n<ol><li><strong>Hello:</strong> both sides agree on the version, exchange random numbers and choose a cipher suite.</li><li><strong>Server:</strong> sends its certificate and the key exchange message.</li><li><strong>Client:</strong> sends the pre-master secret (and its own certificate, if requested).</li><li><strong>Finish:</strong> both sides exchange the change cipher spec and finished messages.</li></ol>\n<p><strong>Keys:</strong> pre-master secret \u2192 master secret (48 bytes) \u2192 key block \u2192 MAC keys, write keys and IVs. Fresh random values from both sides prevent replay attacks.</p>\n<p><strong>Alert protocol:</strong> each alert is 2 bytes (level: warning or fatal, plus a description code), for example close_notify and bad_record_mac.</p>\n<h3>TLS vs SSL 3.0</h3>\n<p>TLS uses the standard <strong>HMAC</strong>, a pseudo-random function for key expansion, and defines more alert codes. <strong>TLS 1.3</strong> removes weak ciphers, always provides forward secrecy and needs only 1 round trip.</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> TLS ko ek <b>seal-band courier</b> samjho. Sabse pehle server apna <b>certificate</b> dikhakar apni pehchaan prove karta hai, phir dono milkar ek <b>secret key</b> banate hain. Iske baad har parcel (data) us key se lock hota hai aur uspar <b>MAC ki seal</b> lagti hai, taaki koi beech mein usse badal na sake. Is shuruaati setup wale part ko hi <b>Handshake</b> kehte hain.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>An application sends 40,000 bytes of data. Each record uses HMAC-SHA-1 (20-byte MAC) and a 5-byte header. Ignore compression and padding. How many records are needed, and what is the total overhead?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The maximum fragment size is 16,384 bytes.</li><li class=\"calc\"><span class=\"cx\">40,000 \u00f7 16,384 = 2.44 \u2192 3 records</span><span class=\"cx\">16,384 + 16,384 + 7,232 = 40,000</span></li><li>Each record adds 5 (header) + 20 (MAC) = 25 bytes.</li><li class=\"calc\"><span class=\"cx\">3 \u00d7 25 = 75 bytes</span><span class=\"cx\">Total = 40,075 bytes</span></li><li class=\"answer\">Answer: 3 records, 75 bytes overhead.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Consider TLS 1.2 with server authentication only, using AES-128-CBC and HMAC-SHA-1. (a) After how many round trips can application data flow? (b) What is the key block size? (c) How does session resumption help? (d) Why can a recorded handshake not be replayed?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>(a)</strong> Client\u2192Server (ClientHello) and Server\u2192Client (hello, certificate, done) = 1st round trip. Client key exchange + Finished, then Server Finished = 2nd round trip. Data can start after <strong>2 RTT</strong>.</li><li class=\"calc\"><span class=\"cx\">(b) 2 MAC keys \u00d7 20 = 40</span><span class=\"cx\">2 write keys \u00d7 16 = 32</span><span class=\"cx\">Key block = 72 bytes</span></li><li><strong>(c)</strong> The client sends the old session ID. The server agrees, so the certificate and key exchange are skipped. New random values produce fresh keys from the saved master secret. Only <strong>1 RTT</strong> is needed.</li><li><strong>(d)</strong> The random values are new every time, and the Finished message contains a hash of all earlier handshake messages. An old recording will not match.</li><li class=\"answer\">Answer: 2 RTT (full), 1 RTT (resumed), key block 72 bytes.</li></ol></details></div></div>"});
+pages.push({group:"A", title:"HTTPS", html:"<div class=\"kicker\">TRANSPORT-LEVEL SECURITY \u00b7 03</div><h1 class=\"pt\">HTTPS (HTTP over TLS)</h1><div class=\"sub\">The same HTTP, but inside a TLS tunnel.</div>\n<h2>What is HTTPS?</h2>\n<p><strong>HTTPS</strong> is HTTP running on top of SSL/TLS. The URL starts with <span class=\"mono\">https://</span> and the default port is <strong>443</strong> (HTTP uses port 80). The browser first completes the TLS handshake and then sends normal HTTP messages inside the secure connection.</p><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 620 190\" width=\"620\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"70\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"60.0\" y=\"95.0\" text-anchor=\"middle\" class=\"bd\">Browser</text><rect x=\"510\" y=\"70\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"560.0\" y=\"95.0\" text-anchor=\"middle\" class=\"bd\">Web server</text><rect x=\"150\" y=\"60\" width=\"320\" height=\"70\" rx=\"35\" class=\"bxa\"/><text x=\"310\" y=\"87.0\" text-anchor=\"middle\" class=\"bd\">\ud83d\udd12 TLS tunnel (port 443)</text><text x=\"310\" y=\"103.0\" text-anchor=\"middle\" class=\"bd\">HTTP request and reply inside</text><path d=\"M110,95 L141.0,95.0\" class=\"ln\"/><polygon points=\"150,95 141.0,99.5 141.0,90.5\" class=\"ah\"/><path d=\"M470,95 L501.0,95.0\" class=\"ln\"/><polygon points=\"510,95 501.0,99.5 501.0,90.5\" class=\"ah\"/><text x=\"310\" y=\"22.0\" text-anchor=\"middle\" class=\"bd\">Eavesdropper on Wi-Fi sees only:</text><text x=\"310\" y=\"42.0\" text-anchor=\"middle\" class=\"sm\">server IP \u00b7 domain name (DNS/SNI) \u00b7 data size and timing</text><text x=\"310\" y=\"155.0\" text-anchor=\"middle\" class=\"bd\">Hidden: URL path, query, cookies, headers, password, page content</text><text x=\"310\" y=\"175.0\" text-anchor=\"middle\" class=\"sm\">HTTPS = HTTP + TLS</text></svg><div class=\"svgcap\">Everything inside the tunnel is hidden. Only the destination is visible.</div></div>\n<h3>Important points</h3><ul><li><strong>Encrypted:</strong> URL path and query, headers, cookies, form data, page content.</li><li><strong>Not hidden:</strong> server IP, port, domain name, packet size and timing.</li><li><strong>Connection close:</strong> TLS sends a close_notify alert before closing. If TCP is closed without it, it may be a <strong>truncation attack</strong>.</li><li><strong>Browser checks:</strong> the certificate must be signed by a trusted CA, not expired, not revoked, and its name must match the site.</li><li><strong>HSTS:</strong> the server tells the browser to \"always use HTTPS for this domain\". This prevents downgrade (SSL-stripping) attacks.</li></ul><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> HTTP ek <b>postcard</b> ki tarah hai, jise raste mein koi bhi padh sakta hai. HTTPS ek <b>lock wala dabba</b> hai, jiske andar ka saaman koi nahi dekh sakta. Address bar mein \ud83d\udd12 ka matlab hai ki website ka certificate verify ho chuka hai. Bahar se sirf <b>domain name</b> dikhta hai; page ka data aur path chhupa rehta hai.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>You open <span class=\"mono\">https://shop.com/login?user=abc</span> on public Wi-Fi. What can an eavesdropper see, and what stays hidden?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>Visible:</strong> IP address of shop.com, port 443, the domain name \"shop.com\", and roughly how much data was sent and when.</li><li><strong>Hidden:</strong> <span class=\"mono\">/login?user=abc</span>, cookies, headers, password, page content.</li><li class=\"answer\">Answer: the domain is visible; the path and data are not.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Explain the SSL-stripping attack and how HSTS prevents it.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The user types <span class=\"mono\">shop.com</span> without https, so the browser first connects to <span class=\"mono\">http://shop.com</span>.</li><li>The attacker (man in the middle) talks HTTP to the user and HTTPS to the server, and rewrites every https link into http. The user sees no \ud83d\udd12 and may not notice.</li><li>The attacker can now read and change everything in plain text.</li><li><strong>Defence:</strong> the HSTS header (<span class=\"mono\">Strict-Transport-Security</span>) makes the browser use HTTPS automatically. The HSTS preload list protects even the very first visit. Never ignore certificate warnings.</li><li class=\"answer\">Answer: the attack works only because of the first plain HTTP request, and HSTS closes that gap.</li></ol></details></div></div>"});
+pages.push({group:"A", title:"SSH", html:"<div class=\"kicker\">TRANSPORT-LEVEL SECURITY \u00b7 04</div><h1 class=\"pt\">Secure Shell (SSH)</h1><div class=\"sub\">Secure remote login, file transfer and tunnelling on port 22.</div>\n<h2>What is SSH?</h2>\n<p><strong>SSH</strong> is a protocol for secure remote login and other secure network services over an insecure network. It replaces Telnet, rlogin and FTP, which send data in plain text. It also supports secure file transfer (scp, sftp) and <strong>port forwarding</strong>.</p>\n<h3>Three protocols</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 560 238\" width=\"560\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"8\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxb\"/><text x=\"280.0\" y=\"32.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">Connection Protocol</tspan> \u2014 many channels (shell, X11, port forwarding)</text><rect x=\"10\" y=\"66\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxa\"/><text x=\"280.0\" y=\"90.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">User Authentication Protocol</tspan> \u2014 public key, password, host-based</text><rect x=\"10\" y=\"124\" width=\"540\" height=\"48\" rx=\"7\" class=\"bxc\"/><text x=\"280.0\" y=\"148.0\" text-anchor=\"middle\" class=\"bd\"><tspan class=\"bd\">Transport Layer Protocol</tspan> \u2014 server authentication, encryption, integrity (Diffie\u2013Hellman)</text><rect x=\"10\" y=\"182\" width=\"540\" height=\"48\" rx=\"7\" class=\"bx\"/><text x=\"280.0\" y=\"206.0\" text-anchor=\"middle\" class=\"bd\">TCP, port 22</text></svg><div class=\"svgcap\">SSH-2 has three protocols running over TCP.</div></div><ul><li><strong>Transport Layer:</strong> authenticates the server using its <strong>host key</strong> and provides confidentiality and integrity. The keys are generated by a Diffie\u2013Hellman exchange.</li><li><strong>User Authentication:</strong> public key (best), password, or host-based authentication.</li><li><strong>Connection:</strong> multiplexes several logical <strong>channels</strong> over one SSH connection.</li></ul>\n<h3>Packet format</h3>\n<div class=\"fx\"><div class=\"fx-line\">packet_length (4) \u2016 padding_length (1) \u2016 payload \u2016 random padding (4\u2013255) \u2016 MAC</div><div class=\"fx-note\">The total length of everything before the MAC must be a multiple of max(8, cipher block size).</div></div>\n<h3>Port forwarding and host key</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 130\" width=\"640\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"8\" y=\"40\" width=\"110\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"63.0\" y=\"65.0\" text-anchor=\"middle\" class=\"bd\">DB tool</text><rect x=\"150\" y=\"40\" width=\"110\" height=\"50\" rx=\"7\" class=\"bxa\"/><text x=\"205.0\" y=\"57.0\" text-anchor=\"middle\" class=\"bd\">SSH client</text><text x=\"205.0\" y=\"73.0\" text-anchor=\"middle\" class=\"bd\">localhost:8080</text><rect x=\"380\" y=\"40\" width=\"110\" height=\"50\" rx=\"7\" class=\"bxa\"/><text x=\"435.0\" y=\"57.0\" text-anchor=\"middle\" class=\"bd\">SSH server</text><text x=\"435.0\" y=\"73.0\" text-anchor=\"middle\" class=\"bd\">gateway.com</text><rect x=\"530\" y=\"40\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxb\"/><text x=\"580.0\" y=\"57.0\" text-anchor=\"middle\" class=\"bd\">db.internal</text><text x=\"580.0\" y=\"73.0\" text-anchor=\"middle\" class=\"bd\">:5432</text><path d=\"M118,65 L141.0,65.0\" class=\"ln\"/><polygon points=\"150,65 141.0,69.5 141.0,60.5\" class=\"ah\"/><path d=\"M260,65 L371.0,65.0\" class=\"lna\"/><polygon points=\"380,65 371.0,69.5 371.0,60.5\" class=\"aha\"/><path d=\"M490,65 L521.0,65.0\" class=\"ln\"/><polygon points=\"530,65 521.0,69.5 521.0,60.5\" class=\"ah\"/><text x=\"320\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">\ud83d\udd12 encrypted SSH tunnel</text><text x=\"320\" y=\"110.0\" text-anchor=\"middle\" class=\"sm\">ssh -L 8080:db.internal:5432 user@gateway.com</text><text x=\"75\" y=\"108.0\" text-anchor=\"middle\" class=\"sm\">plain</text><text x=\"510\" y=\"108.0\" text-anchor=\"middle\" class=\"sm\">plain</text></svg><div class=\"svgcap\">Local port forwarding: only the middle leg is encrypted.</div></div>\n<p><strong>Local (-L):</strong> a port on your machine is forwarded to a remote host through the SSH server. <strong>Remote (-R):</strong> a port on the remote machine is forwarded back to your side. The client stores the server's key in <span class=\"mono\">known_hosts</span>. If the key changes, SSH shows a warning, which may indicate a man-in-the-middle attack.</p>\n<div class=\"tool\"><b>\ud83e\uddee Live tool: SSH padding</b><div class=\"row\"><div><label>Payload bytes</label><input type=\"number\" id=\"sp\" value=\"50\"></div><div><label>Block size</label><input type=\"number\" id=\"sb\" value=\"8\"></div></div><div class=\"out\" id=\"so\"></div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Telnet ek <b>khule walkie-talkie</b> jaisa hai, jise koi bhi sun sakta hai. SSH ek <b>scrambled walkie-talkie</b> hai, jisme server ki pehchaan bhi check ki jaati hai. Isse login, file copy aur <b>tunnel</b> (port forwarding) sab kuch secure ho jaata hai.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Payload = 50 bytes, block size = 8. Find the padding length and the packet_length field.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\"><span class=\"cx\">4 + 1 + 50 = 55 bytes</span></li><li>The total must be a multiple of 8 and the padding must be at least 4 bytes. 55 + 1 = 56 is a multiple of 8, but the padding would be only 1 (&lt; 4), so use the next multiple, 64.</li><li class=\"calc\"><span class=\"cx\">padding = 64 \u2212 55 = 9</span><span class=\"cx\">packet_length = 1 + 50 + 9 = 60</span></li><li>packet_length does not include itself or the MAC. Check: 4 + 60 = 64 \u2713</li><li class=\"answer\">Answer: padding 9 bytes, packet_length 60.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>You run <span class=\"mono\">ssh -L 8080:db.internal:5432 user@gateway.com</span> and connect your DB tool to localhost:8080. Which parts of the path are encrypted? The next day, SSH shows \"REMOTE HOST IDENTIFICATION HAS CHANGED\". What should you do?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The SSH client listens on local port 8080. Data flows from the DB tool \u2192 localhost:8080 (plain, on your PC) \u2192 <strong>encrypted tunnel</strong> \u2192 gateway.com.</li><li>gateway.com then opens a normal TCP connection to db.internal:5432 (plain, inside the company network). So only the PC \u2194 gateway leg is encrypted.</li><li>The warning means either the server was reinstalled or an attacker is in the middle. <strong>Verify the fingerprint through another trusted channel</strong>. Never just delete the known_hosts entry.</li><li class=\"answer\">Answer: the tunnel protects only the PC \u2194 gateway leg. A changed host key means: stop and verify.</li></ol></details></div></div>"});
+pages.push({group:"A", title:"SET", html:"<div class=\"kicker\">TRANSPORT-LEVEL SECURITY \u00b7 05</div><h1 class=\"pt\">Secure Electronic Transaction (SET)</h1><div class=\"sub\">Credit-card payments where the merchant never sees the card number.</div>\n<h2>What is SET?</h2>\n<p><strong>SET</strong> is an open protocol (developed by Visa and MasterCard) for secure credit-card payments over the Internet. It provides confidentiality of payment and order information, integrity, authentication of the cardholder and authentication of the merchant.</p>\n<p><strong>Participants:</strong> cardholder, merchant, issuer, acquirer, payment gateway, certification authority (CA). <strong>Transactions:</strong> purchase request, payment authorization, payment capture.</p>\n<h3>Dual signature</h3>\n<p>The customer holds two pieces of information: <strong>PI</strong> (payment information, meant for the bank) and <strong>OI</strong> (order information, meant for the merchant).</p>\n<div class=\"fx\"><div class=\"fx-line fx-big\">DS = E( PR<sub>c</sub> , H( H(PI) \u2016 H(OI) ) )</div><div class=\"fx-note\">PR<sub>c</sub> = customer's private key</div></div><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 660 250\" width=\"660\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"10\" width=\"90\" height=\"36\" rx=\"7\" class=\"bxb\"/><text x=\"55.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">PI (card)</text><rect x=\"10\" y=\"70\" width=\"90\" height=\"36\" rx=\"7\" class=\"bxb\"/><text x=\"55.0\" y=\"88.0\" text-anchor=\"middle\" class=\"bd\">OI (order)</text><rect x=\"140\" y=\"10\" width=\"100\" height=\"36\" rx=\"7\" class=\"bxa\"/><text x=\"190.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">H(PI) = PIMD</text><rect x=\"140\" y=\"70\" width=\"100\" height=\"36\" rx=\"7\" class=\"bxa\"/><text x=\"190.0\" y=\"88.0\" text-anchor=\"middle\" class=\"bd\">H(OI) = OIMD</text><path d=\"M100,28 L131.0,28.0\" class=\"ln\"/><polygon points=\"140,28 131.0,32.5 131.0,23.5\" class=\"ah\"/><path d=\"M100,88 L131.0,88.0\" class=\"ln\"/><polygon points=\"140,88 131.0,92.5 131.0,83.5\" class=\"ah\"/><rect x=\"285\" y=\"38\" width=\"120\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"345.0\" y=\"58.0\" text-anchor=\"middle\" class=\"bd\">H( PIMD \u2016 OIMD )</text><path d=\"M240,28 L277.05882352941177,47.76470588235294\" class=\"ln\"/><polygon points=\"285,52 274.94117647058823,51.73529411764706 279.1764705882353,43.794117647058826\" class=\"ah\"/><path d=\"M240,88 L276.9145407517272,69.95289118804449\" class=\"ln\"/><polygon points=\"285,66 278.89098634574947,73.99562081218089 274.93809515770494,65.91016156390809\" class=\"ah\"/><rect x=\"450\" y=\"38\" width=\"110\" height=\"40\" rx=\"7\" class=\"bxc\"/><text x=\"505.0\" y=\"58.0\" text-anchor=\"middle\" class=\"bd\">Sign with PRc</text><path d=\"M405,58 L441.0,58.0\" class=\"ln\"/><polygon points=\"450,58 441.0,62.5 441.0,53.5\" class=\"ah\"/><rect x=\"580\" y=\"38\" width=\"70\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"615.0\" y=\"58.0\" text-anchor=\"middle\" class=\"bd\">DS</text><path d=\"M560,58 L571.0,58.0\" class=\"ln\"/><polygon points=\"580,58 571.0,62.5 571.0,53.5\" class=\"ah\"/><rect x=\"60\" y=\"150\" width=\"230\" height=\"80\" rx=\"7\" class=\"bxa\"/><text x=\"175.0\" y=\"174.0\" text-anchor=\"middle\" class=\"bd\">Merchant gets:</text><text x=\"175.0\" y=\"190.0\" text-anchor=\"middle\" class=\"bd\">OI, PIMD, DS</text><text x=\"175.0\" y=\"206.0\" text-anchor=\"middle\" class=\"bd\">(cannot read PI)</text><rect x=\"370\" y=\"150\" width=\"230\" height=\"80\" rx=\"7\" class=\"bxc\"/><text x=\"485.0\" y=\"174.0\" text-anchor=\"middle\" class=\"bd\">Bank gets:</text><text x=\"485.0\" y=\"190.0\" text-anchor=\"middle\" class=\"bd\">PI, OIMD, DS</text><text x=\"485.0\" y=\"206.0\" text-anchor=\"middle\" class=\"bd\">(cannot read OI)</text></svg><div class=\"svgcap\">Dual signature: one signature links the order and the payment, but each party sees only its own part.</div></div>\n<ul><li><strong>Merchant check:</strong> the merchant computes H( PIMD \u2016 H(OI) ) and compares it with D(PU<sub>c</sub>, DS).</li><li><strong>Bank check:</strong> the bank computes H( H(PI) \u2016 OIMD ) and compares it with D(PU<sub>c</sub>, DS).</li><li><strong>Status:</strong> SET is mostly obsolete today (it was complex and needed special client software). TLS with 3-D Secure has replaced it, but it is still part of the syllabus.</li></ul><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Online shopping mein do alag jaankariyan hoti hain: <b>kya kharida</b> (yeh merchant ko dikhana hai) aur <b>card number</b> (yeh sirf bank ko dikhana hai). <b>Dual signature</b> in dono ko aapas mein jod deta hai. Isse merchant card number nahi dekh pata aur bank order ki details nahi dekh pata, phir bhi dono ko yeh pakka pata chal jaata hai ki yeh dono ek hi transaction ke hisse hain.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Show how the customer builds the dual signature and how the merchant verifies it.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The customer computes PIMD = H(PI) and OIMD = H(OI).</li><li>The customer concatenates PIMD \u2016 OIMD, hashes the result and signs it with the private key. This is the <strong>DS</strong>.</li><li>The customer sends the merchant: OI, PIMD and DS. PI is encrypted for the bank, so the merchant cannot read it.</li><li>The merchant computes H( PIMD \u2016 H(OI) ) and compares it with D(PU<sub>c</sub>, DS). If they are equal, the order is genuine and linked to this payment.</li><li class=\"answer\">Answer: the merchant never sees the card number, and the bank never sees the order details.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>What happens if (a) the merchant changes OI from \u20b9500 to \u20b95000, or (b) the merchant swaps in another customer's PI? Why not use two separate signatures?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>(a)</strong> H( PIMD \u2016 H(OI\u2032) ) \u2260 D(PU<sub>c</sub>, DS), so the check fails and tampering is detected.</li><li><strong>(b)</strong> The bank computes H( H(PI<sub>2</sub>) \u2016 OIMD ) which does not match the hash recovered from DS, so the request is rejected.</li><li><strong>Two separate signatures:</strong> the merchant could attach this order to a different payment. A single DS binds both together.</li><li><strong>Non-repudiation:</strong> only PR<sub>c</sub> could have produced DS, so the customer cannot deny placing the order.</li><li class=\"answer\">Answer: any change to PI or OI breaks the hash comparison, and DS links the two together.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"Wireless &amp; Mobile Device Security", html:"<div class=\"kicker\">WIRELESS NETWORK SECURITY \u00b7 06</div><h1 class=\"pt\">Wireless Network Security &amp; Mobile Device Security</h1><div class=\"sub\">Signals travel through the air, so anyone nearby can listen.</div>\n<h2>Wireless security fundamentals</h2>\n<p>In a wired network, the attacker must gain physical access to the cable. In a wireless network, the signal travels through the air and reaches every nearby phone or laptop. So encryption, authentication and protection against fake access points are essential.</p>\n<h3>Wireless threats</h3><ul><li><strong>Accidental association</strong> \u2014 joining a neighbour's network by mistake.</li><li><strong>Malicious association</strong> \u2014 a fake AP (soft AP) tricks you into connecting to it.</li><li><strong>Ad-hoc network</strong> \u2014 direct device-to-device links that have no security.</li><li><strong>Identity theft</strong> \u2014 MAC address spoofing.</li><li><strong>Man in the middle</strong> and <strong>network injection</strong>.</li><li><strong>Denial of service</strong> \u2014 jamming or deauthentication flood.</li><li><strong>Rogue / evil-twin AP</strong>.</li></ul><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 190\" width=\"640\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><text x=\"320\" y=\"16.0\" text-anchor=\"middle\" class=\"bd\">Same network name: \"Free_Airport_WiFi\"</text><rect x=\"10\" y=\"70\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"60.0\" y=\"95.0\" text-anchor=\"middle\" class=\"bd\">Your phone</text><rect x=\"280\" y=\"40\" width=\"130\" height=\"44\" rx=\"7\" class=\"bxa\"/><text x=\"345.0\" y=\"62.0\" text-anchor=\"middle\" class=\"bd\">Real AP</text><rect x=\"280\" y=\"110\" width=\"130\" height=\"44\" rx=\"7\" class=\"bxb\"/><text x=\"345.0\" y=\"132.0\" text-anchor=\"middle\" class=\"bd\">Evil twin AP</text><path d=\"M110,85 L271.0678918036257,65.10337807131683\" class=\"ln dash\"/><polygon points=\"280,64 271.6195808392841,69.56943216950398 270.5162027679673,60.63732397312967\" class=\"ah\"/><path d=\"M110,105 L271.08125641003807,126.79334645547574\" class=\"lna\"/><polygon points=\"280,128 270.47792963777596,131.2527182504567 271.6845831823002,122.33397466049477\" class=\"aha\"/><rect x=\"480\" y=\"110\" width=\"150\" height=\"44\" rx=\"7\" class=\"bxb\"/><text x=\"555.0\" y=\"124.0\" text-anchor=\"middle\" class=\"bd\">Attacker reads</text><text x=\"555.0\" y=\"140.0\" text-anchor=\"middle\" class=\"bd\">your traffic</text><path d=\"M410,132 L471.0,132.0\" class=\"lna\"/><polygon points=\"480,132 471.0,136.5 471.0,127.5\" class=\"aha\"/></svg><div class=\"svgcap\">The fake AP has a stronger signal, so the phone connects to it. Use a VPN/TLS and verify the network name.</div></div>\n<h3>Counter-measures</h3><ul><li><strong>Signal hiding:</strong> turn off SSID broadcast, reduce transmit power and use directional antennas.</li><li><strong>Encryption and authentication:</strong> WPA2/WPA3 and 802.1X.</li><li><strong>Others:</strong> change the default SSID and password, use a firewall and scan regularly for rogue APs. MAC filtering helps only a little.</li></ul>\n<h2>Mobile device security</h2>\n<p><strong>Threats:</strong> lost or stolen device, untrusted devices (BYOD, rooted phones), untrusted networks (public Wi-Fi), untrusted apps, interaction with other systems (cloud sync, PC), untrusted content (QR codes, links), location services.</p><div class=\"grid2\"><div class=\"hi\"><b>1. Device security</b><br>PIN or biometric lock, auto-lock, full-disk encryption, remote wipe, regular OS updates, and apps only from the official store.</div><div class=\"hi\"><b>2. Traffic security</b><br>Use TLS or a VPN so that data stays encrypted on any network.</div><div class=\"hi\"><b>3. Barrier security</b><br>Firewall, antivirus and <strong>MDM</strong> (Mobile Device Management: enforces policies, pushes apps and can wipe devices remotely).</div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Wireless ka signal <b>hawa mein</b> phailta hai, isliye sabse bada khatra <b>nakli access point</b> (evil twin) ka hota hai. Mobile kho ya chori bhi ho sakta hai, isliye uski security ka alag plan chahiye: <b>device + traffic + barrier</b> security, aur company ke liye <b>MDM</b>.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Match each threat with a suitable control: (a) a phone lost in a taxi, (b) a fake \"Free_Airport_WiFi\" network, (c) a malicious app from an unknown website, (d) a neighbour using your Wi-Fi.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>(a)</strong> remote wipe + full-disk encryption + PIN.</li><li><strong>(b)</strong> evil twin \u2192 use VPN/TLS, verify the network name, avoid sensitive logins.</li><li><strong>(c)</strong> install apps only from the official store; use an MDM allow-list.</li><li><strong>(d)</strong> use WPA2/WPA3 with a strong passphrase and change the default router password.</li><li class=\"answer\">Answer: one control for each threat; use all of them together for defence in depth.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>A company allows employees to use their personal phones for email and the internal portal (BYOD). Design the security controls.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>Enrol in MDM:</strong> keep work data in a managed container; personal data stays private.</li><li><strong>Minimum rules:</strong> a 6-digit PIN or biometric lock, auto-lock after 1 minute, encryption turned on, regular OS updates and no rooted devices.</li><li><strong>Network:</strong> the office Wi-Fi uses WPA3-Enterprise (802.1X); outside the office, access is allowed only through a VPN/TLS.</li><li><strong>Apps:</strong> install apps only from the approved store; unknown apps cannot read work data.</li><li><strong>Loss or exit:</strong> wipe only the work container when an employee leaves; do a full wipe if the phone is lost.</li><li class=\"answer\">Answer: device + traffic + barrier security, enforced by MDM.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"IEEE 802.11, WEP, WPA, WPA2", html:"<div class=\"kicker\">WIRELESS NETWORK SECURITY \u00b7 07</div><h1 class=\"pt\">IEEE 802.11 (Wi-Fi) Standards &amp; Security Protocols</h1><div class=\"sub\">Wi-Fi has become faster over the years, and security became stronger after WEP was broken.</div>\n<h2>802.11 architecture</h2>\n<p><strong>STA</strong> = station (client), <strong>AP</strong> = access point, <strong>SSID</strong> = network name.</p><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 190\" width=\"640\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"30\" width=\"270\" height=\"150\" rx=\"14\" class=\"lane\"/><rect x=\"360\" y=\"30\" width=\"270\" height=\"150\" rx=\"14\" class=\"lane\"/><text x=\"145\" y=\"46.0\" text-anchor=\"middle\" class=\"bd\">BSS 1</text><text x=\"495\" y=\"46.0\" text-anchor=\"middle\" class=\"bd\">BSS 2</text><rect x=\"100\" y=\"66\" width=\"90\" height=\"32\" rx=\"7\" class=\"bxa\"/><text x=\"145.0\" y=\"82.0\" text-anchor=\"middle\" class=\"bd\">AP 1</text><rect x=\"30\" y=\"130\" width=\"80\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"70.0\" y=\"145.0\" text-anchor=\"middle\" class=\"bd\">STA</text><rect x=\"180\" y=\"130\" width=\"80\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"220.0\" y=\"145.0\" text-anchor=\"middle\" class=\"bd\">STA</text><path d=\"M70,130 L122.05882352941177,102.23529411764706\" class=\"ln dash\"/><polygon points=\"130,98 124.1764705882353,106.20588235294117 119.94117647058823,98.26470588235294\" class=\"ah\"/><path d=\"M220,130 L167.94117647058823,102.23529411764706\" class=\"ln dash\"/><polygon points=\"160,98 170.05882352941177,98.26470588235294 165.8235294117647,106.20588235294117\" class=\"ah\"/><rect x=\"450\" y=\"66\" width=\"90\" height=\"32\" rx=\"7\" class=\"bxa\"/><text x=\"495.0\" y=\"82.0\" text-anchor=\"middle\" class=\"bd\">AP 2</text><rect x=\"380\" y=\"130\" width=\"80\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"420.0\" y=\"145.0\" text-anchor=\"middle\" class=\"bd\">STA</text><rect x=\"530\" y=\"130\" width=\"80\" height=\"30\" rx=\"7\" class=\"bxc\"/><text x=\"570.0\" y=\"145.0\" text-anchor=\"middle\" class=\"bd\">STA</text><path d=\"M420,130 L472.05882352941177,102.23529411764706\" class=\"ln dash\"/><polygon points=\"480,98 474.1764705882353,106.20588235294117 469.94117647058823,98.26470588235294\" class=\"ah\"/><path d=\"M570,130 L517.9411764705883,102.23529411764706\" class=\"ln dash\"/><polygon points=\"510,98 520.0588235294118,98.26470588235294 515.8235294117648,106.20588235294117\" class=\"ah\"/><rect x=\"230\" y=\"8\" width=\"180\" height=\"24\" rx=\"7\" class=\"bxb\"/><text x=\"320.0\" y=\"20.0\" text-anchor=\"middle\" class=\"bd\">Distribution System (DS)</text><path d=\"M190,82 L224.89040339776707,31.408915073237758\" class=\"ln\"/><polygon points=\"230,24 228.59486093438596,33.96371337435423 221.18594586114818,28.85411677212129\" class=\"ah\"/><path d=\"M450,82 L415.10959660223295,31.408915073237758\" class=\"ln\"/><polygon points=\"410,24 418.8140541388518,28.85411677212129 411.4051390656141,33.96371337435423\" class=\"ah\"/></svg><div class=\"svgcap\">BSS = one AP + its stations. ESS = several BSSs joined by a distribution system.</div></div>\n<h3>Standards</h3><table><tr><th>Standard</th><th>Year</th><th>Band</th><th>Max rate</th></tr><tr><td>802.11</td><td>1997</td><td>2.4 GHz</td><td>2 Mbps</td></tr><tr><td>802.11b</td><td>1999</td><td>2.4 GHz</td><td>11 Mbps</td></tr><tr><td>802.11a</td><td>1999</td><td>5 GHz</td><td>54 Mbps</td></tr><tr><td>802.11g</td><td>2003</td><td>2.4 GHz</td><td>54 Mbps</td></tr><tr><td>802.11n (Wi-Fi 4)</td><td>2009</td><td>2.4 / 5 GHz</td><td>up to 600 Mbps (MIMO)</td></tr><tr><td>802.11ac (Wi-Fi 5)</td><td>2013</td><td>5 GHz</td><td>several Gbps</td></tr><tr><td>802.11ax (Wi-Fi 6)</td><td>2019</td><td>2.4 / 5 GHz (6 GHz in 6E)</td><td>up to 9.6 Gbps</td></tr></table>\n<h3>802.11i (RSN) \u2014 4 phases</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 648 78\" width=\"648\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"8\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxa\"/><text x=\"78.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">1 Discovery</text><text x=\"78.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">beacon, capabilities</text><path d=\"M148,39.0 L163.0,39.0\" class=\"ln\"/><polygon points=\"172,39.0 163.0,43.5 163.0,34.5\" class=\"ah\"/><rect x=\"172\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxc\"/><text x=\"242.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">2 Authentication</text><text x=\"242.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">802.1X / EAP, RADIUS</text><path d=\"M312,39.0 L327.0,39.0\" class=\"ln\"/><polygon points=\"336,39.0 327.0,43.5 327.0,34.5\" class=\"ah\"/><rect x=\"336\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxb\"/><text x=\"406.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">3 Key management</text><text x=\"406.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">4-way handshake</text><path d=\"M476,39.0 L491.0,39.0\" class=\"ln\"/><polygon points=\"500,39.0 491.0,43.5 491.0,34.5\" class=\"ah\"/><rect x=\"500\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxa\"/><text x=\"570.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">4 Protected data</text><text x=\"570.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">CCMP (AES)</text></svg><div class=\"svgcap\">The four phases of 802.11i (RSN / WPA2).</div></div>\n<h3>WEP, WPA and WPA2</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 666 78\" width=\"666\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"8\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxa\"/><text x=\"78.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">IV (24 bit)</text><text x=\"78.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">+ secret key</text><path d=\"M148,39.0 L169.0,39.0\" class=\"ln\"/><polygon points=\"178,39.0 169.0,43.5 169.0,34.5\" class=\"ah\"/><rect x=\"178\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxc\"/><text x=\"248.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">RC4</text><text x=\"248.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">keystream K</text><path d=\"M318,39.0 L339.0,39.0\" class=\"ln\"/><polygon points=\"348,39.0 339.0,43.5 339.0,34.5\" class=\"ah\"/><rect x=\"348\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxb\"/><text x=\"418.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">XOR with</text><text x=\"418.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">plaintext + CRC-32</text><path d=\"M488,39.0 L509.0,39.0\" class=\"ln\"/><polygon points=\"518,39.0 509.0,43.5 509.0,34.5\" class=\"ah\"/><rect x=\"518\" y=\"10\" width=\"140\" height=\"58\" rx=\"7\" class=\"bxa\"/><text x=\"588.0\" y=\"31.0\" text-anchor=\"middle\" class=\"bd\">IV \u2016 ciphertext</text><text x=\"588.0\" y=\"47.0\" text-anchor=\"middle\" class=\"bd\">sent</text></svg><div class=\"svgcap\">WEP encryption. The short IV is the main weakness.</div></div><table><tr><th></th><th>Cipher</th><th>Integrity</th><th>Notes</th></tr><tr><td><strong>WEP</strong></td><td>RC4, 40/104-bit key + 24-bit IV</td><td>CRC-32</td><td>IV is too short and gets reused; CRC is linear; completely broken</td></tr><tr><td><strong>WPA</strong></td><td>RC4 with <strong>TKIP</strong> (48-bit IV, per-packet key)</td><td>Michael MIC</td><td>Temporary fix that works on old hardware</td></tr><tr><td><strong>WPA2</strong></td><td><strong>AES-CCMP</strong> (CTR mode)</td><td>CBC-MAC</td><td>Personal = PSK, Enterprise = 802.1X</td></tr></table>\n<p><strong>WPA2 weaknesses:</strong> an offline dictionary attack on a captured 4-way handshake (PSK), the KRACK attack (key reinstallation), the WPS PIN flaw and unprotected management frames.</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Wi-Fi security ki kahani kuch aise chali: <b>WEP</b> (kamzor taala, jo toot gaya) \u2192 <b>WPA</b> (purane hardware ke liye jugaad fix, TKIP) \u2192 <b>WPA2</b> (mazboot AES-CCMP) \u2192 <b>WPA3</b> (sabse naya). WEP isliye toota kyunki uska <b>IV sirf 24 bit</b> ka tha aur jaldi-jaldi <b>repeat</b> ho jaata tha.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>WEP uses a 24-bit IV, and the AP sends 1,000 packets per second. How long does it take to use up all the IVs?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\"><span class=\"cx\">IVs = 2<sup>24</sup> = 16,777,216</span></li><li class=\"calc\"><span class=\"cx\">16,777,216 \u00f7 1000 \u2248 16,777 s</span><span class=\"cx\">16,777 \u00f7 3600 \u2248 4.66 hours</span></li><li>After that, IVs must be reused with the same key.</li><li class=\"answer\">Answer: about 4.7 hours. Real attacks are faster (see next example).</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>(a) After how many packets does an IV repeat with 50% probability? (b) Why is an IV repeat fatal? Use these 8-bit demo values: K = 10110110, P1 = 01000001, P2 = 01000010.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\"><span class=\"cx\">(a) N = 2<sup>24</sup>, \u221aN = 4096</span><span class=\"cx\">n \u2248 1.1774 \u00d7 4096 \u2248 4,823 packets</span></li><li>That is only a few seconds of traffic (the birthday effect).</li><li class=\"calc\"><span class=\"cx\">(b) C1 = P1 \u2295 K = 11110111</span><span class=\"cx\">C2 = P2 \u2295 K = 11110100</span></li><li class=\"calc\"><span class=\"cx\">C1 \u2295 C2 = 00000011 = P1 \u2295 P2</span> (K cancels out)</li><li>If P1 is known (for example, a standard header), then P2 = P1 \u2295 00000011 = 01000010 \u2713. Also, CRC-32 is linear, so an attacker can flip bits and fix the CRC without knowing the key.</li><li class=\"answer\">Answer: a repeated IV leaks the relation between plaintexts. This is why WEP is broken, while TKIP/CCMP use 48-bit packet numbers and real MACs.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"WPA3", html:"<div class=\"kicker\">WIRELESS NETWORK SECURITY \u00b7 08</div><h1 class=\"pt\">WPA3</h1><div class=\"sub\">The newest Wi-Fi security standard: it stops offline password guessing.</div>\n<h2>What is WPA3?</h2>\n<p><strong>WPA3</strong> (Wi-Fi Alliance, 2018) improves WPA2 by fixing its main weaknesses.</p><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 660 220\" width=\"660\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"10\" y=\"8\" width=\"310\" height=\"200\" rx=\"12\" class=\"lane\"/><rect x=\"340\" y=\"8\" width=\"310\" height=\"200\" rx=\"12\" class=\"lane\"/><text x=\"165\" y=\"26.0\" text-anchor=\"middle\" class=\"bd\">WPA2-PSK: offline attack</text><rect x=\"30\" y=\"50\" width=\"110\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"85.0\" y=\"62.0\" text-anchor=\"middle\" class=\"bd\">Attacker</text><text x=\"85.0\" y=\"78.0\" text-anchor=\"middle\" class=\"bd\">records handshake</text><rect x=\"190\" y=\"50\" width=\"110\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"245.0\" y=\"62.0\" text-anchor=\"middle\" class=\"bd\">Guesses at home</text><text x=\"245.0\" y=\"78.0\" text-anchor=\"middle\" class=\"bd\">10\u2079 / second</text><path d=\"M140,70 L181.0,70.0\" class=\"lna\"/><polygon points=\"190,70 181.0,74.5 181.0,65.5\" class=\"aha\"/><text x=\"165\" y=\"125.0\" text-anchor=\"middle\" class=\"sm\">Password found in</text><text x=\"165\" y=\"152.0\" text-anchor=\"middle\" class=\"bd\">0.1 s</text><text x=\"165\" y=\"180.0\" text-anchor=\"middle\" class=\"sm\">(8-digit number, worst case)</text><text x=\"495\" y=\"26.0\" text-anchor=\"middle\" class=\"bd\">WPA3-SAE: online attack only</text><rect x=\"360\" y=\"50\" width=\"110\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"415.0\" y=\"70.0\" text-anchor=\"middle\" class=\"bd\">Attacker</text><rect x=\"520\" y=\"50\" width=\"110\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"575.0\" y=\"62.0\" text-anchor=\"middle\" class=\"bd\">Live AP</text><text x=\"575.0\" y=\"78.0\" text-anchor=\"middle\" class=\"bd\">10 guesses / second</text><path d=\"M470,70 L511.0,70.0\" class=\"ln\"/><polygon points=\"520,70 511.0,74.5 511.0,65.5\" class=\"ah\"/><text x=\"495\" y=\"125.0\" text-anchor=\"middle\" class=\"sm\">Password found in</text><text x=\"495\" y=\"152.0\" text-anchor=\"middle\" class=\"bd\">\u2248 116 days</text><text x=\"495\" y=\"180.0\" text-anchor=\"middle\" class=\"sm\">and AP can rate-limit or lock out</text></svg><div class=\"svgcap\">Same 8-digit password, very different protection.</div></div><ul><li><strong>SAE</strong> (Simultaneous Authentication of Equals, Dragonfly handshake) replaces PSK in WPA3-Personal. It resists <strong>offline dictionary attacks</strong> and provides <strong>forward secrecy</strong>.</li><li><strong>PMF</strong> (Protected Management Frames) is mandatory. It prevents forged deauthentication attacks.</li><li><strong>OWE</strong> (Opportunistic Wireless Encryption, \"Enhanced Open\") encrypts traffic on open networks (hotels, airports) without needing a password.</li><li><strong>WPA3-Enterprise 192-bit mode:</strong> GCMP-256, HMAC-SHA-384, ECDH/ECDSA with P-384 (government, finance).</li><li><strong>Easy Connect (DPP):</strong> adds IoT devices to the network using a QR code.</li><li><strong>Transition mode:</strong> supports WPA2 and WPA3 together for older devices, but it allows downgrade attacks.</li><li><strong>Known issue:</strong> the \"Dragonblood\" side-channel and downgrade flaws (fixed in later updates).</li></ul>\n<div class=\"tool\"><b>\ud83e\uddee Live tool: offline vs online guessing time</b><div class=\"row\"><div><label>Password space</label><input type=\"number\" id=\"cs\" value=\"100000000\"></div><div><label>Offline guesses/s</label><input type=\"number\" id=\"cg\" value=\"1000000000\"></div><div><label>Online guesses/s</label><input type=\"number\" id=\"co\" value=\"10\"></div></div><div class=\"out\" id=\"cro\"></div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> WPA2 mein attacker handshake ko <b>record</b> karke ghar jaakar lakhon passwords <b>offline</b> try kar sakta hai. WPA3 ke <b>SAE</b> mein har guess ke liye <b>live AP se baat</b> karni padti hai, isliye guessing bahut slow ho jaati hai. Aur agar password baad mein leak bhi ho jaye, to purana recorded traffic phir bhi safe rehta hai (yahi <b>forward secrecy</b> hai).</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Consider an 8-digit numeric Wi-Fi password (10<sup>8</sup> possibilities). The attacker's GPU can try 10<sup>9</sup> guesses/s offline, but only 10 guesses/s against a live AP. Compare WPA2-PSK and WPA3-SAE.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\"><span class=\"cx\">WPA2-PSK: 10\u2078 \u00f7 10\u2079 = 0.1 s</span></li><li class=\"calc\"><span class=\"cx\">WPA3-SAE: 10\u2078 \u00f7 10 = 10\u2077 s</span><span class=\"cx\">10\u2077 \u00f7 86,400 \u2248 116 days</span></li><li class=\"answer\">Answer: 0.1 s vs about 116 days. Even weak passwords are much safer under SAE.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Pick the right mode or feature for each case: (1) open Wi-Fi at an airport, (2) a home with old WPA2-only devices, (3) a bank's head office, (4) fake deauthentication frames, (5) the password leaks next year and the attacker recorded today's traffic.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li><strong>(1) OWE.</strong> Traffic is encrypted per client, but the AP is not authenticated, so also use TLS/VPN.</li><li><strong>(2) WPA3-Personal transition mode</strong> (SAE + PSK). An attacker can force a downgrade to WPA2, so use a long random passphrase.</li><li><strong>(3) WPA3-Enterprise 192-bit</strong> with 802.1X, RADIUS, certificates and GCMP-256.</li><li><strong>(4)</strong> This attack works on WPA2 (management frames are unprotected) but is blocked in WPA3 by <strong>PMF</strong>.</li><li><strong>(5)</strong> With WPA2-PSK, the recorded traffic can be decrypted later. With WPA3-SAE, <strong>forward secrecy</strong> keeps it safe.</li><li class=\"answer\">Answer: OWE, transition mode with strong passphrase, Enterprise 192-bit, PMF, SAE forward secrecy.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"Quick Revision Sheet", html:"<div class=\"kicker\">REVISION \u00b7 09</div><h1 class=\"pt\">Quick Revision Sheet</h1><div class=\"sub\">One page to revise just before the exam.</div><h2>Quick Revision Table</h2><table><tr><th>Topic</th><th>Key points</th></tr><tr><td>Web threats</td><td>Integrity, confidentiality, DoS, authentication. Layers: IPSec, TLS, application</td></tr><tr><td>TLS Record</td><td>Fragment \u2264 16,384 B \u2192 MAC \u2192 encrypt \u2192 5-byte header</td></tr><tr><td>TLS Handshake</td><td>Hello \u2192 server cert / key exchange \u2192 client key exchange \u2192 CCS + Finished. 2 RTT (1 RTT on resume)</td></tr><tr><td>HTTPS</td><td>HTTP over TLS, port 443. Domain visible, path hidden. HSTS prevents SSL stripping</td></tr><tr><td>SSH</td><td>Transport (DH + host key), User Auth, Connection (channels). Port 22. Forwarding -L / -R</td></tr><tr><td>SET</td><td>DS = E(PR<sub>c</sub>, H(H(PI) \u2016 H(OI))). Merchant sees OI, bank sees PI</td></tr><tr><td>Mobile security</td><td>Device + traffic + barrier security, MDM, remote wipe</td></tr><tr><td>802.11</td><td>a/g 54 Mbps, n 600 Mbps, ac Gbps, ax 9.6 Gbps. 802.11i = RSN, 4-way handshake</td></tr><tr><td>WEP / WPA / WPA2</td><td>RC4 + 24-bit IV (broken) / TKIP / AES-CCMP</td></tr><tr><td>WPA3</td><td>SAE, PMF, OWE, 192-bit Enterprise, forward secrecy</td></tr></table><h2>One-glance Recap</h2><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 572 90\" width=\"572\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"8\" y=\"10\" width=\"100\" height=\"70\" rx=\"7\" class=\"bxa\"/><text x=\"58.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">TLS</text><text x=\"58.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">handshake first,</text><text x=\"58.0\" y=\"61.0\" text-anchor=\"middle\" class=\"bd\">then record</text><path d=\"M108,45.0 L113.0,45.0\" class=\"ln\"/><polygon points=\"122,45.0 113.0,49.5 113.0,40.5\" class=\"ah\"/><rect x=\"122\" y=\"10\" width=\"100\" height=\"70\" rx=\"7\" class=\"bxc\"/><text x=\"172.0\" y=\"37.0\" text-anchor=\"middle\" class=\"bd\">HTTPS</text><text x=\"172.0\" y=\"53.0\" text-anchor=\"middle\" class=\"bd\">= HTTP + TLS</text><path d=\"M222,45.0 L227.0,45.0\" class=\"ln\"/><polygon points=\"236,45.0 227.0,49.5 227.0,40.5\" class=\"ah\"/><rect x=\"236\" y=\"10\" width=\"100\" height=\"70\" rx=\"7\" class=\"bxb\"/><text x=\"286.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">SSH</text><text x=\"286.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">secure shell</text><text x=\"286.0\" y=\"61.0\" text-anchor=\"middle\" class=\"bd\">+ tunnel</text><path d=\"M336,45.0 L341.0,45.0\" class=\"ln\"/><polygon points=\"350,45.0 341.0,49.5 341.0,40.5\" class=\"ah\"/><rect x=\"350\" y=\"10\" width=\"100\" height=\"70\" rx=\"7\" class=\"bxa\"/><text x=\"400.0\" y=\"37.0\" text-anchor=\"middle\" class=\"bd\">SET</text><text x=\"400.0\" y=\"53.0\" text-anchor=\"middle\" class=\"bd\">dual signature</text><path d=\"M450,45.0 L455.0,45.0\" class=\"ln\"/><polygon points=\"464,45.0 455.0,49.5 455.0,40.5\" class=\"ah\"/><rect x=\"464\" y=\"10\" width=\"100\" height=\"70\" rx=\"7\" class=\"bxc\"/><text x=\"514.0\" y=\"29.0\" text-anchor=\"middle\" class=\"bd\">WEP broken</text><text x=\"514.0\" y=\"45.0\" text-anchor=\"middle\" class=\"bd\">WPA2 AES-CCMP</text><text x=\"514.0\" y=\"61.0\" text-anchor=\"middle\" class=\"bd\">WPA3 SAE</text></svg><div class=\"svgcap\"></div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Yaad rakho:</strong> TLS mein pehle <b>handshake</b> hota hai, phir <b>record</b> protocol data ko protect karta hai. HTTPS = HTTP + TLS. SSH = secure remote shell + tunnel. SET = dual signature. WEP <b>IV ki wajah se</b> toota, WPA2 mein <b>AES-CCMP</b> aaya, aur WPA3 mein <b>SAE</b> ne offline guessing band kar di.</p></div>"});
+/* ================= RENDER (AI-notes design shell) ================= */
+var stage = document.getElementById('stage');
+var sidebarEl = document.getElementById('sidebar');
+var sbHtml = '<div class="unit-label">Start</div><a href="#cover">Cover</a>';
+var lastGroup = null;
+pages.forEach(function(p, i){
+  var sec = document.createElement('section');
+  sec.className = 'topic';
+  sec.id = (i === 0) ? 'cover' : 't' + i;
+  sec.innerHTML = p.html;
+  stage.appendChild(sec);
+  if(i === 0) return;
+  if(p.group !== lastGroup){
+    sbHtml += '<div class="unit-label">' + (p.group === 'A' ? 'Transport-level Security' : 'Wireless Network Security') + '</div>';
+    lastGroup = p.group;
+  }
+  sbHtml += '<a href="#t' + i + '">' + String(i).padStart(2,'0') + '. ' + p.title.replace(/&/g,'&amp;') + '</a>';
+});
+sidebarEl.innerHTML = sbHtml;
+
+/* wrap tables so they scroll horizontally on small screens */
+stage.querySelectorAll('table').forEach(function(t){
+  var wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  t.parentNode.insertBefore(wrap, t);
+  wrap.appendChild(t);
+});
+
+/* ---- Theme toggle ---- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('cns5-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('cns5-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+/* ---- Progress bar / back to top / active sidebar ---- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){ if(sections[i].offsetTop <= y) current = sections[i].id; }
+  sidebarLinks.forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('href').replace('#','') === current);
+  });
+}
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+  updateActiveSidebar();
+});
+
+/* ---- Search ---- */
+var searchIndex = pages.map(function(p, i){
+  return { id: i === 0 ? 'cover' : 't' + i, title: (i === 0 ? '' : String(i).padStart(2,'0') + '. ') + p.title, text: document.getElementById(i === 0 ? 'cover' : 't' + i).textContent.toLowerCase() };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title.replace(/&/g,'&amp;')+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+/* print: open all "reveal" answers */
+window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.reveal').forEach(function(d){ d.setAttribute('open',''); }); });
+updateActiveSidebar();
+
+
+function g(id){return Number(document.getElementById(id).value)}
+function sshT(){var pl=g('sp'),b=Math.max(8,g('sb'));var p=b-((5+pl)%b);if(p<4)p+=b;document.getElementById('so').textContent='padding = '+p+' bytes | packet_length = '+(1+pl+p)+' | total before MAC = '+(5+pl+p)+' bytes'}
+function crk(){var s=g('cs'),a=g('cg'),o=g('co');function f(t){return t<60?t.toFixed(2)+' s':t<86400?(t/3600).toFixed(1)+' hours':(t/86400).toFixed(1)+' days'}document.getElementById('cro').textContent='WPA2-PSK (offline): '+f(s/a)+' | WPA3-SAE (online): '+f(s/o)}
+document.addEventListener('input',function(e){if(e.target.id=='sp'||e.target.id=='sb')sshT();if(['cs','cg','co'].indexOf(e.target.id)>-1)crk()});
+setTimeout(function(){sshT();crk()},50);
+</script></body></html>

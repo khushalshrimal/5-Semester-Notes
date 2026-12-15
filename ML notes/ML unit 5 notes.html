@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Engineering, Dimensionality Reduction &amp; Recommendation Systems — Study Notes</title>
+<style>
+:root{
+  --paper:#faf6ee;
+  --paper-2:#f2ecdd;
+  --ink:#22271f;
+  --ink-soft:#4a5044;
+  --board:#1b3a2b;
+  --board-2:#234a37;
+  --chalk:#f3efe0;
+  --gold:#c98a2c;
+  --gold-soft:#f4e3c2;
+  --blue:#2f6690;
+  --blue-soft:#e7f0f6;
+  --line:#dcd3ba;
+  --card:#ffffff;
+  --danger:#a3402f;
+  --good:#2c7a4b;
+  --radius:10px;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: Consolas, "SF Mono", Menlo, monospace;
+}
+[data-theme="dark"]{
+  --paper:#12180f;
+  --paper-2:#182015;
+  --ink:#eee9d8;
+  --ink-soft:#c4c0ac;
+  --board:#0e1f16;
+  --board-2:#15281d;
+  --chalk:#f3efe0;
+  --gold:#e0a94b;
+  --gold-soft:#2b2416;
+  --blue:#7db3d6;
+  --blue-soft:#122431;
+  --line:#33402c;
+  --card:#182018;
+  --danger:#e28d7a;
+  --good:#79c79a;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  font-size:16px;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--ink); line-height:1.25;}
+h2{font-size:1.7rem; margin-top:0;}
+h3{font-size:1.25rem; color:var(--board-2);}
+[data-theme="dark"] h3{color:var(--gold);}
+p{max-width:74ch;}
+a{color:var(--blue);}
+code, .mono{font-family:var(--mono);}
+
+/* ---------- Progress bar ---------- */
+#progress{position:fixed; top:0; left:0; height:4px; background:var(--gold); width:0%; z-index:999; transition:width .1s linear;}
+
+/* ---------- Top bar (mobile) ---------- */
+#topbar{
+  display:none;
+  position:sticky; top:0; z-index:60;
+  background:var(--board); color:var(--chalk);
+  padding:.7rem 1rem; align-items:center; justify-content:space-between;
+}
+#topbar .brand{font-family:var(--serif); font-size:1.05rem;}
+#hamburger{background:none;border:2px solid var(--chalk);color:var(--chalk);border-radius:6px;padding:.35rem .6rem;font-size:1.1rem;cursor:pointer;}
+
+/* ---------- Layout ---------- */
+.wrap{display:flex; min-height:100vh;}
+#sidebar{
+  width:280px; flex-shrink:0;
+  background:var(--board); color:var(--chalk);
+  position:sticky; top:0; align-self:flex-start; height:100vh;
+  overflow-y:auto; padding:1.2rem 0 2rem;
+  border-right:4px solid var(--gold);
+}
+#sidebar .side-head{padding:0 1.1rem 1rem; border-bottom:1px solid rgba(243,239,224,.2); margin-bottom:.6rem;}
+#sidebar .side-head .tag{display:block; color:var(--gold); font-size:.75rem; letter-spacing:.03em; margin-bottom:.2rem;}
+#sidebar .side-head h1{color:var(--chalk); font-size:1.15rem; margin:0;}
+#search{
+  width:calc(100% - 2.2rem); margin:0 1.1rem .8rem; padding:.5rem .7rem;
+  border-radius:8px; border:1px solid rgba(243,239,224,.3);
+  background:rgba(255,255,255,.06); color:var(--chalk); font-size:.9rem;
+}
+#search::placeholder{color:#bcd0c4;}
+#sidebar nav ul{list-style:none; margin:0; padding:0;}
+#sidebar nav li a{
+  display:block; padding:.42rem 1.1rem; color:#d9ead9; text-decoration:none;
+  font-size:.88rem; border-left:3px solid transparent;
+}
+#sidebar nav li a:hover{background:rgba(255,255,255,.06); color:#fff;}
+#sidebar nav li a.active{border-left-color:var(--gold); background:rgba(255,255,255,.09); color:#fff; font-weight:600;}
+#sidebar nav li.group-label{padding:.9rem 1.1rem .25rem; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--gold); opacity:.9;}
+
+#darkToggle{
+  margin:1rem 1.1rem 0; padding:.5rem .7rem; width:calc(100% - 2.2rem);
+  border-radius:8px; border:1px solid rgba(243,239,224,.35); background:transparent; color:var(--chalk);
+  cursor:pointer; font-size:.85rem;
+}
+
+main{flex:1; min-width:0; padding:2.2rem 3rem 6rem; max-width:920px;}
+.hero{
+  background:linear-gradient(135deg,var(--board),var(--board-2));
+  color:var(--chalk); border-radius:14px; padding:2.4rem 2.2rem; margin-bottom:2.4rem;
+  border:1px solid var(--gold); position:relative; overflow:hidden;
+}
+.hero h1{color:#fff; font-size:2rem; margin:.2rem 0 .5rem;}
+.hero p{color:#d9ead9; max-width:60ch;}
+.hero .chalkline{color:var(--gold); font-family:var(--serif); font-style:italic; font-size:1rem;}
+
+section.topic{margin-bottom:3.2rem; padding-top:.4rem; scroll-margin-top:14px;}
+section.topic > h2{
+  border-bottom:3px solid var(--gold); padding-bottom:.5rem; margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.6rem; cursor:pointer;
+}
+section.topic > h2 .chev{font-size:1rem; color:var(--gold); transition:transform .2s;}
+section.topic.collapsed .chev{transform:rotate(-90deg);}
+section.topic .topic-body{display:block;}
+section.topic.collapsed .topic-body{display:none;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.definition{border-left:4px solid var(--board-2);}
+[data-theme="dark"] .definition{border-left-color:var(--gold);}
+.definition .label{font-weight:700; color:var(--board-2); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+[data-theme="dark"] .definition .label{color:var(--gold);}
+.samjho{background:var(--blue-soft); border:1px dashed var(--blue); border-radius:var(--radius); padding:1rem 1.2rem; margin:.6rem 0 1rem;}
+.samjho .label{font-weight:700; color:var(--blue); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+.formula{
+  background:var(--gold-soft); border:1px solid var(--gold); border-radius:var(--radius);
+  padding:1rem 1.3rem; margin:1rem 0; font-family:var(--mono); font-size:1.05rem; text-align:center;
+  overflow-x:auto;
+}
+.formula .cap{display:block; font-family:var(--sans); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); margin-bottom:.4rem; text-align:left;}
+.example{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.example .label{font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft);}
+.hardnum{border:2px solid var(--danger); border-radius:var(--radius); padding:1.1rem 1.2rem; margin:1.1rem 0; background:var(--card);}
+.hardnum .label{font-weight:700; color:var(--danger); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em;}
+.tip{background:var(--paper-2); border-left:4px solid var(--good); border-radius:8px; padding:.7rem 1rem; margin:1rem 0; font-size:.95rem;}
+.tip .label{font-weight:700; color:var(--good); font-size:.75rem; text-transform:uppercase; margin-right:.4rem;}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.93rem;}
+th,td{border:1px solid var(--line); padding:.5rem .6rem; text-align:left; vertical-align:top;}
+th{background:var(--board); color:var(--chalk); font-family:var(--serif);}
+tr:nth-child(even) td{background:var(--paper-2);}
+
+ul, ol{padding-left:1.3rem;}
+li{margin-bottom:.3rem;}
+
+.adv-lim{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0;}
+.adv-lim .box{border-radius:var(--radius); padding:.9rem 1rem; border:1px solid var(--line);}
+.adv-lim .adv{border-left:4px solid var(--good);}
+.adv-lim .lim{border-left:4px solid var(--danger);}
+.adv-lim h4{margin:.1rem 0 .5rem; font-size:.9rem; text-transform:uppercase; letter-spacing:.03em;}
+@media(max-width:640px){.adv-lim{grid-template-columns:1fr;}}
+
+svg.diagram{width:100%; height:auto; display:block; margin:1rem 0;}
+.diagram-wrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem; margin:1.2rem 0;}
+.diagram-cap{text-align:center; font-size:.85rem; color:var(--ink-soft); margin-top:.4rem; font-style:italic;}
+
+#backTop{
+  position:fixed; bottom:1.6rem; right:1.6rem; background:var(--board); color:var(--chalk);
+  border:2px solid var(--gold); border-radius:50%; width:46px; height:46px; font-size:1.2rem;
+  cursor:pointer; display:none; align-items:center; justify-content:center; z-index:70;
+}
+
+mark.hit{background:var(--gold-soft); outline:1px solid var(--gold); border-radius:3px;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+
+.step-list li{margin-bottom:.55rem;}
+
+.badge{display:inline-block; background:var(--board); color:var(--chalk); font-size:.7rem; padding:.15rem .5rem; border-radius:20px; margin-left:.4rem; vertical-align:middle;}
+
+footer.notesfoot{margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--ink-soft); font-size:.85rem;}
+
+/* overlay for mobile sidebar */
+#overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:55;}
+
+@media(max-width:920px){
+  #topbar{display:flex;}
+  .wrap{flex-direction:column;}
+  #sidebar{
+    position:fixed; left:0; top:0; height:100vh; z-index:65; transform:translateX(-100%);
+    transition:transform .25s ease; width:82%; max-width:320px;
+  }
+  #sidebar.open{transform:translateX(0);}
+  #overlay.show{display:block;}
+  main{padding:1.4rem 1.1rem 5rem; max-width:100%;}
+  .hero{padding:1.6rem 1.2rem;}
+  .adv-lim{grid-template-columns:1fr;}
+  table{font-size:.82rem;}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  #sidebar,#topbar,#search,#darkToggle,#backTop,#progress,#overlay,.no-print{display:none !important;}
+  body{background:#fff; color:#000; font-size:11.5pt;}
+  main{padding:0; max-width:100%;}
+  @page{size:A4; margin:16mm 14mm;}
+  .hero{background:#1b3a2b !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  section.topic{page-break-inside:avoid; break-inside:avoid;}
+  .hardnum, .card, table, .diagram-wrap{page-break-inside:avoid; break-inside:avoid;}
+  a{color:#000; text-decoration:none;}
+  th{background:#1b3a2b !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .formula{background:#f4e3c2 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .samjho{background:#e7f0f6 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="topbar">
+  <span class="brand">📘 FE · DR · RecSys</span>
+  <button id="hamburger" aria-label="Menu">☰</button>
+</div>
+<div id="overlay"></div>
+
+<div class="wrap">
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="tag">B.Tech · Machine Learning</span>
+      <h1>Feature Engineering, DR &amp; RecSys</h1>
+    </div>
+    <input type="text" id="search" placeholder="Search notes...">
+    <nav>
+      <ul id="navlist"><li class="group-label">Feature Engineering</li><li><a href="#fe">1. Feature Engineering</a></li><li><a href="#filter">2. Filter Methods</a></li><li><a href="#wrapper">3. Wrapper Methods</a></li><li><a href="#embedded">4. Embedded Methods</a></li><li class="group-label">Dimensionality Reduction</li><li><a href="#curse">5. Need &amp; Curse of Dim.</a></li><li><a href="#pca">6. PCA</a></li><li><a href="#svd">7. SVD</a></li><li class="group-label">Recommendation Systems</li><li><a href="#recsys">8. Overview &amp; Applications</a></li><li><a href="#ubcf">9. User-Based CF</a></li><li><a href="#ibcf">10. Item-Based CF</a></li><li><a href="#cbf">11. Content-Based</a></li><li class="group-label">Practice &amp; Revision</li><li><a href="#comparisons">Comparison Tables</a></li><li><a href="#mistakes">Common Mistakes</a></li><li><a href="#examq">Exam Questions</a></li><li><a href="#revision">Revision Sheet</a></li></ul>
+    </nav>
+    <button id="darkToggle">🌓 Toggle Dark / Light</button>
+  </aside>
+
+  <main id="main">
+
+    <div class="hero">
+      <span class="chalkline">"Beta, zyada features matlab zyada samajh nahi, sahi features matlab sahi samajh..."</span>
+      <h1>Feature Engineering &amp; Dimensionality Reduction<br>+ Recommendation Systems</h1>
+      <p>English definitions exam ke liye, Hinglish &quot;Samjho&quot; boxes samajhne ke liye. Har topic mein 1 Medium example aur 1 Hard numerical step-by-step, diagrams, comparison tables aur one-day revision sheet.</p>
+    </div>
+
+<section class="topic" id="fe">
+<h2><span class="chev">▾</span> 1. Feature Engineering &amp; Feature Selection</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p><strong>Feature engineering</strong> is the process of creating, transforming and selecting input variables (features) so that a machine learning model can learn better. It includes handling missing values, encoding categorical data, scaling, creating new features, and <strong>feature selection</strong> (choosing the useful features) or <strong>feature extraction</strong> (creating fewer new features from old ones, e.g. PCA).</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Model utna hi achha hota hai jitna achha uska data. Raw data mein kuch columns bekaar hote hain, kuch missing, kuch alag scale par. Feature engineering matlab data ko saaf karke model ke khaane laayak banana, jaise sabzi ko kaat-dhokar pakane se pehle taiyar karna.</p></div>
+<h3>Feature Selection vs Feature Extraction</h3>
+<table><tr><th>Point</th><th>Selection</th><th>Extraction</th></tr><tr><td>Kya karta hai</td><td>Original features mein se kuch chunta hai</td><td>Purane features se naye features banata hai</td></tr><tr><td>Example</td><td>Filter, Wrapper, Embedded</td><td>PCA, SVD</td></tr><tr><td>Meaning</td><td>Features interpretable rehte hain</td><td>Naye features ka meaning mushkil</td></tr></table>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 400 190"><text x="40" y="28" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Filter</text><rect x="70" y="12" width="80" height="30" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="110" y="31" font-size="11" text-anchor="middle" fill="var(--ink-soft)">All features</text><rect x="170" y="12" width="90" height="30" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="215" y="31" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Score (r, χ²)</text><rect x="280" y="12" width="100" height="30" rx="6" fill="none" stroke="var(--gold)" stroke-width="2"/><text x="330" y="31" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Select top → Model</text><text x="40" y="98" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Wrapper</text><rect x="70" y="82" width="80" height="30" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="110" y="101" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Subset</text><rect x="170" y="82" width="90" height="30" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="215" y="101" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Train + test</text><rect x="280" y="82" width="100" height="30" rx="6" fill="none" stroke="var(--gold)" stroke-width="2"/><text x="330" y="101" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Best subset? loop</text><text x="40" y="168" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Embedded</text><rect x="70" y="152" width="130" height="30" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="135" y="171" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Model training</text><rect x="220" y="152" width="160" height="30" rx="6" fill="none" stroke="var(--gold)" stroke-width="2"/><text x="300" y="171" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Selection inside (L1)</text></svg><div class="diagram-cap">Teen selection tareeke: Filter (pehle score), Wrapper (model se test), Embedded (training ke andar)</div></div>
+<h3>Common Feature Engineering Steps</h3>
+<ul><li><strong>Missing values:</strong> mean/median/mode se bharna.</li><li><strong>Encoding:</strong> categorical → numbers (One-Hot, Label).</li><li><strong>Scaling:</strong> Min-Max ya Standardization.</li><li><strong>Transformation:</strong> log, square root (skewed data ke liye).</li><li><strong>New features:</strong> jaise date se din/mahina, ya height aur weight se BMI.</li></ul>
+<div class="formula"><span class="cap">Scaling formulas</span>Min-Max: x′ = (x − min)/(max − min)   |   Z-score: z = (x − μ)/σ</div>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data:</strong> 10, 20, 30, 50. Min-Max aur Z-score (population σ) nikaalo.</p><p><strong>Min-Max:</strong> min = 10, max = 50, range = 40. x′ = (10−10)/40 = <strong>0</strong>; (20−10)/40 = <strong>0.25</strong>; (30−10)/40 = <strong>0.5</strong>; (50−10)/40 = <strong>1</strong>.</p><p><strong>Z-score:</strong> μ = 110/4 = 27.5. Variance = (17.5² + 7.5² + 2.5² + 22.5²)/4 = (306.25 + 56.25 + 6.25 + 506.25)/4 = 875/4 = 218.75, σ = 14.79.</p><table><tr><th>x</th><th>(x − 27.5)</th><th>z</th></tr><tr><td>10</td><td>−17.5</td><td>−1.18</td></tr><tr><td>20</td><td>−7.5</td><td>−0.51</td></tr><tr><td>30</td><td>2.5</td><td>0.17</td></tr><tr><td>50</td><td>22.5</td><td>1.52</td></tr></table>
+</div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Raw data:</strong> Age = [25, ?, 35, 45], City = [Jaipur, Delhi, Jaipur, Mumbai], Salary = [30000, 40000, 50000, 3000000]. Model ke liye feature engineering karo.</p><p><strong>Step 1 — Missing Age:</strong> known ages ka mean = (25 + 35 + 45)/3 = <strong>35</strong>. Missing ki jagah 35. Age = [25, 35, 35, 45].</p><p><strong>Step 2 — City (categorical):</strong> One-Hot Encoding: 3 nayi columns.</p><table><tr><th>Row</th><th>Jaipur</th><th>Delhi</th><th>Mumbai</th></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td></tr><tr><td>3</td><td>1</td><td>0</td><td>0</td></tr><tr><td>4</td><td>0</td><td>0</td><td>1</td></tr></table>
+<p><strong>Step 3 — Salary skewed hai</strong> (3,000,000 outlier). Log10 lagao: 30000 → 4.477, 40000 → 4.602, 50000 → 4.699, 3000000 → 6.477. Pehle ratio 100× tha, ab sirf ≈ 1.45×; outlier ka zor kam.</p><p><strong>Step 4 — Scale:</strong> Age ko Min-Max karo: (25−25)/20 = 0, (35−25)/20 = 0.5, 0.5, (45−25)/20 = 1. Log-salary ko bhi Min-Max: (4.477−4.477)/2 = 0, 0.063, 0.111, 1.</p><p><strong>Final features:</strong> Age_scaled, Jaipur, Delhi, Mumbai, LogSalary_scaled. Ab saare numeric aur comparable hain.</p></div>
+</div>
+</section>
+
+<section class="topic" id="filter">
+<h2><span class="chev">▾</span> 2. Filter Methods</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Filter methods select features using <strong>statistical measures computed independently of any learning algorithm</strong>, such as correlation, chi-square, ANOVA F-test, mutual information, or variance threshold. Features are scored and ranked, and the top ones are kept.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Filter ek chhanni ki tarah hai: model chalaye bina, sirf numbers (jaise target ke saath correlation) dekhkar tay kar do ki kaun sa feature rakhna hai. Fast aur simple hai, par ye nahi dekhta ki features milkar kaise kaam karenge.</p></div>
+<table><tr><th>Measure</th><th>Kab use karein</th><th>Rule</th></tr><tr><td>Variance threshold</td><td>Constant ya almost-constant features</td><td>Variance bahut kam → hatao</td></tr><tr><td>Pearson correlation</td><td>Numeric feature vs numeric target</td><td>|r| bada → rakho; do features mein |r| bada → ek hatao (redundant)</td></tr><tr><td>Chi-square (χ²)</td><td>Categorical feature vs class</td><td>χ² bada → dependent → rakho</td></tr><tr><td>Mutual information</td><td>Linear + non-linear dependence</td><td>MI bada → rakho</td></tr></table>
+<div class="formula"><span class="cap">Pearson correlation &amp; Chi-square</span>r = Σ(x−x̄)(y−ȳ) / √[Σ(x−x̄)² · Σ(y−ȳ)²]   |   χ² = Σ (O − E)² / E,   E = (row total × col total)/N</div>
+<h3>Steps</h3>
+<ol class="step-list"><li>Har feature ke liye ek statistic nikaalo (r, χ², MI).</li><li>Features ko score ke hisaab se rank karo.</li><li>Threshold ya top-k ke basis par features rakho.</li><li>Chune hue features par model train karo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Feature x = [1, 2, 3, 4, 5], target y = [2, 4, 5, 4, 5].</strong> Pearson r nikaalo.</p><p>x̄ = 3, ȳ = 4. Deviations: dx = (−2, −1, 0, 1, 2), dy = (−2, 0, 1, 0, 1).</p><table><tr><th>dx·dy</th><th>dx²</th><th>dy²</th></tr><tr><td>4, 0, 0, 0, 2 → <strong>6</strong></td><td>4, 1, 0, 1, 4 → <strong>10</strong></td><td>4, 0, 1, 0, 1 → <strong>6</strong></td></tr></table>
+<p>r = 6 / √(10 × 6) = 6 / 7.746 = <strong>0.775</strong>. Strong positive correlation (|r| &gt; 0.5), isliye feature rakho.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Spam detection:</strong> do binary features (word present / absent) aur class Spam/Ham, 100 emails. Chi-square se rank karo.</p><p><strong>Feature A observed:</strong></p><table><tr><th></th><th>Spam</th><th>Ham</th><th>Row total</th></tr><tr><td>Present</td><td>30</td><td>10</td><td>40</td></tr><tr><td>Absent</td><td>20</td><td>40</td><td>60</td></tr><tr><td>Col total</td><td>50</td><td>50</td><td>100</td></tr></table>
+<p><strong>Expected:</strong> Present-Spam = 40×50/100 = 20; Present-Ham = 20; Absent-Spam = 60×50/100 = 30; Absent-Ham = 30.</p><p>χ²(A) = (30−20)²/20 + (10−20)²/20 + (20−30)²/30 + (40−30)²/30 = 5 + 5 + 3.33 + 3.33 = <strong>16.67</strong>.</p><p><strong>Feature B observed:</strong> Present: Spam 22, Ham 18; Absent: Spam 28, Ham 32. Expected wahi (20, 20, 30, 30).</p><p>χ²(B) = (2)²/20 + (−2)²/20 + (−2)²/30 + (2)²/30 = 0.2 + 0.2 + 0.133 + 0.133 = <strong>0.67</strong>.</p><p><strong>Decision:</strong> df = 1, critical value (α = 0.05) = 3.84. A: 16.67 &gt; 3.84, class se strongly dependent → <strong>rakho</strong>. B: 0.67 &lt; 3.84, class se independent → <strong>hatao</strong>. Rank: A &gt; B.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Bahut fast aur scalable</li><li>Model-independent (kisi bhi model ke saath)</li><li>Overfitting ka risk kam</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Features ke aapsi interaction ignore karta hai</li><li>Redundant features pakadne ke liye extra step chahiye</li><li>Model ke liye best subset ki guarantee nahi</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="wrapper">
+<h2><span class="chev">▾</span> 3. Wrapper Methods</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Wrapper methods evaluate subsets of features by <strong>training a model on each subset</strong> and measuring its performance (accuracy, cross-validation score). Search strategies: <strong>Forward Selection</strong>, <strong>Backward Elimination</strong>, and <strong>Recursive Feature Elimination (RFE)</strong>.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Wrapper features ko model ke saamne &quot;try-out&quot; ke liye bhejta hai: kaunsa combination sabse achha accuracy deta hai. Jaise cricket team chunne se pehle alag-alag combination ke saath practice match khelna. Accurate hota hai, par bahut slow, kyunki har combination ke liye model train karna padta hai.</p></div>
+<table><tr><th>Method</th><th>Kaise kaam karta hai</th></tr><tr><td>Forward Selection</td><td>Khali set se shuru. Har step par wo feature jodo jo score sabse zyada badhaye. Improvement ruk jaye to stop.</td></tr><tr><td>Backward Elimination</td><td>Saare features se shuru. Har step par wo feature hatao jisse score sabse kam gire. Hatane se score girne lage to stop.</td></tr><tr><td>RFE</td><td>Model train karo, sabse kam important (chhote weight wala) feature hatao, dobara train karo. Required count tak repeat.</td></tr></table>
+<h3>Forward Selection Steps</h3>
+<ol class="step-list"><li>Selected set S = ∅.</li><li>Har bacha hua feature ek-ek karke S mein jodkar model train/test karo.</li><li>Sabse achha score dene wala feature S mein add karo.</li><li>Agar score badha to step 2 par jao, nahi to ruk jao.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Features {A, B, C}.</strong> Forward selection, accuracy table ke saath:</p><table><tr><th>Step</th><th>Try karo</th><th>Accuracy</th><th>Choice</th></tr><tr><td>1</td><td>A / B / C alone</td><td>70% / 75% / 65%</td><td><strong>B</strong> (75%)</td></tr><tr><td>2</td><td>B+A / B+C</td><td>82% / 78%</td><td><strong>A</strong> (82%)</td></tr><tr><td>3</td><td>A+B+C</td><td>81%</td><td>81% &lt; 82% → <strong>stop</strong></td></tr></table>
+<p><strong>Final subset = {A, B}</strong> (accuracy 82%). C jodne se accuracy gir gayi, isliye C bekaar/harmful hai.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Part 1 — Kitne models train hote hain? n = 10 features.</strong></p><p><strong>Exhaustive search:</strong> har non-empty subset = 2¹⁰ − 1 = <strong>1023</strong> models.</p><p><strong>Forward selection (worst case):</strong> step 1: 10 models, step 2: 9, …, step 10: 1 → 10 + 9 + … + 1 = n(n+1)/2 = <strong>55</strong> models. Bahut kam.</p><p><strong>Part 2 — RFE, 4 features, final 2 chahiye.</strong> Linear model ke weights:</p><table><tr><th>Round</th><th>F1</th><th>F2</th><th>F3</th><th>F4</th><th>Remove</th></tr><tr><td>1</td><td>0.90</td><td>−0.05</td><td>0.40</td><td>−0.60</td><td>F2 (smallest |w| = 0.05)</td></tr><tr><td>2 (retrain)</td><td>0.85</td><td>—</td><td>0.35</td><td>−0.55</td><td>F3 (|0.35| smallest)</td></tr><tr><td>3</td><td>0.80</td><td>—</td><td>—</td><td>−0.70</td><td>Stop: 2 features bache</td></tr></table>
+<p><strong>Step logic:</strong> har round mein model <strong>dobara train</strong> hota hai (weights badalte hain), phir sabse chhote |weight| wala feature hatta hai.</p><p><strong>Final selected: {F1, F4}.</strong> (|w| = 0.80 aur 0.70, sabse important.)</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Features ke interaction dekhta hai</li><li>Model ke liye usually best accuracy</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Bahut slow (har subset par training)</li><li>Overfitting ka risk (validation par)</li><li>Bade feature sets par mehnga</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="embedded">
+<h2><span class="chev">▾</span> 4. Embedded Methods</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Embedded methods perform <strong>feature selection as part of the model training process</strong>. Examples: <strong>Lasso (L1 regularization)</strong> which shrinks some coefficients exactly to zero, <strong>Elastic Net</strong>, and <strong>tree-based feature importance</strong> (Decision Tree, Random Forest).</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Embedded mein feature selection training ke andar hi ho jaata hai. Jaise Lasso model ko ek penalty deta hai ki &quot;bekaar features ke weight ko zero kar do&quot;. Filter se zyada accurate, wrapper se zyada fast: dono ke beech ka raasta.</p></div>
+<div class="formula"><span class="cap">Lasso vs Ridge</span>Lasso: minimize Σ(y−ŷ)² + λΣ|βⱼ|   |   Ridge: minimize Σ(y−ŷ)² + λΣβⱼ²</div>
+<table><tr><th>Point</th><th>Lasso (L1)</th><th>Ridge (L2)</th></tr><tr><td>Penalty</td><td>|β| ka sum</td><td>β² ka sum</td></tr><tr><td>Coefficients</td><td>Kuch exactly 0 → feature selection</td><td>Chhote hote hain par 0 nahi</td></tr><tr><td>Use</td><td>Feature selection</td><td>Multicollinearity / shrinkage</td></tr></table>
+<h3>Tree-based importance</h3>
+<p>Decision Tree / Random Forest har feature ki importance batate hain: jis feature se split karne par impurity (Gini/Entropy) zyada kam hoti hai, uski importance zyada. Kam importance wale features hata do.</p>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Lasso ke baad coefficients:</strong> [x₁ = 3.2, x₂ = 0, x₃ = 0, x₄ = −1.5, x₅ = 0].</p><p>Jinke coefficient 0 hain (x₂, x₃, x₅) model ne unhe hata diya. <strong>Selected features = {x₁, x₄}</strong>. Selection model ke training ke saath hi ho gayi, alag step ki zarurat nahi padi.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Orthonormal features ke liye</strong> Lasso coefficient = <strong>sign(β) · max(|β| − λ, 0)</strong> (soft-thresholding), aur Ridge coefficient = β/(1 + λ). OLS coefficients: β = [4, 1.5, −0.8, 0.3, −2.5].</p><p><strong>Lasso, λ = 1:</strong></p><table><tr><th>β</th><th>|β| − 1</th><th>Lasso β</th></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>1.5</td><td>0.5</td><td>0.5</td></tr><tr><td>−0.8</td><td>−0.2 → 0</td><td>0</td></tr><tr><td>0.3</td><td>−0.7 → 0</td><td>0</td></tr><tr><td>−2.5</td><td>1.5</td><td>−1.5</td></tr></table>
+<p>Features 3 aur 4 ka weight 0 → <strong>hata diye</strong>. Selected = {1, 2, 5}.</p><p><strong>Lasso, λ = 2:</strong> 4→2; 1.5→0 (1.5−2 &lt; 0); −0.8→0; 0.3→0; −2.5→−0.5 → [2, 0, 0, 0, −0.5]. Selected = {1, 5}. λ badhane par aur features hatate hain.</p><p><strong>Ridge, λ = 1:</strong> β/2 = [2, 0.75, −0.4, 0.15, −1.25]. <strong>Koi bhi coefficient zero nahi</strong>, isliye Ridge feature selection nahi karta, sirf shrink karta hai.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Selection + training ek saath</li><li>Wrapper se fast</li><li>Regularization se overfitting kam</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Model-specific (us model ke liye hi best)</li><li>λ tune karna padta hai</li><li>Correlated features mein ek ko random chun leta hai (Lasso)</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="curse">
+<h2><span class="chev">▾</span> 5. Need for Dimensionality Reduction &amp; Curse of Dimensionality</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p><strong>Dimensionality reduction</strong> is the process of reducing the number of input features while keeping as much useful information as possible. The <strong>curse of dimensionality</strong> refers to problems that appear when the number of features is very large: data becomes <strong>sparse</strong>, distances lose meaning, and models need exponentially more data.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Features (dimensions) badhne par space itna bada ho jaata hai ki data points us mein bikhre hue, door-door ho jaate hain. Jaise 1 line par 10 log paas-paas milte hain, par poore desh ke map par wahi 10 log kahin nahi milte. Isse model ko pattern pakadne mein mushkil hoti hai. Isiliye dimensions kam karte hain.</p></div>
+<h3>Need for Dimensionality Reduction</h3>
+<ul><li><strong>Overfitting kam:</strong> kam features, kam noise.</li><li><strong>Speed:</strong> training aur prediction fast, memory kam.</li><li><strong>Visualization:</strong> 2D/3D mein dikha sakte hain.</li><li><strong>Multicollinearity hatana:</strong> correlated features ko merge karna.</li><li><strong>Curse of dimensionality se bachna.</strong></li></ul>
+<h3>Curse ke effects</h3>
+<ul><li>Data sparse: har cell/region mein bahut kam points.</li><li>Distance concentration: sabse paas aur sabse door point ka distance lagbhag barabar (k-NN, clustering fail).</li><li>Training data ki zarurat exponentially badhti hai.</li><li>Overfitting ka risk zyada.</li></ul>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 400 170"><line x1="40" y1="140" x2="380" y2="140" stroke="var(--ink-soft)"/><rect x="60" y="130" width="50" height="10" fill="var(--blue)"/><text x="85" y="155" font-size="11" text-anchor="middle" fill="var(--ink-soft)">d = 1</text><text x="85" y="124" font-size="11" text-anchor="middle" fill="var(--ink-soft)">0.10</text><rect x="140" y="108" width="50" height="32" fill="var(--blue)"/><text x="165" y="155" font-size="11" text-anchor="middle" fill="var(--ink-soft)">d = 2</text><text x="165" y="102" font-size="11" text-anchor="middle" fill="var(--ink-soft)">0.32</text><rect x="220" y="61" width="50" height="79" fill="var(--blue)"/><text x="245" y="155" font-size="11" text-anchor="middle" fill="var(--ink-soft)">d = 10</text><text x="245" y="55" font-size="11" text-anchor="middle" fill="var(--ink-soft)">0.79</text><rect x="300" y="42" width="50" height="98" fill="var(--blue)"/><text x="325" y="155" font-size="11" text-anchor="middle" fill="var(--ink-soft)">d = 100</text><text x="325" y="36" font-size="11" text-anchor="middle" fill="var(--ink-soft)">0.98</text><text x="200" y="14" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Data ka 10% cover karne ke liye har axis par kitna hissa chahiye?</text></svg><div class="diagram-cap">d badhne par chhote region mein data nahi milta: 98% axis cover karni padti hai</div></div>
+<div class="example"><span class="label">Medium Example</span>
+<p>Unit hypercube [0,1]ᵈ mein uniform data. <strong>10% data</strong> cover karne wale chhote cube ki side nikaalo: side = (0.10)^(1/d).</p><table><tr><th>d</th><th>Side = 0.1^(1/d)</th><th>Matlab</th></tr><tr><td>1</td><td>0.10</td><td>Axis ka 10%</td></tr><tr><td>2</td><td>0.316</td><td>Axis ka 31.6%</td></tr><tr><td>10</td><td>0.794</td><td>Axis ka 79.4%</td></tr><tr><td>100</td><td>0.977</td><td>Axis ka 97.7%</td></tr></table>
+<p><strong>Seekh:</strong> d = 100 par &quot;local neighbourhood&quot; poori axis ka 98% hai, yaani koi point sach mein &quot;paas&quot; nahi. Isliye k-NN jaise algorithms fail ho jaate hain.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>(a) Data kitna chahiye?</strong> Har feature ko 10 bins mein baanto, har cell mein kam se kam 1 point chahiye: points = 10ᵈ.</p><table><tr><th>d</th><th>Cells = 10ᵈ</th></tr><tr><td>1</td><td>10</td></tr><tr><td>2</td><td>100</td></tr><tr><td>3</td><td>1,000</td></tr><tr><td>10</td><td>10,000,000,000</td></tr></table>
+<p>10 features par 10 arab points chahiye. Data exponentially badhna padta hai.</p><p><strong>(b) Corners mein volume:</strong> side 1 ke cube mein radius 0.5 ka inscribed sphere. Fraction = V(sphere)/1.</p><table><tr><th>d</th><th>Sphere volume (r = 0.5)</th><th>Fraction of cube</th></tr><tr><td>2</td><td>π/4</td><td>0.785</td></tr><tr><td>3</td><td>π/6</td><td>0.524</td></tr><tr><td>4</td><td>π²/32</td><td>0.308</td></tr><tr><td>10</td><td>π⁵/(5!·2¹⁰)</td><td>0.0025</td></tr></table>
+<p><strong>Meaning:</strong> d = 10 par cube ka 99.75% volume sphere ke <strong>bahar corners</strong> mein hai. Zyada points corners mein jaate hain, beech mein nahi, aur sab ek-dusre se door ho jaate hain.</p><p><strong>Solution:</strong> feature selection ya PCA/SVD se dimensions kam karo.</p></div>
+</div>
+</section>
+
+<section class="topic" id="pca">
+<h2><span class="chev">▾</span> 6. Principal Component Analysis (PCA)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>PCA is an unsupervised linear dimensionality reduction technique that transforms correlated features into a smaller set of uncorrelated features called <strong>principal components</strong>, ordered by the amount of <strong>variance</strong> they capture. PC1 captures maximum variance, PC2 the next, and each PC is orthogonal to the others.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>PCA data ko aise naye axes par ghumata hai jahan data sabse zyada &quot;phailta&quot; hai. Jis direction mein data sabse zyada phaila ho (variance sabse zyada), wahi PC1; usse 90° par agli direction PC2. Agar PC1 aur PC2 mein hi lagbhag saari information hai to baaki axes hata do. Jaise 3D object ki parchhai 2D mein: shape ka zyada hissa bach jaata hai.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 380 190"><line x1="30" y1="170" x2="360" y2="170" stroke="var(--ink-soft)"/><line x1="30" y1="170" x2="30" y2="10" stroke="var(--ink-soft)"/><circle cx="80" cy="140" r="6" fill="var(--blue)"/><circle cx="120" cy="115" r="6" fill="var(--blue)"/><circle cx="160" cy="100" r="6" fill="var(--blue)"/><circle cx="200" cy="80" r="6" fill="var(--blue)"/><circle cx="240" cy="60" r="6" fill="var(--blue)"/><circle cx="280" cy="40" r="6" fill="var(--blue)"/><line x1="60" y1="150" x2="320" y2="25" stroke="var(--danger)" stroke-width="3"/><line x1="230" y1="125" x2="190" y2="45" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/><text x="300" y="18" font-size="11" text-anchor="end" fill="var(--ink-soft)">PC1 (max variance)</text><text x="235" y="142" font-size="11" text-anchor="start" fill="var(--ink-soft)">PC2</text></svg><div class="diagram-cap">Laal line = PC1 (data sabse zyada yahan phaila), dotted = PC2 (perpendicular)</div></div>
+<h3>PCA Algorithm</h3>
+<ol class="step-list"><li>Data ko <strong>standardize / mean-center</strong> karo (har feature mean minus).</li><li><strong>Covariance matrix</strong> C = (1/(n−1)) XᵀX nikaalo.</li><li>C ke <strong>eigenvalues (λ)</strong> aur <strong>eigenvectors</strong> nikaalo.</li><li>Eigenvalues ko bade se chhote order mein sort karo; top-k eigenvectors = principal components.</li><li>Data ko project karo: Z = X · W (W = chune hue eigenvectors).</li></ol>
+<div class="formula"><span class="cap">Key formulas</span>Cov(x,y) = Σ(x−x̄)(y−ȳ)/(n−1)   |   det(C − λI) = 0   |   Explained variance ratio = λₖ / Σλ</div>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data:</strong> (1,2), (3,4), (5,6). PCA se 1D mein convert karo.</p><p><strong>Step 1 — Mean:</strong> x̄ = 3, ȳ = 4. Centered: (−2,−2), (0,0), (2,2).</p><p><strong>Step 2 — Covariance:</strong> var(x) = (4+0+4)/2 = 4; var(y) = 4; cov(x,y) = (4+0+4)/2 = 4. C = [[4, 4],[4, 4]].</p><p><strong>Step 3 — Eigenvalues:</strong> det(C − λI) = (4−λ)² − 16 = 0 → λ² − 8λ = 0 → <strong>λ₁ = 8, λ₂ = 0</strong>.</p><p><strong>Step 4 — PC1 for λ = 8:</strong> (4−8)v₁ + 4v₂ = 0 → v₁ = v₂ → normalized <strong>(0.707, 0.707)</strong>.</p><p><strong>Step 5 — Project:</strong> (−2,−2) → −2(0.707) − 2(0.707) = −2.83; (0,0) → 0; (2,2) → 2.83.</p><p><strong>Explained variance:</strong> 8/(8+0) = <strong>100%</strong>. Saara data ek line par tha, isliye 2D se 1D mein bina kisi loss ke aa gaya.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Data (4 samples):</strong> X = (4, 8, 13, 7), Y = (11, 4, 5, 14). PC1, explained variance aur projection nikaalo.</p><p><strong>Step 1 — Means:</strong> x̄ = 32/4 = 8, ȳ = 34/4 = 8.5. Centered: (−4, 2.5), (0, −4.5), (5, −3.5), (−1, 5.5).</p><p><strong>Step 2 — Covariance (n−1 = 3):</strong></p><p>var(x) = (16 + 0 + 25 + 1)/3 = <strong>14</strong>. var(y) = (6.25 + 20.25 + 12.25 + 30.25)/3 = 69/3 = <strong>23</strong>. cov(x,y) = (−10 + 0 − 17.5 − 5.5)/3 = −33/3 = <strong>−11</strong>.</p><p>C = [[14, −11], [−11, 23]].</p><p><strong>Step 3 — Eigenvalues:</strong> λ² − (14+23)λ + (14·23 − 121) = 0 → λ² − 37λ + 201 = 0 → λ = (37 ± √565)/2 = (37 ± 23.77)/2. <strong>λ₁ = 30.385, λ₂ = 6.615</strong>.</p><p><strong>Step 4 — PC1 (λ₁):</strong> (14 − 30.385)v₁ − 11v₂ = 0 → v₂ = −1.4895v₁. Normalize: (1, −1.4895)/1.794 = <strong>(0.557, −0.830)</strong>. PC2 (λ₂) = (0.830, 0.557) (PC1 par perpendicular, dot = 0).</p><p><strong>Step 5 — Explained variance:</strong> PC1 = 30.385/37 = <strong>82.1%</strong>, PC2 = 6.615/37 = 17.9%. Sirf PC1 rakhne par 82.1% information bachi.</p><p><strong>Step 6 — Project (PC1 score = 0.557·x_c − 0.830·y_c):</strong></p><table><tr><th>Centered point</th><th>Calculation</th><th>Score on PC1</th></tr><tr><td>(−4, 2.5)</td><td>−2.228 − 2.075</td><td>−4.30</td></tr><tr><td>(0, −4.5)</td><td>0 + 3.735</td><td>3.74</td></tr><tr><td>(5, −3.5)</td><td>2.785 + 2.905</td><td>5.69</td></tr><tr><td>(−1, 5.5)</td><td>−0.557 − 4.565</td><td>−5.12</td></tr></table>
+<p><strong>Check:</strong> scores ka variance = (18.5 + 13.9 + 32.4 + 26.2)/3 ≈ 30.4 ≈ λ₁ ✓. Sum = 0 ✓.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Dimensions kam, speed zyada</li><li>Correlation hatata hai (PCs uncorrelated)</li><li>Visualization aur noise reduction</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Naye features ka meaning samajhna mushkil</li><li>Sirf linear relations pakadta hai</li><li>Scale sensitive: pehle standardize karna zaroori</li><li>Variance = importance maan leta hai (class labels ignore)</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="svd">
+<h2><span class="chev">▾</span> 7. Singular Value Decomposition (SVD)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>SVD factorizes any m×n matrix <strong>A = U Σ Vᵀ</strong>, where <strong>U</strong> (m×m) and <strong>V</strong> (n×n) are orthogonal matrices (columns = left and right singular vectors) and <strong>Σ</strong> is a diagonal matrix of non-negative <strong>singular values</strong> σ₁ ≥ σ₂ ≥ … ≥ 0. Keeping only the top k singular values gives the best rank-k approximation of A.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>SVD kisi bhi matrix ko 3 simple parts mein tod deta hai: ghumao (Vᵀ), kheencho/dabao (Σ), phir dobara ghumao (U). Σ ke singular values batate hain ki kaun si direction kitni important hai. Chhote values hata do to matrix lagbhag wahi rehta hai, par bahut kam jagah mein: image compression aur recommendation systems mein yahi kaam aata hai.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 400 110"><rect x="10" y="20" width="70" height="70" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="45" y="59" font-size="11" text-anchor="middle" fill="var(--ink-soft)">A (m×n)</text><text x="95" y="60" font-size="22" text-anchor="middle" fill="var(--ink-soft)">=</text><rect x="110" y="20" width="70" height="70" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="145" y="59" font-size="11" text-anchor="middle" fill="var(--ink-soft)">U (m×m)</text><rect x="195" y="35" width="80" height="40" rx="6" fill="none" stroke="var(--gold)" stroke-width="2"/><text x="235" y="59" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Σ (m×n)</text><rect x="290" y="20" width="70" height="70" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="325" y="59" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Vᵀ (n×n)</text><text x="185" y="102" font-size="10" text-anchor="middle" fill="var(--ink-soft)">orthogonal</text><text x="235" y="102" font-size="10" text-anchor="middle" fill="var(--ink-soft)">singular values</text><text x="325" y="102" font-size="10" text-anchor="middle" fill="var(--ink-soft)">orthogonal</text></svg><div class="diagram-cap">A = U Σ Vᵀ: do rotations aur ek stretching</div></div>
+<div class="formula"><span class="cap">Relations</span>AᵀA = V Σ² Vᵀ  ·  σᵢ = √(λᵢ of AᵀA)  ·  uᵢ = A vᵢ / σᵢ  ·  A ≈ Σᵢ₌₁ᵏ σᵢ uᵢ vᵢᵀ</div>
+<h3>SVD Steps</h3>
+<ol class="step-list"><li>AᵀA nikaalo.</li><li>AᵀA ke eigenvalues λᵢ aur eigenvectors vᵢ nikaalo (V).</li><li>Singular values σᵢ = √λᵢ (bade se chhote).</li><li>uᵢ = A vᵢ / σᵢ se U ke columns nikaalo.</li><li>Rank-k approximation: sirf top-k σ rakho.</li></ol>
+<h3>PCA vs SVD</h3>
+<p>PCA ke principal components mean-centered data ke SVD se bhi mil jaate hain: V ke columns = principal directions, aur eigenvalues λ = σ²/(n−1). SVD kisi bhi matrix par lagta hai, covariance matrix banana zaroori nahi.</p>
+<div class="example"><span class="label">Medium Example</span>
+<p>Ek matrix ke singular values <strong>σ = 10, 5, 1</strong> hain. Rank-1 aur rank-2 approximation kitni energy bachate hain? Aur 100×50 image matrix ka storage?</p><p><strong>Energy:</strong> σ² = 100, 25, 1; total = 126.</p><table><tr><th>Rank k</th><th>Energy retained</th></tr><tr><td>1</td><td>100/126 = 79.4%</td></tr><tr><td>2</td><td>(100+25)/126 = 99.2%</td></tr><tr><td>3</td><td>100%</td></tr></table>
+<p><strong>Storage (m = 100, n = 50):</strong> full = 100 × 50 = 5000 numbers. Rank-k = k(m + n + 1) = 151k. Rank 2 → 302 numbers = <strong>6%</strong> of original, par 99.2% energy. Isi se image compress hoti hai.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>A = [[4, 0], [3, −5]].</strong> Poora SVD nikaalo aur best rank-1 approximation batao.</p><p><strong>Step 1 — AᵀA:</strong> Aᵀ = [[4, 3],[0, −5]]. AᵀA = [[16+9, 0−15],[0−15, 0+25]] = <strong>[[25, −15],[−15, 25]]</strong>.</p><p><strong>Step 2 — Eigenvalues:</strong> trace = 50, det = 625 − 225 = 400. λ² − 50λ + 400 = 0 → λ = (50 ± 30)/2 = <strong>40, 10</strong>.</p><p><strong>Step 3 — Singular values:</strong> σ₁ = √40 = <strong>6.325</strong>, σ₂ = √10 = <strong>3.162</strong>.</p><p><strong>Step 4 — V:</strong> λ = 40: (25−40)v₁ − 15v₂ = 0 → v₂ = −v₁ → v₁ = (0.707, −0.707). λ = 10: v₂ = v₁ → v₂ = (0.707, 0.707).</p><p><strong>Step 5 — U:</strong> u₁ = A v₁/σ₁ = (2.828, 5.657)/6.325 = <strong>(0.447, 0.894)</strong>. u₂ = A v₂/σ₂ = (2.828, −1.414)/3.162 = <strong>(0.894, −0.447)</strong>. Check: u₁·u₂ = 0.4 − 0.4 = 0 ✓.</p><p><strong>Step 6 — Rank-1:</strong> A₁ = σ₁ u₁ v₁ᵀ = 6.325 × [0.447, 0.894]ᵀ × [0.707, −0.707] = <strong>[[2, −2],[4, −4]]</strong>.</p><p><strong>Step 7 — Error:</strong> A − A₁ = [[2, 2],[−1, −1]]. Frobenius² = 4 + 4 + 1 + 1 = <strong>10 = σ₂²</strong> ✓ (best approximation ki error hamesha chhode hue σ² ke barabar hoti hai).</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Kisi bhi (rectangular) matrix par kaam karta hai</li><li>Numerically stable, best low-rank approximation</li><li>Compression, noise removal, recommendation (latent factors)</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Bade matrix par computation mehnga</li><li>Sparse/missing values ko seedha handle nahi karta</li><li>Latent factors ka meaning samajhna mushkil</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="recsys">
+<h2><span class="chev">▾</span> 8. Recommendation Systems: Overview, Importance &amp; Applications</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>A <strong>recommendation system</strong> is an information-filtering system that predicts the rating or preference a user would give to an item, and suggests the items most likely to be of interest. Main types: <strong>Collaborative Filtering</strong>, <strong>Content-Based Filtering</strong>, and <strong>Hybrid</strong> systems.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Netflix par &quot;aapke liye&quot; movies, Amazon par &quot;ise bhi khareeda gaya&quot;, YouTube ke suggested videos: ye sab recommendation systems hain. Ye dekhte hain ki aapne kya pasand kiya aur aap jaise logon ne kya pasand kiya, phir naye items suggest karte hain. Jaise ek dukandar jo purane customer ki pasand yaad rakhta hai.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 380 150"><text x="12" y="48" font-size="12" fill="var(--ink-soft)">User 1</text><text x="12" y="78" font-size="12" fill="var(--ink-soft)">User 2</text><text x="12" y="108" font-size="12" fill="var(--ink-soft)">User 3</text><text x="110" y="22" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Item 1</text><text x="180" y="22" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Item 2</text><text x="250" y="22" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Item 3</text><text x="320" y="22" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Item 4</text><rect x="82" y="32" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="110" y="50" font-size="14" text-anchor="middle" fill="var(--ink-soft)">5</text><rect x="152" y="32" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="180" y="50" font-size="14" text-anchor="middle" fill="var(--ink-soft)">3</text><rect x="222" y="32" width="56" height="26" rx="4" fill="var(--gold-soft)" stroke="var(--line)"/><text x="250" y="50" font-size="14" text-anchor="middle" fill="var(--ink-soft)">?</text><rect x="292" y="32" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="320" y="50" font-size="14" text-anchor="middle" fill="var(--ink-soft)">1</text><rect x="82" y="62" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="110" y="80" font-size="14" text-anchor="middle" fill="var(--ink-soft)">4</text><rect x="152" y="62" width="56" height="26" rx="4" fill="var(--gold-soft)" stroke="var(--line)"/><text x="180" y="80" font-size="14" text-anchor="middle" fill="var(--ink-soft)">?</text><rect x="222" y="62" width="56" height="26" rx="4" fill="var(--gold-soft)" stroke="var(--line)"/><text x="250" y="80" font-size="14" text-anchor="middle" fill="var(--ink-soft)">?</text><rect x="292" y="62" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="320" y="80" font-size="14" text-anchor="middle" fill="var(--ink-soft)">1</text><rect x="82" y="92" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="110" y="110" font-size="14" text-anchor="middle" fill="var(--ink-soft)">1</text><rect x="152" y="92" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="180" y="110" font-size="14" text-anchor="middle" fill="var(--ink-soft)">1</text><rect x="222" y="92" width="56" height="26" rx="4" fill="var(--gold-soft)" stroke="var(--line)"/><text x="250" y="110" font-size="14" text-anchor="middle" fill="var(--ink-soft)">?</text><rect x="292" y="92" width="56" height="26" rx="4" fill="var(--blue-soft)" stroke="var(--line)"/><text x="320" y="110" font-size="14" text-anchor="middle" fill="var(--ink-soft)">5</text><text x="190" y="142" font-size="12" text-anchor="middle" fill="var(--ink-soft)">? = missing rating, jise predict karna hai</text></svg><div class="diagram-cap">User-Item rating matrix: bahut saare cells khali hote hain (sparse)</div></div>
+<h3>Importance</h3>
+<ul><li><strong>Information overload</strong> kam karta hai: lakhon items mein se sahi 10 dikhata hai.</li><li><strong>Business revenue</strong> aur engagement badhata hai (Amazon, Netflix ki bikri/viewing ka bada hissa recommendations se).</li><li><strong>Personalization:</strong> har user ko apni pasand ka experience.</li><li>Naye aur chhupe hue items discover karne mein madad.</li></ul>
+<h3>Applications</h3>
+<table><tr><th>Domain</th><th>Example</th></tr><tr><td>Movies / Video</td><td>Netflix, YouTube, Hotstar</td></tr><tr><td>Music</td><td>Spotify, JioSaavn</td></tr><tr><td>E-commerce</td><td>Amazon, Flipkart: &quot;customers also bought&quot;</td></tr><tr><td>Social / News</td><td>Facebook feed, Instagram reels, Google News</td></tr><tr><td>Jobs / Education</td><td>LinkedIn jobs, course suggestions</td></tr></table>
+<h3>Main Challenges</h3>
+<ul><li><strong>Cold start:</strong> naye user ya naye item ka koi data nahi.</li><li><strong>Sparsity:</strong> zyada tar user ne bahut kam items rate kiye hote hain.</li><li><strong>Scalability:</strong> crores users × items.</li><li>Filter bubble (hamesha ek jaisa content).</li></ul>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Kaun sa approach?</strong></p><table><tr><th>Scenario</th><th>Approach</th></tr><tr><td>&quot;Jis ne X khareeda, usne Y bhi khareeda&quot;</td><td>Item-based Collaborative Filtering</td></tr><tr><td>&quot;Aapne action movie pasand ki, aur action movies dikhao&quot;</td><td>Content-Based Filtering</td></tr><tr><td>&quot;Aap jaise users ne ye dekha hai&quot;</td><td>User-based Collaborative Filtering</td></tr><tr><td>Dono ka mix (Netflix)</td><td>Hybrid</td></tr><tr><td>Naya user, koi history nahi</td><td>Cold start: popular items ya content-based</td></tr></table>
+<p><strong>Seekh:</strong> Collaborative = users/items ki aapsi pasand (kisi item ke features nahi chahiye). Content-based = item ke features aur user ki pasand.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Part 1 — Sparsity:</strong> 1,000,000 users, 10,000 items, har user ne average 50 items rate kiye.</p><p>Total cells = 10⁶ × 10⁴ = <strong>10¹⁰</strong>. Total ratings = 10⁶ × 50 = <strong>5 × 10⁷</strong>. Density = 5×10⁷ / 10¹⁰ = 0.005 = <strong>0.5%</strong>. Sparsity = <strong>99.5%</strong> khali. Isliye similarity nikaalna mushkil hota hai.</p><p><strong>Part 2 — Evaluation:</strong> system ne Top-5 recommend kiye: [M1, M2, M3, M4, M5]. User ke asli pasand (relevant) items: {M2, M5, M7, M9}.</p><p>Hits (recommended ∩ relevant) = {M2, M5} = <strong>2</strong>.</p><p><strong>Precision@5</strong> = hits / recommended = 2/5 = <strong>0.4</strong>. <strong>Recall@5</strong> = hits / relevant = 2/4 = <strong>0.5</strong>.</p><p><strong>F1</strong> = 2·P·R/(P+R) = 2(0.4)(0.5)/0.9 = 0.4/0.9 = <strong>0.444</strong>.</p></div>
+</div>
+</section>
+
+<section class="topic" id="ubcf">
+<h2><span class="chev">▾</span> 9. User-Based Collaborative Filtering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>User-based collaborative filtering recommends items to a target user based on the ratings of <strong>similar users</strong> (neighbours). Similarity between users is computed using <strong>cosine similarity</strong> or <strong>Pearson correlation</strong>, and the missing rating is predicted as a similarity-weighted average of neighbours&apos; ratings.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Idea: &quot;jinki pasand aapse milti hai, unki pasand aapko bhi pasand aayegi&quot;. Pehle dhundho ki kaun se users aap jaise hain (similar ratings), phir unhone jo item achha rate kiya, wo aapko recommend karo. Jaise dost jiske saath movie ki pasand milti hai, uski recommendation sabse zyada kaam aati hai.</p></div>
+<div class="formula"><span class="cap">Similarity &amp; Prediction</span>Cosine: sim(a,b) = Σ rₐᵢ·r_bᵢ / (√Σrₐᵢ² · √Σr_bᵢ²)<br>Pearson: sim(a,b) = Σ(rₐᵢ−r̄ₐ)(r_bᵢ−r̄_b) / (√Σ(rₐᵢ−r̄ₐ)² · √Σ(r_bᵢ−r̄_b)²)<br>Predict: r̂(a,i) = r̄ₐ + Σ sim(a,u)·(r_ui − r̄_u) / Σ|sim(a,u)|</div>
+<h3>Steps</h3>
+<ol class="step-list"><li>User-item rating matrix banao.</li><li>Target user ka dusre users se similarity nikaalo (co-rated items par).</li><li>Top-k most similar neighbours chuno (positive similarity).</li><li>Neighbours ke ratings ka weighted average le kar missing rating predict karo.</li><li>Sabse zyada predicted rating wale items recommend karo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Ratings:</strong> User A: I₁=5, I₂=3, I₃=? | User B: I₁=4, I₂=3, I₃=4 | User C: I₁=1, I₂=5, I₃=2. A ka I₃ predict karo (cosine, co-rated I₁, I₂).</p><p><strong>sim(A,B)</strong> = (5·4 + 3·3) / (√(25+9) · √(16+9)) = 29 / (5.831 × 5) = 29/29.155 = <strong>0.995</strong>.</p><p><strong>sim(A,C)</strong> = (5·1 + 3·5) / (5.831 × √26) = 20 / (5.831 × 5.099) = 20/29.73 = <strong>0.673</strong>.</p><p><strong>Prediction:</strong> r̂(A, I₃) = (0.995 × 4 + 0.673 × 2) / (0.995 + 0.673) = (3.98 + 1.346)/1.668 = <strong>3.19</strong>.</p><p>B zyada similar hai, isliye prediction B ke rating (4) ke zyada paas aayi.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Ratings (I₁–I₄ known, I₅ predict karna hai Alice ka):</strong></p><table><tr><th>User</th><th>I₁</th><th>I₂</th><th>I₃</th><th>I₄</th><th>I₅</th></tr><tr><td>Alice</td><td>5</td><td>3</td><td>4</td><td>4</td><td>?</td></tr><tr><td>U1</td><td>3</td><td>1</td><td>2</td><td>3</td><td>3</td></tr><tr><td>U2</td><td>4</td><td>3</td><td>4</td><td>3</td><td>5</td></tr><tr><td>U3</td><td>3</td><td>3</td><td>1</td><td>5</td><td>4</td></tr><tr><td>U4</td><td>1</td><td>5</td><td>5</td><td>2</td><td>1</td></tr></table>
+<p><strong>Step 1 — Means (I₁–I₄):</strong> Alice = 4; U1 = 2.25; U2 = 3.5; U3 = 3; U4 = 3.25. Alice ke deviations: (1, −1, 0, 0).</p><p><strong>Step 2 — Pearson similarity:</strong></p><table><tr><th>User</th><th>Deviations</th><th>Numerator</th><th>Norms</th><th>sim</th></tr><tr><td>U1</td><td>(0.75, −1.25, −0.25, 0.75)</td><td>0.75 + 1.25 = 2.0</td><td>√2 · √2.75</td><td><strong>0.853</strong></td></tr><tr><td>U2</td><td>(0.5, −0.5, 0.5, −0.5)</td><td>0.5 + 0.5 = 1.0</td><td>√2 · 1</td><td><strong>0.707</strong></td></tr><tr><td>U3</td><td>(0, 0, −2, 2)</td><td>0</td><td>—</td><td><strong>0.000</strong></td></tr><tr><td>U4</td><td>(−2.25, 1.75, 1.75, −1.25)</td><td>−2.25 − 1.75 = −4.0</td><td>√2 · √12.75</td><td><strong>−0.792</strong></td></tr></table>
+<p><strong>Step 3 — Neighbours:</strong> sirf positive similarity wale: U1 (0.853) aur U2 (0.707). U3 ka sim 0 hai, U4 negative (opposite taste), ignore.</p><p><strong>Step 4 — Deviation of I₅:</strong> U1: 3 − 2.25 = 0.75. U2: 5 − 3.5 = 1.5.</p><p><strong>Step 5 — Predict:</strong> r̂ = 4 + (0.853 × 0.75 + 0.707 × 1.5) / (0.853 + 0.707) = 4 + (0.640 + 1.061)/1.560 = 4 + 1.090 = <strong>5.09 ≈ 5</strong> (rating scale ki max 5 par cap).</p><p><strong>Result:</strong> Alice I₅ ko bahut pasand karegi, recommend karo.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Simple aur intuitive</li><li>Naye, unexpected items bhi mil jaate hain</li><li>Item ke features ki zarurat nahi</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Cold start (naye user ka data nahi)</li><li>Sparsity se similarity unreliable</li><li>Users bahut hon to slow (har user se compare)</li><li>Users ki pasand badalti hai, similarity baar-baar nikalni padti hai</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="ibcf">
+<h2><span class="chev">▾</span> 10. Item-Based Collaborative Filtering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Item-based collaborative filtering predicts a user&apos;s rating for an item using the user&apos;s ratings of <strong>similar items</strong>. Item-item similarity is computed from the ratings that users gave to the items (cosine, <strong>adjusted cosine</strong>, or Pearson), and the prediction is a similarity-weighted average of the user&apos;s own ratings.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Yahan users ko nahi, items ko compare karte hain. Agar aapne item X ko pasand kiya aur X jaisa hi item Y hai (bahut se logon ne dono ko saath pasand kiya), to Y aapko bhi pasand aayega. Jaise &quot;Harry Potter 1 pasand aayi? To Harry Potter 2 bhi dekho.&quot; Items ki pasand users ke muqable zyada stable rehti hai, isliye ye zyada scalable hai.</p></div>
+<div class="formula"><span class="cap">Adjusted Cosine &amp; Prediction</span>sim(i,j) = Σᵤ (r_ui − r̄ᵤ)(r_uj − r̄ᵤ) / ( √Σᵤ(r_ui − r̄ᵤ)² · √Σᵤ(r_uj − r̄ᵤ)² )<br>Predict: r̂(u,i) = Σⱼ sim(i,j)·r_uj / Σⱼ|sim(i,j)|</div>
+<h3>Steps</h3>
+<ol class="step-list"><li>User-item matrix banao (items columns).</li><li>Items ke beech similarity nikaalo (item vectors ke beech).</li><li>Target item ke most similar items chuno jinhe user ne rate kiya hai.</li><li>User ki un items par ratings ka weighted average = predicted rating.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Ratings (3 users × 3 items):</strong> U1: X=5, Y=4, Z=1 | U2: X=4, Y=5, Z=2 | U3: X=1, Y=2, Z=5. Item vectors (users ke upar): X=(5,4,1), Y=(4,5,2), Z=(1,2,5). Naya user: X=5, Z=1, Y=?. Y predict karo.</p><p><strong>sim(X,Y)</strong> = (20+20+2) / (√42 · √45) = 42/(6.481 × 6.708) = <strong>0.966</strong>.</p><p><strong>sim(Y,Z)</strong> = (4+10+10) / (√45 · √30) = 24/(6.708 × 5.477) = <strong>0.653</strong>.</p><p><strong>Prediction:</strong> r̂(Y) = (0.966 × 5 + 0.653 × 1) / (0.966 + 0.653) = (4.83 + 0.653)/1.619 = <strong>3.39</strong>.</p><p>Y, X se bahut similar hai (user ne X ko 5 diya) par Z se bhi thoda, isliye rating 3.39, na bahut high na low.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Ratings (4 users × 3 items):</strong> U1: (5, 3, 4), U2: (2, 5, 2), U3: (4, 1, 4), U4: (1, 4, 1) [I₁, I₂, I₃]. Naya user U5: I₁ = 5, I₂ = 1, I₃ = ?. Adjusted cosine se I₃ predict karo.</p><p><strong>Step 1 — User means aur deviations (r − r̄ᵤ):</strong></p><table><tr><th>User</th><th>Mean</th><th>I₁ dev</th><th>I₂ dev</th><th>I₃ dev</th></tr><tr><td>U1</td><td>4</td><td>1</td><td>−1</td><td>0</td></tr><tr><td>U2</td><td>3</td><td>−1</td><td>2</td><td>−1</td></tr><tr><td>U3</td><td>3</td><td>1</td><td>−2</td><td>1</td></tr><tr><td>U4</td><td>2</td><td>−1</td><td>2</td><td>−1</td></tr></table>
+<p><strong>Step 2 — sim(I₁, I₃):</strong> numerator = (1)(0) + (−1)(−1) + (1)(1) + (−1)(−1) = 3. |I₁| = √4 = 2, |I₃| = √3 = 1.732. sim = 3/(2 × 1.732) = <strong>+0.866</strong>.</p><p><strong>Step 3 — sim(I₂, I₃):</strong> numerator = (−1)(0) + (2)(−1) + (−2)(1) + (2)(−1) = −6. |I₂| = √13 = 3.606. sim = −6/(3.606 × 1.732) = <strong>−0.961</strong>. (Jo I₂ ko pasand karta hai wo I₃ ko nahi.)</p><p><strong>Step 4 — Item means:</strong> I₁ = (5+2+4+1)/4 = 3; I₂ = (3+5+1+4)/4 = 3.25; I₃ = (4+2+4+1)/4 = 2.75.</p><p><strong>Step 5 — U5 ke deviations:</strong> I₁: 5 − 3 = +2. I₂: 1 − 3.25 = −2.25.</p><p><strong>Step 6 — Predict:</strong> r̂ = r̄(I₃) + Σ sim·dev / Σ|sim| = 2.75 + (0.866 × 2 + (−0.961)(−2.25)) / (0.866 + 0.961) = 2.75 + (1.732 + 2.162)/1.827 = 2.75 + 2.131 = <strong>4.88</strong>.</p><p><strong>Result:</strong> U5 I₃ ko ~4.9 dega: I₁ ko pasand kiya (similar) aur I₂ ko napasand kiya (opposite), dono hi I₃ ki taraf ishaara karte hain.</p></div>
+<table><tr><th>Point</th><th>User-based</th><th>Item-based</th></tr><tr><td>Compare</td><td>Users</td><td>Items</td></tr><tr><td>Stability</td><td>Users ki pasand badalti hai</td><td>Item similarity stable</td></tr><tr><td>Scalability</td><td>Users zyada → slow</td><td>Better; precompute kar sakte hain</td></tr><tr><td>Use</td><td>Chhote systems</td><td>Amazon jaise bade systems</td></tr></table>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Zyada scalable aur stable</li><li>Similarity precompute ho sakti hai</li><li>Recommendations explain karna aasan</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Naye items ke liye cold start</li><li>Sparsity ka asar</li><li>Unexpected / diverse items kam milte hain</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="cbf">
+<h2><span class="chev">▾</span> 11. Content-Based Filtering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Content-based filtering recommends items that are <strong>similar in content (features) to items the user liked in the past</strong>. Each item is described by a <strong>feature vector</strong> (genre, keywords, TF-IDF of text); a <strong>user profile</strong> is built from the features of liked items, and unseen items are ranked by <strong>cosine similarity</strong> with the profile.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Yahan dusre users ki zarurat nahi. Sirf aapki apni pasand aur items ke features dekhe jaate hain. Aapne &quot;action + sci-fi&quot; movies pasand ki, to system wahi features wali nayi movies dhundh deta hai. Jaise ek librarian jo aapki padhi hui kitabon jaisi hi nayi kitabein nikaal ke de.</p></div>
+<div class="formula"><span class="cap">Working formulas</span>User profile = average of liked item vectors<br>cosine(u, i) = (u·i) / (|u|·|i|)<br>TF-IDF(t,d) = TF(t,d) × log(N / df(t))</div>
+<h3>Working Principle (Steps)</h3>
+<ol class="step-list"><li><strong>Item profile:</strong> har item ko feature vector mein badlo (genre, TF-IDF).</li><li><strong>User profile:</strong> user ne jo items pasand kiye unke vectors ka average.</li><li><strong>Similarity:</strong> har naye item ka user profile se cosine similarity.</li><li><strong>Rank &amp; recommend:</strong> sabse zyada similarity wale top-N items.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Genres (Action, Comedy, Romance, SciFi).</strong> User ne M1 = (1,1,0,0) aur M3 = (1,0,0,1) pasand ki. Candidates: C1 = (1,0,0,1), C2 = (0,0,1,0), C3 = (0,1,0,0).</p><p><strong>User profile</strong> = average = ((1+1)/2, (1+0)/2, 0, (0+1)/2) = <strong>(1, 0.5, 0, 0.5)</strong>. |profile| = √(1 + 0.25 + 0.25) = √1.5 = 1.2247.</p><table><tr><th>Candidate</th><th>Dot product</th><th>|item|</th><th>Cosine</th></tr><tr><td>C1 (Action+SciFi)</td><td>1 + 0 + 0 + 0.5 = 1.5</td><td>√2 = 1.414</td><td>1.5/(1.2247 × 1.414) = <strong>0.866</strong></td></tr><tr><td>C3 (Comedy)</td><td>0.5</td><td>1</td><td>0.5/1.2247 = <strong>0.408</strong></td></tr><tr><td>C2 (Romance)</td><td>0</td><td>1</td><td><strong>0</strong></td></tr></table>
+<p><strong>Ranking:</strong> C1 &gt; C3 &gt; C2. Pehle C1 recommend karo. Romance ka koi match nahi, isliye last.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Movie descriptions (text):</strong> D1 = {action, space, war}, D2 = {love, drama}, D3 = {space, war, drama}. User ne D1 pasand ki. Kaun sa recommend karein? TF-IDF + cosine (log₁₀, TF = 1).</p><p><strong>Step 1 — Document frequency (N = 3):</strong> action: 1, space: 2, war: 2, love: 1, drama: 2.</p><p><strong>Step 2 — IDF = log₁₀(3/df):</strong> action = 0.477, space = 0.176, war = 0.176, love = 0.477, drama = 0.176.</p><p><strong>Step 3 — TF-IDF vectors (action, space, war, love, drama):</strong></p><table><tr><th>Doc</th><th>action</th><th>space</th><th>war</th><th>love</th><th>drama</th></tr><tr><td>D1</td><td>0.477</td><td>0.176</td><td>0.176</td><td>0</td><td>0</td></tr><tr><td>D2</td><td>0</td><td>0</td><td>0</td><td>0.477</td><td>0.176</td></tr><tr><td>D3</td><td>0</td><td>0.176</td><td>0.176</td><td>0</td><td>0.176</td></tr></table>
+<p><strong>Step 4 — User profile</strong> = D1 (sirf ek liked item).</p><p><strong>Step 5 — Cosine(D1, D2):</strong> koi common term nahi → dot = 0 → <strong>0</strong>.</p><p><strong>Step 6 — Cosine(D1, D3):</strong> dot = 0.176² + 0.176² = 0.0620. |D1| = √(0.2275 + 0.0310 + 0.0310) = √0.2895 = 0.538. |D3| = √(3 × 0.0310) = 0.305. cos = 0.0620/(0.538 × 0.305) = <strong>0.378</strong>.</p><p><strong>Result:</strong> D3 (0.378) &gt; D2 (0). <strong>D3 recommend karo</strong>, kyunki &quot;space&quot; aur &quot;war&quot; common hain. &quot;Action&quot; ka IDF sabse zyada tha (rare word), par D3 mein hai hi nahi.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Dusre users ka data nahi chahiye</li><li>Naye user ko apni first pasand se hi recommend (item ka cold start nahi)</li><li>Recommendation ka reason batana aasan</li><li>Niche tastes ke liye bhi chalta hai</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Naye user ka cold start (profile banane ko data chahiye)</li><li>Over-specialization: hamesha ek jaisa content</li><li>Feature extraction mushkil (audio, image)</li><li>Unexpected / serendipitous items nahi milte</li></ul>
+</div></div>
+<table><tr><th>Point</th><th>Collaborative</th><th>Content-Based</th></tr><tr><td>Data</td><td>User-item ratings</td><td>Item features + user history</td></tr><tr><td>Dusre users</td><td>Chahiye</td><td>Nahi chahiye</td></tr><tr><td>New item</td><td>Cold start</td><td>Chal jaata hai</td></tr><tr><td>New user</td><td>Cold start</td><td>Cold start</td></tr><tr><td>Variety</td><td>Zyada</td><td>Kam (over-specialization)</td></tr></table>
+</div>
+</section>
+
+<section class="topic" id="comparisons">
+<h2><span class="chev">▾</span> Important Comparison Tables</h2>
+<div class="topic-body">
+<h3>Filter vs Wrapper vs Embedded</h3>
+<table><tr><th>Point</th><th>Filter</th><th>Wrapper</th><th>Embedded</th></tr><tr><td>Model use</td><td>Nahi</td><td>Haan (baar-baar)</td><td>Haan (training ke andar)</td></tr><tr><td>Speed</td><td>Fast</td><td>Slow</td><td>Medium</td></tr><tr><td>Accuracy</td><td>Kam-medium</td><td>High</td><td>High</td></tr><tr><td>Overfitting</td><td>Kam risk</td><td>Zyada risk</td><td>Medium</td></tr><tr><td>Example</td><td>Correlation, χ²</td><td>Forward, RFE</td><td>Lasso, trees</td></tr></table>
+<h3>Feature Selection vs Feature Extraction (PCA/SVD)</h3>
+<table><tr><th>Point</th><th>Selection</th><th>Extraction</th></tr><tr><td>Output</td><td>Original features ka subset</td><td>Naye combined features</td></tr><tr><td>Interpretable</td><td>Haan</td><td>Mushkil</td></tr><tr><td>Example</td><td>Filter / Wrapper / Embedded</td><td>PCA, SVD</td></tr></table>
+<h3>PCA vs SVD</h3>
+<table><tr><th>Point</th><th>PCA</th><th>SVD</th></tr><tr><td>Input</td><td>Data (covariance par based)</td><td>Kisi bhi matrix</td></tr><tr><td>Output</td><td>Principal components + variance</td><td>U, Σ, Vᵀ</td></tr><tr><td>Mean-centering</td><td>Zaroori</td><td>Zaroori nahi</td></tr><tr><td>Link</td><td>Components = V (centered data ka SVD)</td><td>λ = σ²/(n−1)</td></tr></table>
+<h3>Collaborative vs Content-Based</h3>
+<table><tr><th>Point</th><th>Collaborative</th><th>Content-Based</th></tr><tr><td>Basis</td><td>Users/items ki aapsi pasand</td><td>Item ke features</td></tr><tr><td>Cold start</td><td>User + item dono</td><td>Sirf new user</td></tr><tr><td>Diversity</td><td>Zyada</td><td>Kam</td></tr></table>
+</div>
+</section>
+
+<section class="topic" id="mistakes">
+<h2><span class="chev">▾</span> Common Mistakes</h2>
+<div class="topic-body">
+<div class="tip"><span class="label">Dhyan Rakho</span>Filter ko model-dependent likhna · Wrapper ko fast kehna · Lasso aur Ridge ka farak bhoolna (Ridge zero nahi karta) · PCA se pehle standardize na karna · Covariance mein n ki jagah n−1 ka galat use · Eigenvalues sort na karna · PC1 ko &quot;sabse important feature&quot; kehna (wo naya axis hai) · Explained variance mein λₖ / Σλ ka denominator galat lena · SVD mein σ = λ likhna (σ = √λ of AᵀA) · User-based aur Item-based ko ulat dena · Cosine similarity mein missing (?) ko 0 maan lena · Negative similarity wale neighbours ko prediction mein lena (theek se mention karo) · Content-based mein dusre users ka data use karna · Cold start ko sirf item ka problem batana.</div></div>
+</section>
+
+<section class="topic" id="examq">
+<h2><span class="chev">▾</span> Important Exam Questions</h2>
+<div class="topic-body">
+<h3>2-Mark Questions</h3>
+<ul><li>Feature selection aur feature extraction mein difference.</li><li>Filter, Wrapper, Embedded methods define karo.</li><li>Curse of dimensionality kya hai?</li><li>PCA define karo; principal component kya hai?</li><li>SVD ki definition aur A = UΣVᵀ ka matlab.</li><li>Recommendation system kya hai? Do applications.</li><li>Cold start problem kya hai?</li><li>Content-based filtering ka core idea.</li></ul>
+<h3>5-Mark Questions</h3>
+<ul><li>Filter, Wrapper aur Embedded methods ka comparison table ke saath.</li><li>Forward selection aur Backward elimination / RFE samjhao.</li><li>Lasso vs Ridge; Lasso feature selection kaise karta hai?</li><li>Dimensionality reduction ki zarurat aur curse of dimensionality.</li><li>PCA ka algorithm steps ke saath.</li><li>SVD ki steps aur low-rank approximation.</li><li>User-based vs Item-based collaborative filtering.</li><li>Content-based filtering ka working principle.</li></ul>
+<h3>10-Mark Questions</h3>
+<ul><li>PCA numerical: covariance, eigenvalues, PC1, explained variance, projection.</li><li>SVD numerical: AᵀA, σ, V, U, rank-1 approximation.</li><li>Pearson similarity se user-based CF ki prediction.</li><li>Item-based CF with adjusted cosine similarity.</li><li>TF-IDF + cosine se content-based recommendation.</li><li>Chi-square se feature ranking.</li></ul>
+<h3>Numerical Questions (practice)</h3>
+<ul><li>Pearson r: x = [1,2,3,4,5], y = [2,4,5,4,5].</li><li>Chi-square: 2×2 table, critical value 3.84.</li><li>Lasso soft-thresholding, λ = 1 aur 2.</li><li>PCA: (4,11), (8,4), (13,5), (7,14).</li><li>SVD of [[4,0],[3,−5]].</li><li>User-based CF: Alice ka I₅ predict karo.</li><li>Precision@k aur Recall@k.</li></ul>
+</div>
+</section>
+
+<section class="topic" id="revision">
+<h2><span class="chev">▾</span> One-Day Revision Sheet</h2>
+<div class="topic-body">
+<h3>Algorithm Names &amp; Core Idea</h3>
+<table><tr><th>Topic</th><th>Core idea</th></tr><tr><td>Filter</td><td>Statistics (r, χ²), model ke bina, fast</td></tr><tr><td>Wrapper</td><td>Model train karke subset test (Forward, Backward, RFE), slow</td></tr><tr><td>Embedded</td><td>Training ke andar selection (Lasso, trees)</td></tr><tr><td>Curse of dim.</td><td>d badhne par data sparse, distance meaningless</td></tr><tr><td>PCA</td><td>Covariance → eigenvectors → max variance axes</td></tr><tr><td>SVD</td><td>A = UΣVᵀ, low-rank approximation</td></tr><tr><td>User-based CF</td><td>Similar users ki ratings ka weighted average</td></tr><tr><td>Item-based CF</td><td>Similar items par user ki ratings</td></tr><tr><td>Content-based</td><td>Item features + user profile, cosine similarity</td></tr></table>
+<h3>All Key Formulas</h3>
+<div class="formula"><span class="cap">Formulas</span>r = Σ(x−x̄)(y−ȳ)/√[Σ(x−x̄)²Σ(y−ȳ)²]  ·  χ² = Σ(O−E)²/E  ·  Lasso: sign(β)·max(|β|−λ,0)<br>C = XᵀX/(n−1)  ·  det(C−λI)=0  ·  Explained = λₖ/Σλ  ·  σᵢ = √λᵢ(AᵀA)  ·  uᵢ = Avᵢ/σᵢ<br>cos(a,b) = a·b/(|a||b|)  ·  r̂ = r̄ₐ + Σsim(r_u−r̄_u)/Σ|sim|  ·  Precision = hits/recommended  ·  Recall = hits/relevant</div>
+<h3>Quick Steps</h3>
+<table><tr><th>Topic</th><th>Steps</th></tr><tr><td>PCA</td><td>Center → covariance → eigenvalues/vectors → sort → project</td></tr><tr><td>SVD</td><td>AᵀA → λ → σ=√λ, V → U=Av/σ → rank-k</td></tr><tr><td>Forward selection</td><td>Empty set → add best feature → stop when no gain</td></tr><tr><td>User-based CF</td><td>Similarity → top neighbours → weighted average</td></tr><tr><td>Item-based CF</td><td>Item similarity → user ki ratings par weighted average</td></tr><tr><td>Content-based</td><td>Item vectors → user profile (average) → cosine → rank</td></tr></table>
+</div>
+</section>
+
+    <footer class="notesfoot">
+      Study notes generated for exam preparation · Print via Ctrl/Cmd + P for a PDF booklet version.
+    </footer>
+  </main>
+</div>
+
+<button id="backTop" aria-label="Back to top">↑</button>
+
+<script>
+// Progress bar
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = scrolled + '%';
+  document.getElementById('backTop').style.display = h.scrollTop > 400 ? 'flex' : 'none';
+});
+
+// Dark mode
+const darkToggle = document.getElementById('darkToggle');
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('fe-theme', t); }
+darkToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+});
+applyTheme(localStorage.getItem('fe-theme') || 'light');
+
+// Back to top
+document.getElementById('backTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+// Mobile sidebar
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+document.getElementById('hamburger').addEventListener('click', () => {
+  sidebar.classList.add('open'); overlay.classList.add('show');
+});
+overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+document.querySelectorAll('#navlist a').forEach(a => a.addEventListener('click', () => {
+  sidebar.classList.remove('open'); overlay.classList.remove('show');
+}));
+
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('section.topic');
+const navLinks = document.querySelectorAll('#navlist a');
+function setActive(){
+  let idx = null;
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if(rect.top <= 120) idx = sec.id;
+  });
+  navLinks.forEach(l => l.classList.remove('active'));
+  if(idx){
+    const link = document.querySelector('#navlist a[href="#'+idx+'"]');
+    if(link) link.classList.add('active');
+  }
+}
+window.addEventListener('scroll', setActive);
+setActive();
+
+// Collapsible sections
+document.querySelectorAll('section.topic > h2').forEach(h => {
+  h.addEventListener('click', () => {
+    h.parentElement.classList.toggle('collapsed');
+  });
+});
+
+// Search
+const searchBox = document.getElementById('search');
+let lastMarks = [];
+searchBox.addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  lastMarks.forEach(m => { m.outerHTML = m.innerHTML; });
+  lastMarks = [];
+  sections.forEach(s => s.classList.remove('collapsed'));
+  if(q.length < 2) return;
+  sections.forEach(sec => {
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let n;
+    while(n = walker.nextNode()){ if(n.textContent.toLowerCase().includes(q)) textNodes.push(n); }
+    textNodes.forEach(node => {
+      const span = document.createElement('span');
+      const regex = new RegExp('('+q.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+')','ig');
+      span.innerHTML = node.textContent.replace(regex, '<mark class="hit">$1</mark>');
+      node.parentNode.replaceChild(span, node);
+      lastMarks.push(...span.querySelectorAll('mark'));
+    });
+  });
+  const first = document.querySelector('mark.hit');
+  if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+</body>
+</html>

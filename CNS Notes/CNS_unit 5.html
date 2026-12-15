@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CNS — E-Mail, IP Security and Intrusion Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+
+/* ===== CNS Unit 1 content mapped to the AI notes design ===== */
+section.topic{padding-bottom:20px;}
+section.topic .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin:0 0 4px;}
+section.topic h1.pt{font-size:24px;margin:0 0 6px;color:var(--text);}
+section.topic .sub{font-family:var(--sans);font-size:14.5px;color:var(--text-dim);margin:0 0 16px;max-width:none;}
+section.topic h2{font-size:18px;margin:26px 0 10px;color:var(--accent-2);border-top:1px solid var(--border);padding-top:16px;}
+section.topic h3{font-size:15px;margin:18px 0 8px;color:var(--accent);}
+section.topic p{margin:0 0 12px;}
+section.topic ul,section.topic ol{padding-left:22px;}
+section.topic li{margin-bottom:6px;}
+section.topic .mono,section.topic code{font-family:var(--mono);background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+section.topic .toclist{columns:2;gap:24px;max-width:640px;margin:20px auto 0;text-align:left;}
+section.topic .toclist div{font-family:var(--sans);font-size:14px;margin-bottom:7px;break-inside:avoid;}
+section.topic .toclist .num{font-family:var(--mono);color:var(--accent);margin-right:8px;}
+@media (max-width:640px){section.topic .toclist{columns:1;}}
+.cover .kicker{font-family:var(--sans);font-size:13px;color:var(--accent-2);font-weight:700;margin-bottom:10px;}
+.cover .big{font-size:clamp(26px,5vw,42px);margin:0 0 8px;line-height:1.2;}
+.cover .accent{color:var(--accent);}
+.cover .lead{font-family:var(--sans);font-size:15px;color:var(--text-dim);max-width:62ch;margin:0 auto 18px;}
+.cover{padding-top:40px;}
+
+/* Hinglish box -> intuition callout */
+.hinglish{border-left:4px solid var(--accent-3);background:var(--remember-bg);padding:12px 16px;margin:14px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.hinglish .tag{display:block;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.6px;color:var(--accent-3);margin-bottom:6px;}
+.hinglish p{margin:0;max-width:none;}
+/* highlight boxes -> tip callout */
+.hi{border-left:4px solid var(--accent);background:var(--tip-bg);padding:12px 16px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid2 .hi{margin:0;}
+/* examples -> cards with given/solution look */
+.example{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);margin:16px 0;box-shadow:var(--shadow);overflow:hidden;}
+.example .exh{display:flex;align-items:center;gap:10px;background:var(--panel-2);padding:9px 16px;font-family:var(--sans);font-weight:800;font-size:13.5px;color:var(--accent);border-bottom:1px solid var(--border);}
+.example .exh .lvl{font-size:10.5px;background:var(--hard-bg);color:var(--accent-2);padding:2px 9px;border-radius:20px;border:1px solid var(--accent-2);letter-spacing:.5px;}
+.example .exb{padding:14px 16px;}
+.example .exb>p:first-child{border-left:5px solid var(--accent-3);background:var(--remember-bg);padding:10px 14px;margin:0 0 12px;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;max-width:none;}
+details.reveal{margin:0;border:none;padding:0;}
+details.reveal summary{display:inline-block;cursor:pointer;background:var(--accent);color:#fff;border-radius:3px;padding:6px 12px;font-family:var(--sans);font-weight:700;font-size:13px;list-style:none;user-select:none;}
+details.reveal summary::-webkit-details-marker{display:none;}
+details.reveal[open] summary{margin-bottom:12px;background:var(--accent-2);}
+ol.solution-steps{list-style:none;counter-reset:stp;margin:0;padding:0;max-width:none;}
+ol.solution-steps>li{counter-increment:stp;border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+ol.solution-steps>li::before{content:counter(stp) ".";font-weight:800;color:var(--accent);margin-right:8px;font-family:var(--mono);}
+ol.solution-steps>li.calc{background:var(--hard-bg);color:var(--text);border-left-color:var(--accent-2);font-family:var(--serif);font-size:15.5px;line-height:1.85;overflow-x:auto;}
+ol.solution-steps>li.calc::before{color:var(--accent-2);}
+ol.solution-steps>li.answer{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);}
+ol.solution-steps>li.answer::before{content:"\2705";margin-right:8px;font-family:var(--sans);}
+ol.solution-steps li.calc strong{color:var(--accent-2);}
+.cx{display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:1px 10px;margin:2px 8px 2px 0;}
+ol.solution-steps .mono,ol.solution-steps li.calc .mono{background:var(--panel);}
+/* cipher grids -> diagram block */
+.cipher-grid{display:block;background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:13.5px;white-space:pre;overflow-x:auto;padding:14px 16px;border-radius:var(--radius);margin:12px 0;line-height:1.5;}
+/* live tool -> card */
+.tool{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent-3);border-radius:var(--radius);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow);font-family:var(--sans);}
+.tool label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;font-family:var(--sans);font-weight:700;}
+.tool input[type=text],.tool input[type=number]{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-family:var(--mono);font-size:14px;margin-bottom:10px;}
+.tool .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.tool .row>div{flex:1;min-width:140px;}
+.tool .out{font-family:var(--mono);background:var(--code-bg);color:var(--code-text);border-left:4px solid var(--accent);padding:10px 12px;border-radius:3px;word-break:break-all;min-height:20px;}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;}
+.badge{font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+section.topic table th{text-align:left;color:var(--text);}
+section.topic table td{text-align:left;}
+@media print{details.reveal summary{display:none;} .example .exb>p:first-child{break-inside:avoid;}}
+
+/* ===== proper visuals (replace old black code blocks) ===== */
+.dg text{font-family:var(--sans);font-size:13.5px;fill:var(--text);dominant-baseline:central;}
+.dg text.m{font-family:var(--serif);font-style:italic;font-size:15px;}
+.dg text.sm{font-size:11.5px;fill:var(--text-dim);}
+.dg text.bd{font-weight:700;}
+.dg .lane{fill:var(--panel-2);stroke:var(--border);stroke-width:1;}
+.dg .bx{fill:var(--panel);stroke:var(--text-dim);stroke-width:1.3;}
+.dg .bxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+.dg .bxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+.dg .bxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+.dg .ln{stroke:var(--text-dim);stroke-width:1.7;fill:none;}
+.dg .lna{stroke:var(--accent-2);stroke-width:2;fill:none;}
+.dg .dash{stroke-dasharray:5 4;}
+.dg .ah{fill:var(--text-dim);}
+.dg .aha{fill:var(--accent-2);}
+.dg .xor{fill:var(--panel);stroke:var(--accent-3);stroke-width:1.8;}
+.dg .xl{stroke:var(--accent-3);stroke-width:1.8;fill:none;}
+.dg svg{display:block;margin:0 auto;}
+.fx{background:var(--panel-2);border:1px solid var(--border);border-left:4px solid var(--accent-2);border-radius:0 var(--radius) var(--radius) 0;padding:12px 18px;margin:14px 0;overflow-x:auto;}
+.fx-line{font-family:var(--serif);font-size:17px;line-height:2;white-space:nowrap;}
+.fx-big{font-size:clamp(17px,3.6vw,22px);}
+.fx-flex{display:flex;flex-wrap:wrap;gap:0 34px;}
+.fx-note,.fx-c{font-family:var(--sans);font-size:13.5px;color:var(--text-dim);}
+.fx-cap{font-family:var(--sans);font-weight:800;font-size:12.5px;letter-spacing:.4px;color:var(--accent);margin-bottom:2px;}
+.fx-ok{font-family:var(--sans);font-size:14.5px;margin-top:6px;padding:8px 12px;background:var(--tip-bg);border-left:4px solid var(--accent);border-radius:0 3px 3px 0;white-space:normal;}
+.fx-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.chip{display:inline-block;font-family:var(--sans);font-size:13px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:2px 12px;color:var(--text);}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:14px 0;}
+.fx-grid .fx-card{background:var(--panel-2);border:1px solid var(--border);border-top:3px solid var(--accent-3);border-radius:var(--radius);padding:8px 14px;overflow-x:auto;}
+.fx-card .fx-line{font-size:15.5px;line-height:1.8;}
+.op{font-family:var(--sans);font-size:.74em;font-weight:700;letter-spacing:.4px;color:var(--accent-3);margin:0 2px;}
+.cases{display:inline-block;vertical-align:middle;border-left:2px solid var(--text-dim);border-radius:10px 0 0 10px;padding-left:12px;margin-left:4px;}
+.cases .case{display:block;line-height:1.8;}
+.cases .cnd{font-family:var(--sans);font-size:14px;color:var(--text-dim);margin-left:22px;}
+.pflow{margin:14px 0;display:flex;flex-direction:column;gap:8px;font-family:var(--sans);}
+.pf-title{font-weight:800;font-size:13px;letter-spacing:.5px;color:var(--accent);text-transform:uppercase;}
+.pf-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 20px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-family:var(--sans);font-size:13.5px;margin:14px 0 6px;}
+.pf-legend b{font-family:var(--serif);font-weight:700;color:var(--accent-3);}
+.pf-step{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:var(--panel-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;}
+.pf-n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;}
+.pf-dir{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:28px;}
+.pf-party{background:var(--panel);border:1.5px solid var(--accent-3);color:var(--accent-3);border-radius:20px;padding:1px 12px;}
+.pf-arrow{color:var(--accent-2);font-size:20px;line-height:1;}
+.pf-verb{color:var(--accent-2);font-style:italic;font-weight:600;}
+.pf-note{color:var(--text-dim);font-weight:400;font-size:13px;margin-left:4px;}
+.pf-msg{display:block;margin-top:6px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:6px 12px;font-family:var(--serif);font-size:16px;line-height:1.7;overflow-x:auto;}
+.pf-def{display:block;margin:5px 0 0 6px;padding:2px 12px;border-left:3px solid var(--border);font-family:var(--serif);font-size:15px;color:var(--text-dim);overflow-x:auto;}
+@media print{.dg text{fill:#000;} .fx,.pf-step{break-inside:avoid;}}
+.hinglish p+p,.hinglish p+ul{margin-top:8px;}.hinglish ul{margin:6px 0 0 18px;padding:0;}.hinglish li{margin:4px 0;}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(60px + env(safe-area-inset-top,0px));}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:100;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);}}
+details.reveal summary{display:inline-block!important}
+.solution-steps>li.answer{display:block!important}
+</style></head><body><div id="progressBar"></div><header><div class="brand">CNS Notes<small>E-Mail · IP Security · Intrusion</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#t1">E-Mail Security</a><a href="#t3">IP Security</a><a href="#t8">Intrusion</a><a href="#t11">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"></aside><main id="stage"></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>Cryptography and Network Security</footer><script>
+const pages = [];
+pages.push({group:"A", title:"Cover", html:"<div class=\"cover\"><div class=\"kicker\">CRYPTOGRAPHY &amp; NETWORK SECURITY \u00b7 STUDY NOTES</div><h1 class=\"big\">E-Mail, IP &amp;<br><span class=\"accent\">Intrusion Security</span></h1><p class=\"lead\">Simple-English notes for exam preparation. Every topic has a clear definition, diagrams, a Hinglish box, and one Medium and one Hard solved example. Tap \u201cReveal solution\u201d to check your own attempt.</p><div class=\"toclist\"><div><span class=\"num\">01</span>Pretty Good Privacy (PGP)</div><div><span class=\"num\">02</span>S/MIME</div><div><span class=\"num\">03</span>IPSec Overview and VPN</div><div><span class=\"num\">04</span>IPSec Architecture</div><div><span class=\"num\">05</span>Authentication Header (AH)</div><div><span class=\"num\">06</span>Encapsulating Security Payload (ESP)</div><div><span class=\"num\">07</span>Internet Key Exchange (IKE)</div><div><span class=\"num\">08</span>Intruders</div><div><span class=\"num\">09</span>Intrusion Detection and Prevention</div><div><span class=\"num\">10</span>Unified Threat Management (UTM)</div><div><span class=\"num\">11</span>Quick Revision Sheet</div></div></div>"});
+pages.push({group:"A", title:"PGP", html:"<div class=\"kicker\">E-MAIL SECURITY \u00b7 01</div><h1 class=\"pt\">Pretty Good Privacy (PGP)</h1><div class=\"sub\">Free, strong security for e-mail and files.</div><h2>What is it?</h2><p>PGP is a program that gives <strong>confidentiality and authentication</strong> to e-mail and files. It was written by Phil Zimmermann. It mixes public-key cryptography (to share keys and sign) with fast symmetric encryption (to hide the message).</p><h3>Five services of PGP</h3><table><tr><th>Service</th><th>How it is done</th></tr><tr><td>Authentication</td><td>Hash (SHA-1) of message, signed with sender private key (RSA/DSS)</td></tr><tr><td>Confidentiality</td><td>Message encrypted with a one-time session key (CAST-128, IDEA, 3DES, AES); session key encrypted with receiver public key</td></tr><tr><td>Compression</td><td>ZIP applied after signing and before encrypting</td></tr><tr><td>E-mail compatibility</td><td>Radix-64 converts binary to text (3 bytes become 4 characters)</td></tr><tr><td>Segmentation</td><td>Big messages are split into smaller parts</td></tr></table><h3>Sender side flow (sign, compress, encrypt, radix-64)</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 716 190\" width=\"716\" style=\"min-width:716px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"6\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bx\"/><text x=\"50.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Message</text><text x=\"50.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">M</text><line x1=\"94\" y1=\"30\" x2=\"108\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"108\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bxa\"/><text x=\"152.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Hash</text><text x=\"152.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">SHA-1</text><line x1=\"196\" y1=\"30\" x2=\"210\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"210\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bxb\"/><text x=\"254.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Sign</text><text x=\"254.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">with KRa</text><line x1=\"298\" y1=\"30\" x2=\"312\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"312\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bx\"/><text x=\"356.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">M + Sign.</text><line x1=\"400\" y1=\"30\" x2=\"414\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"414\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bxa\"/><text x=\"458.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Compress</text><text x=\"458.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">ZIP</text><line x1=\"502\" y1=\"30\" x2=\"516\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"516\" y=\"8\" width=\"88\" height=\"44\" rx=\"7\" class=\"bxc\"/><text x=\"560.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Encrypt</text><text x=\"560.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">with Ks</text><line x1=\"604\" y1=\"30\" x2=\"618\" y2=\"30\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"618\" y=\"8\" width=\"92\" height=\"44\" rx=\"7\" class=\"bx\"/><text x=\"664.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Radix-64</text><text x=\"664.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">(text)</text><line x1=\"560\" y1=\"110\" x2=\"560\" y2=\"52\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"516\" y=\"110\" width=\"88\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"560.0\" y=\"126.5\" text-anchor=\"middle\" class=\"bd\">Session</text><text x=\"560.0\" y=\"141.5\" text-anchor=\"middle\" class=\"bd\">key Ks</text><line x1=\"604\" y1=\"130\" x2=\"640\" y2=\"130\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"640\" y=\"110\" width=\"70\" height=\"40\" rx=\"7\" class=\"bxc\"/><text x=\"675.0\" y=\"126.5\" text-anchor=\"middle\" class=\"bd\">E(KUb,</text><text x=\"675.0\" y=\"141.5\" text-anchor=\"middle\" class=\"bd\">Ks)</text><text x=\"300\" y=\"115\" text-anchor=\"middle\" class=\"t-s\">Ks = random one-time key</text><text x=\"300\" y=\"135\" text-anchor=\"middle\" class=\"t-s\">KRa = sender private key, KUb = receiver public key</text><text x=\"300\" y=\"175\" text-anchor=\"middle\" class=\"t-s\">Final e-mail = encrypted message + encrypted Ks</text></svg><div class=\"svgcap\">Order matters: Sign \u2192 Compress \u2192 Encrypt \u2192 Radix-64.</div></div><h3>Key rings and trust</h3><p>Each user keeps a <strong>private-key ring</strong> (own keys, protected by a passphrase) and a <strong>public-key ring</strong> (keys of other people). Each key has a 64-bit <strong>Key ID</strong>. PGP has no CA. Trust comes from the <strong>web of trust</strong>: you trust a key if people you trust have signed it.</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Message ko seedha RSA se encrypt karna slow hai. Isliye PGP ek <b>random session key</b> banata hai, usse message encrypt karta hai, aur sirf us chhoti key ko receiver ki <b>public key</b> se lock karta hai. Signature ke liye sender apni <b>private key</b> se hash ko sign karta hai. Signature pehle, compression baad me, taaki signature baad me bhi verify ho sake.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Alice wants to send Bob an e-mail that is both secret and proven to come from her. List each step and the key used.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>Alice finds hash H = SHA-1(M).</li><li>She signs H with <strong>her private key KRa</strong> and attaches it to M.</li><li>She compresses (message + signature) with ZIP.</li><li>She makes a random session key <strong>Ks</strong> and encrypts the compressed data with Ks.</li><li>She encrypts Ks with <strong>Bob public key KUb</strong> and sends both.</li><li>Bob decrypts Ks with <strong>his private key</strong>, decrypts the data, unzips, and verifies the signature with <strong>Alice public key</strong>.</li><li class=\"answer\">Keys used: KRa (sign), Ks (encrypt message), KUb (protect Ks).</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>A signed and encrypted PGP message is 12,000 bytes after encryption. It is converted to radix-64 and printed in lines of 76 characters. Find the size after conversion and the number of lines (ignore headers and CRC).</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>Radix-64 changes every 3 bytes into 4 characters, so expansion = 4/3.</li><li class=\"calc\">Size = 12,000 \u00d7 4/3 = <strong>16,000 characters</strong>.</li><li class=\"calc\">Full lines = 16,000 \u00f7 76 = 210.52, so 210 full lines (210 \u00d7 76 = 15,960).</li><li class=\"calc\">Left over = 16,000 \u2212 15,960 = 40 characters on the last line.</li><li class=\"answer\">Answer: 16,000 characters, 211 lines (33.3% bigger).</li></ol></details></div></div>"});
+pages.push({group:"A", title:"S/MIME", html:"<div class=\"kicker\">E-MAIL SECURITY \u00b7 02</div><h1 class=\"pt\">S/MIME</h1><div class=\"sub\">Secure e-mail using certificates from a CA.</div><h2>What is it?</h2><p>S/MIME (Secure/Multipurpose Internet Mail Extensions) adds <strong>digital signatures and encryption</strong> to ordinary MIME e-mail. It uses <strong>X.509 certificates</strong> issued by a Certificate Authority (CA), so every user is identified by a trusted certificate.</p><h3>Message structure</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 230\" width=\"640\" style=\"min-width:640px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><text x=\"160\" y=\"16\" text-anchor=\"middle\" class=\"t-s\">Enveloped data (secret)</text><rect x=\"30\" y=\"26\" width=\"260\" height=\"36\" rx=\"7\" class=\"bx\"/><text x=\"160.0\" y=\"48.0\" text-anchor=\"middle\" class=\"bd\">MIME header: application/pkcs7-mime</text><rect x=\"30\" y=\"66\" width=\"260\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"160.0\" y=\"87.5\" text-anchor=\"middle\" class=\"bd\">RecipientInfo</text><text x=\"160.0\" y=\"102.5\" text-anchor=\"middle\" class=\"bd\">Ks encrypted with recipient public key</text><rect x=\"30\" y=\"120\" width=\"260\" height=\"70\" rx=\"7\" class=\"bxa\"/><text x=\"160.0\" y=\"151.5\" text-anchor=\"middle\" class=\"bd\">EncryptedContent</text><text x=\"160.0\" y=\"166.5\" text-anchor=\"middle\" class=\"bd\">message encrypted with Ks</text><text x=\"480\" y=\"16\" text-anchor=\"middle\" class=\"t-s\">Clear-signed data (readable)</text><rect x=\"350\" y=\"26\" width=\"260\" height=\"36\" rx=\"7\" class=\"bx\"/><text x=\"480.0\" y=\"48.0\" text-anchor=\"middle\" class=\"bd\">MIME header: multipart/signed</text><rect x=\"350\" y=\"66\" width=\"260\" height=\"60\" rx=\"7\" class=\"bxa\"/><text x=\"480.0\" y=\"92.5\" text-anchor=\"middle\" class=\"bd\">Part 1</text><text x=\"480.0\" y=\"107.5\" text-anchor=\"middle\" class=\"bd\">original message (anyone can read)</text><rect x=\"350\" y=\"130\" width=\"260\" height=\"60\" rx=\"7\" class=\"bxb\"/><text x=\"480.0\" y=\"156.5\" text-anchor=\"middle\" class=\"bd\">Part 2: application/pkcs7-signature</text><text x=\"480.0\" y=\"171.5\" text-anchor=\"middle\" class=\"bd\">hash signed with sender private key</text><text x=\"320\" y=\"215\" text-anchor=\"middle\" class=\"t-s\">Both use CMS (Cryptographic Message Syntax); keys come from X.509 certificates</text></svg><div class=\"svgcap\">Left: encrypted message. Right: signed message that older mail clients can still read.</div></div><h3>S/MIME content types</h3><table><tr><th>Type</th><th>Meaning</th></tr><tr><td>enveloped-data</td><td>Encrypted content plus encrypted session key (confidentiality)</td></tr><tr><td>signed-data</td><td>Content plus signature, wrapped together (opaque signing)</td></tr><tr><td>clear-signed (multipart/signed)</td><td>Message stays readable, signature is a separate part</td></tr><tr><td>certs-only</td><td>Only certificates, no message (used to share a certificate)</td></tr></table><h3>PGP vs S/MIME</h3><table><tr><th>Point</th><th>PGP</th><th>S/MIME</th></tr><tr><td>Trust model</td><td>Web of trust (users sign keys)</td><td>CA hierarchy (X.509)</td></tr><tr><td>Typical use</td><td>Personal e-mail</td><td>Companies and organisations</td></tr><tr><td>Support</td><td>Plug-ins</td><td>Built into most mail clients</td></tr><tr><td>Standard</td><td>Open (OpenPGP)</td><td>IETF (CMS / MIME)</td></tr></table><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> S/MIME me trust ek <b>CA</b> se aata hai, jaise passport office. PGP me trust <b>dost ke dost</b> se aata hai. Agar sirf signature chahiye aur purane mail client par bhi padhna hai, to <b>clear-signed</b> use karo. Agar message chhupana hai, to <b>enveloped-data</b>.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Choose the S/MIME form for each: (a) a secret message, (b) a signed message that a user without S/MIME must still read, (c) sending only your certificate.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(a) Secret message needs confidentiality \u2192 <strong>enveloped-data</strong>.</li><li>(b) Readable by anyone, still signed \u2192 <strong>clear-signed (multipart/signed)</strong>.</li><li>(c) Only a certificate, no content \u2192 <strong>certs-only</strong>.</li><li class=\"answer\">Answer: enveloped-data, clear-signed, certs-only.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Bob uses a mail client with no S/MIME support. He gets (i) a clear-signed message and (ii) an enveloped message from Alice. What can he read in each case? Why?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(i) Clear-signed: the first part is plain text, so Bob <strong>can read the message</strong>. The second part (signature) shows as an attachment he cannot verify.</li><li>(ii) Enveloped: the whole content is encrypted with Ks, and Ks needs Bob private key and S/MIME software. Bob sees only an unreadable attachment.</li><li>Reason: signing does not hide data; encryption does.</li><li class=\"answer\">Answer: (i) readable but unverified, (ii) not readable.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"IPSec Overview and VPN", html:"<div class=\"kicker\">IP SECURITY \u00b7 03</div><h1 class=\"pt\">IPSec Overview and Virtual Private Networks</h1><div class=\"sub\">Security at the network (IP) layer.</div><h2>What is it?</h2><p>IPSec is a set of protocols that adds <strong>authentication, integrity and confidentiality</strong> to IP packets. Because it works at the IP layer, <strong>every application is protected</strong> without any change. A <strong>VPN</strong> (Virtual Private Network) uses IPSec tunnels to make a private network over the public Internet.</p><h3>Why use IPSec?</h3><ul><li>Protects all traffic that crosses the network, not only one application.</li><li>Can be built into a firewall or router, so the user does nothing.</li><li>Applications: secure branch-office link, secure remote access, extranet between partners, safer e-commerce.</li></ul><h3>VPN picture</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 700 190\" width=\"700\" style=\"min-width:700px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"6\" y=\"60\" width=\"100\" height=\"60\" rx=\"7\" class=\"bx\"/><text x=\"56.0\" y=\"86.5\" text-anchor=\"middle\" class=\"bd\">LAN A</text><text x=\"56.0\" y=\"101.5\" text-anchor=\"middle\" class=\"bd\">10.1.1.0/24</text><line x1=\"106\" y1=\"90\" x2=\"140\" y2=\"90\" class=\"ln\"/><rect x=\"140\" y=\"60\" width=\"100\" height=\"60\" rx=\"7\" class=\"bxb\"/><text x=\"190.0\" y=\"86.5\" text-anchor=\"middle\" class=\"bd\">Gateway A</text><text x=\"190.0\" y=\"101.5\" text-anchor=\"middle\" class=\"bd\">(IPSec)</text><rect x=\"240\" y=\"72\" width=\"220\" height=\"36\" class=\"bxc\"/><text x=\"350\" y=\"94\" text-anchor=\"middle\" class=\"t-s\">encrypted tunnel</text><rect x=\"240\" y=\"10\" width=\"220\" height=\"40\" rx=\"7\" class=\"bx\"/><text x=\"350.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">Internet (public, unsafe)</text><rect x=\"460\" y=\"60\" width=\"100\" height=\"60\" rx=\"7\" class=\"bxb\"/><text x=\"510.0\" y=\"86.5\" text-anchor=\"middle\" class=\"bd\">Gateway B</text><text x=\"510.0\" y=\"101.5\" text-anchor=\"middle\" class=\"bd\">(IPSec)</text><line x1=\"560\" y1=\"90\" x2=\"594\" y2=\"90\" class=\"ln\"/><rect x=\"594\" y=\"60\" width=\"100\" height=\"60\" rx=\"7\" class=\"bx\"/><text x=\"644.0\" y=\"86.5\" text-anchor=\"middle\" class=\"bd\">LAN B</text><text x=\"644.0\" y=\"101.5\" text-anchor=\"middle\" class=\"bd\">10.2.2.0/24</text><text x=\"350\" y=\"150\" text-anchor=\"middle\" class=\"t-s\">Users in LAN A and LAN B talk normally; only the gateways add encryption</text><text x=\"350\" y=\"172\" text-anchor=\"middle\" class=\"t-s\">Packets look private to users, but travel inside the tunnel</text></svg><div class=\"svgcap\">Site-to-site VPN: two gateways build a tunnel across the Internet.</div></div><table><tr><th>VPN type</th><th>Who connects</th><th>Example</th></tr><tr><td>Site-to-site</td><td>Gateway to gateway</td><td>Head office and branch</td></tr><tr><td>Remote access</td><td>One user device to a gateway</td><td>Employee working from home</td></tr></table><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> VPN matlab Internet par <b>private pipe</b>. Pipe ke andar ka data encrypted hota hai, bahar se koi nahi padh sakta. Office-to-office me <b>gateway</b> tunnel banata hai (user ko pata bhi nahi chalta). Ghar se kaam me user ka <b>laptop</b> gateway se tunnel banata hai.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>A company links its Delhi and Pune offices over the Internet. A remote employee also logs in from home. Name the VPN type in each case.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>Delhi \u2194 Pune: two networks joined by gateways \u2192 <strong>site-to-site VPN</strong>.</li><li>Employee \u2194 company: one device to a gateway \u2192 <strong>remote-access VPN</strong>.</li><li class=\"answer\">Answer: site-to-site and remote-access.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>A firm has 6 branch offices. Find the number of tunnels needed for (a) full mesh and (b) hub-and-spoke (one head office hub). Which is easier to manage?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">(a) Full mesh: n(n \u2212 1)/2 = 6 \u00d7 5 / 2 = <strong>15 tunnels</strong>.</li><li class=\"calc\">(b) Hub-and-spoke: 6 branches each link to the hub = <strong>6 tunnels</strong> (5 if the hub is one of the six sites).</li><li>Mesh gives direct paths but needs 15 configurations and keys.</li><li class=\"answer\">Answer: 15 vs 6 (or 5). Hub-and-spoke is easier; mesh is faster between branches.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"IPSec Architecture", html:"<div class=\"kicker\">IP SECURITY \u00b7 04</div><h1 class=\"pt\">IPSec Architecture</h1><div class=\"sub\">Protocols, modes and security associations.</div><h2>What is it?</h2><p>The IPSec architecture explains how its parts fit together: <strong>AH</strong> (integrity and authentication), <strong>ESP</strong> (encryption plus optional authentication), <strong>IKE</strong> (key management), two <strong>modes</strong> (transport and tunnel), and databases (<strong>SPD</strong> and <strong>SAD</strong>) that store policies and Security Associations.</p><h3>Transport mode vs tunnel mode</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 700 250\" width=\"700\" style=\"min-width:700px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><text x=\"6\" y=\"14\" text-anchor=\"start\" class=\"t-s\">TRANSPORT mode (ESP)</text><rect x=\"6\" y=\"22\" width=\"90\" height=\"34\" rx=\"7\" class=\"bx\"/><text x=\"51.0\" y=\"43.0\" text-anchor=\"middle\" class=\"bd\">IP header</text><rect x=\"98\" y=\"22\" width=\"80\" height=\"34\" rx=\"7\" class=\"bxb\"/><text x=\"138.0\" y=\"43.0\" text-anchor=\"middle\" class=\"bd\">ESP hdr</text><rect x=\"180\" y=\"22\" width=\"200\" height=\"34\" rx=\"7\" class=\"bxa\"/><text x=\"280.0\" y=\"43.0\" text-anchor=\"middle\" class=\"bd\">TCP + data</text><rect x=\"382\" y=\"22\" width=\"90\" height=\"34\" rx=\"7\" class=\"bxb\"/><text x=\"427.0\" y=\"43.0\" text-anchor=\"middle\" class=\"bd\">ESP trailer</text><rect x=\"474\" y=\"22\" width=\"90\" height=\"34\" rx=\"7\" class=\"bxc\"/><text x=\"519.0\" y=\"43.0\" text-anchor=\"middle\" class=\"bd\">ESP auth</text><line x1=\"180\" y1=\"64\" x2=\"472\" y2=\"64\" class=\"ln\"/><text x=\"326\" y=\"78\" text-anchor=\"middle\" class=\"t-s\">encrypted</text><line x1=\"98\" y1=\"86\" x2=\"564\" y2=\"86\" class=\"ln\"/><text x=\"330\" y=\"100\" text-anchor=\"middle\" class=\"t-s\">authenticated</text><text x=\"6\" y=\"135\" text-anchor=\"start\" class=\"t-s\">TUNNEL mode (ESP)</text><rect x=\"6\" y=\"143\" width=\"80\" height=\"34\" rx=\"7\" class=\"bxc\"/><text x=\"46.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">New IP hdr</text><rect x=\"88\" y=\"143\" width=\"70\" height=\"34\" rx=\"7\" class=\"bxb\"/><text x=\"123.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">ESP hdr</text><rect x=\"160\" y=\"143\" width=\"80\" height=\"34\" rx=\"7\" class=\"bx\"/><text x=\"200.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">Orig IP hdr</text><rect x=\"242\" y=\"143\" width=\"150\" height=\"34\" rx=\"7\" class=\"bxa\"/><text x=\"317.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">TCP + data</text><rect x=\"394\" y=\"143\" width=\"90\" height=\"34\" rx=\"7\" class=\"bxb\"/><text x=\"439.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">ESP trailer</text><rect x=\"486\" y=\"143\" width=\"90\" height=\"34\" rx=\"7\" class=\"bxc\"/><text x=\"531.0\" y=\"164.0\" text-anchor=\"middle\" class=\"bd\">ESP auth</text><line x1=\"160\" y1=\"185\" x2=\"484\" y2=\"185\" class=\"ln\"/><text x=\"322\" y=\"199\" text-anchor=\"middle\" class=\"t-s\">encrypted</text><line x1=\"88\" y1=\"207\" x2=\"576\" y2=\"207\" class=\"ln\"/><text x=\"332\" y=\"221\" text-anchor=\"middle\" class=\"t-s\">authenticated</text></svg><div class=\"svgcap\">Transport protects only the payload. Tunnel wraps the whole original packet inside a new IP packet.</div></div><table><tr><th>Point</th><th>Transport mode</th><th>Tunnel mode</th></tr><tr><td>Protects</td><td>Payload (TCP/UDP + data)</td><td>Whole original IP packet</td></tr><tr><td>IP header</td><td>Original header kept</td><td>New outer header added</td></tr><tr><td>Used between</td><td>Two hosts</td><td>Two gateways (VPN)</td></tr><tr><td>Hides real addresses?</td><td>No</td><td>Yes</td></tr></table><h3>Security Association (SA)</h3><p>An SA is a <strong>one-way</strong> agreement between sender and receiver. It is identified by three values: <strong>SPI</strong> (Security Parameters Index), <strong>destination IP address</strong> and <strong>security protocol</strong> (AH or ESP). It also stores algorithms, keys, sequence counter, anti-replay window, lifetime and mode.</p><table><tr><th>Database</th><th>Purpose</th></tr><tr><td>SPD (Security Policy Database)</td><td>Rules that say for each packet: PROTECT, BYPASS or DISCARD</td></tr><tr><td>SAD (Security Association Database)</td><td>List of active SAs with their keys and parameters</td></tr></table><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> SA ek <b>ek-tarfa contract</b> hai. Dono taraf baat karni ho to <b>2 SA</b> chahiye (A\u2192B aur B\u2192A). SPD batata hai <b>kya karna hai</b> (protect, bypass, discard), aur SAD batata hai <b>kaise karna hai</b> (kaun si key, kaun sa algorithm).</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>SPD rules: R1: 10.1.1.0/24 \u2192 10.2.2.0/24, any traffic, PROTECT with ESP tunnel. R2: any \u2192 203.0.113.5 port 80, BYPASS. R3: everything else, DISCARD. Find the action for: P1: 10.1.1.5 \u2192 10.2.2.9 (TCP 443); P2: 10.1.1.5 \u2192 203.0.113.5 (TCP 80); P3: 10.1.1.5 \u2192 198.51.100.7 (UDP 53).</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>SPD is checked from top to bottom; the first match wins.</li><li>P1 matches R1 (source and destination ranges) \u2192 <strong>PROTECT (ESP tunnel)</strong>.</li><li>P2 does not match R1 (destination is not 10.2.2.x) but matches R2 \u2192 <strong>BYPASS</strong> (sent normally).</li><li>P3 matches neither R1 nor R2 \u2192 falls to R3 \u2192 <strong>DISCARD</strong>.</li><li class=\"answer\">Answer: P1 protect, P2 bypass, P3 discard.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Gateways A and B want ESP and AH on all traffic in both directions. How many SAs are needed? What identifies one SA?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>An SA is one-way and covers only one protocol.</li><li class=\"calc\">ESP: A\u2192B and B\u2192A = 2 SAs.</li><li class=\"calc\">AH: A\u2192B and B\u2192A = 2 SAs.</li><li class=\"calc\">Total = 2 + 2 = <strong>4 SAs</strong> (an \u201cSA bundle\u201d combines ESP and AH for one direction).</li><li>Each SA is identified by <strong>SPI + destination IP + protocol (AH/ESP)</strong>.</li><li class=\"answer\">Answer: 4 SAs.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"Authentication Header", html:"<div class=\"kicker\">IP SECURITY \u00b7 05</div><h1 class=\"pt\">Authentication Header (AH)</h1><div class=\"sub\">Integrity and source authentication for IP packets.</div><h2>What is it?</h2><p>AH gives <strong>data integrity, source authentication and anti-replay</strong> protection for IP packets. It does <strong>not</strong> give confidentiality (data is not encrypted). It uses a MAC such as HMAC-SHA to make the ICV (Integrity Check Value).</p><h3>AH header format</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 560 200\" width=\"560\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"10\" y=\"10\" width=\"150\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"85.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Next Header</text><text x=\"85.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">8 bits</text><rect x=\"160\" y=\"10\" width=\"150\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"235.0\" y=\"26.5\" text-anchor=\"middle\" class=\"bd\">Payload Len</text><text x=\"235.0\" y=\"41.5\" text-anchor=\"middle\" class=\"bd\">8 bits</text><rect x=\"310\" y=\"10\" width=\"240\" height=\"40\" rx=\"7\" class=\"bx\"/><text x=\"430.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">Reserved (16 bits)</text><rect x=\"10\" y=\"56\" width=\"540\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"280.0\" y=\"80.0\" text-anchor=\"middle\" class=\"bd\">SPI (Security Parameters Index) 32 bits</text><rect x=\"10\" y=\"102\" width=\"540\" height=\"40\" rx=\"7\" class=\"bxb\"/><text x=\"280.0\" y=\"126.0\" text-anchor=\"middle\" class=\"bd\">Sequence Number 32 bits (anti-replay counter)</text><rect x=\"10\" y=\"148\" width=\"540\" height=\"44\" rx=\"7\" class=\"bxc\"/><text x=\"280.0\" y=\"174.0\" text-anchor=\"middle\" class=\"bd\">ICV \u2013 Integrity Check Value (variable length, HMAC)</text></svg><div class=\"svgcap\">The ICV covers the AH, the payload and the unchanging fields of the IP header.</div></div><h3>Header fields in the ICV</h3><table><tr><th>Immutable (included)</th><th>Mutable (set to zero while computing)</th></tr><tr><td>Version, header length, total length, identification, protocol, source IP, destination IP</td><td>TOS/DSCP, flags, fragment offset, TTL, header checksum</td></tr></table><h3>Anti-replay</h3><p>The sender gives each packet a growing sequence number. The receiver keeps a <strong>sliding window</strong> of size W. A packet is accepted only if its number is inside the window and not seen before. Older or repeated numbers are dropped.</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> AH ek <b>seal</b> jaisa hai: packet padh sab sakte hain, par badal koi nahi sakta. Jo fields raste me badalte hain (jaise <b>TTL</b>) unhe zero maan ke ICV banate hain. Kyunki <b>source IP</b> bhi seal me hai, NAT ke saath AH fail ho jata hai.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>The anti-replay window size is W = 64 and the highest sequence number received is N = 100. Decide for packets with sequence 30, 70 (first time), 70 (again) and 105.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">Window covers N \u2212 W + 1 to N = 100 \u2212 64 + 1 = 37 to 100.</li><li>Seq 30 is below 37 (too old) \u2192 <strong>reject</strong>.</li><li>Seq 70 is inside the window and new \u2192 <strong>accept</strong> and mark it as seen.</li><li>Seq 70 again is already marked \u2192 <strong>reject</strong> (replay).</li><li class=\"calc\">Seq 105 is above N \u2192 <strong>accept</strong>; window slides to 105 \u2212 64 + 1 = 42 to 105.</li><li class=\"answer\">Answer: reject, accept, reject, accept.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>Why does AH fail when the packet passes through a NAT device? Also classify TTL, source address and protocol as mutable or immutable.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>NAT replaces the <strong>source IP address</strong> with its own public address.</li><li>Source IP is an <strong>immutable</strong> field and is covered by the ICV.</li><li>The receiver recomputes the ICV on the changed packet; it no longer matches \u2192 packet is dropped.</li><li>TTL: <strong>mutable</strong> (every router reduces it, so it is taken as zero).</li><li>Source address: <strong>immutable</strong>. Protocol: <strong>immutable</strong>.</li><li class=\"answer\">Answer: NAT changes a protected field, so AH breaks. ESP is used instead because it does not cover the outer IP header.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"Encapsulating Security Payload", html:"<div class=\"kicker\">IP SECURITY \u00b7 06</div><h1 class=\"pt\">Encapsulating Security Payload (ESP)</h1><div class=\"sub\">Encryption plus optional authentication.</div><h2>What is it?</h2><p>ESP gives <strong>confidentiality</strong> (encryption), and optionally <strong>integrity, authentication and anti-replay</strong>. It adds a header, a trailer and an ICV around the payload. It can use AES, 3DES and HMAC-SHA.</p><h3>ESP packet format</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 560 300\" width=\"560\" style=\"min-width:560px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"10\" y=\"8\" width=\"240\" height=\"32\" rx=\"7\" class=\"bxb\"/><text x=\"130.0\" y=\"28.0\" text-anchor=\"middle\" class=\"bd\">SPI (32 bits)</text><rect x=\"10\" y=\"42\" width=\"240\" height=\"32\" rx=\"7\" class=\"bxb\"/><text x=\"130.0\" y=\"62.0\" text-anchor=\"middle\" class=\"bd\">Sequence number (32 bits)</text><rect x=\"10\" y=\"76\" width=\"240\" height=\"60\" rx=\"7\" class=\"bxa\"/><text x=\"130.0\" y=\"102.5\" text-anchor=\"middle\" class=\"bd\">Payload data</text><text x=\"130.0\" y=\"117.5\" text-anchor=\"middle\" class=\"bd\">(IV + TCP/UDP data or full IP packet)</text><rect x=\"10\" y=\"138\" width=\"240\" height=\"32\" rx=\"7\" class=\"bxa\"/><text x=\"130.0\" y=\"158.0\" text-anchor=\"middle\" class=\"bd\">Padding (0\u2013255 bytes)</text><rect x=\"10\" y=\"172\" width=\"120\" height=\"32\" rx=\"7\" class=\"bxa\"/><text x=\"70.0\" y=\"192.0\" text-anchor=\"middle\" class=\"bd\">Pad length</text><rect x=\"130\" y=\"172\" width=\"120\" height=\"32\" rx=\"7\" class=\"bxa\"/><text x=\"190.0\" y=\"192.0\" text-anchor=\"middle\" class=\"bd\">Next header</text><rect x=\"10\" y=\"206\" width=\"240\" height=\"34\" rx=\"7\" class=\"bxc\"/><text x=\"130.0\" y=\"227.0\" text-anchor=\"middle\" class=\"bd\">ICV \u2013 authentication data</text><line x1=\"262\" y1=\"76\" x2=\"262\" y2=\"204\" class=\"ln\"/><line x1=\"256\" y1=\"76\" x2=\"262\" y2=\"76\" class=\"ln\"/><line x1=\"256\" y1=\"204\" x2=\"262\" y2=\"204\" class=\"ln\"/><text x=\"270\" y=\"142\" text-anchor=\"start\" class=\"t-s\">Encrypted</text><line x1=\"300\" y1=\"8\" x2=\"300\" y2=\"204\" class=\"ln\"/><line x1=\"294\" y1=\"8\" x2=\"300\" y2=\"8\" class=\"ln\"/><line x1=\"294\" y1=\"204\" x2=\"300\" y2=\"204\" class=\"ln\"/><text x=\"308\" y=\"108\" text-anchor=\"start\" class=\"t-s\">Authenticated</text><text x=\"280\" y=\"272\" text-anchor=\"middle\" class=\"t-s\">ICV is added after encryption; it does not cover the outer IP header</text></svg><div class=\"svgcap\">Encrypted part: payload to next header. Authenticated part: SPI to next header.</div></div><table><tr><th>Point</th><th>AH</th><th>ESP</th></tr><tr><td>Confidentiality</td><td>No</td><td>Yes</td></tr><tr><td>Integrity</td><td>Yes (incl. IP header)</td><td>Yes (not the outer IP header)</td></tr><tr><td>Anti-replay</td><td>Yes</td><td>Yes</td></tr><tr><td>Works with NAT</td><td>No</td><td>Yes (mostly)</td></tr><tr><td>IP protocol number</td><td>51</td><td>50</td></tr></table><p>The padding makes the data a multiple of the cipher block size and hides the real packet length a little.</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> ESP ek <b>locked box</b> hai: andar ka data chhup jata hai. Box ke saath ek <b>seal (ICV)</b> bhi lag sakta hai. AH se fark: ESP encrypt karta hai, par bahar wala IP header protect nahi karta.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>An ESP packet carries 100 bytes of payload. The cipher block size is 16 bytes. Pad length and next header take 1 byte each. Find the padding length.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The block to encrypt = payload + padding + pad length (1) + next header (1).</li><li class=\"calc\">100 + 1 + 1 = 102 bytes so far.</li><li class=\"calc\">Next multiple of 16 is 112 (7 \u00d7 16).</li><li class=\"calc\">Padding = 112 \u2212 102 = <strong>10 bytes</strong>.</li><li class=\"answer\">Answer: 10 bytes of padding.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>An original IP packet of 1000 bytes is sent using ESP in tunnel mode. Use AES-CBC (block 16 bytes, IV 16 bytes), HMAC-SHA1-96 (ICV 12 bytes), ESP header 8 bytes and a new IP header of 20 bytes. Find the final packet size and the overhead.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>Original packet becomes the payload: 1000 bytes.</li><li class=\"calc\">Encrypted block = 1000 + padding + 2 must be a multiple of 16. 1002 \u2192 next multiple is 1008, so padding = <strong>6 bytes</strong>.</li><li class=\"calc\">Add up: new IP 20 + ESP header 8 + IV 16 + 1000 + padding 6 + trailer 2 + ICV 12.</li><li class=\"calc\">20 + 8 = 28; 28 + 16 = 44; 44 + 1000 = 1044; 1044 + 6 = 1050; 1050 + 2 = 1052; 1052 + 12 = <strong>1064 bytes</strong>.</li><li class=\"calc\">Overhead = 1064 \u2212 1000 = 64 bytes (6.4%).</li><li class=\"answer\">Answer: 1064 bytes, overhead 64 bytes.</li></ol></details></div></div>"});
+pages.push({group:"B", title:"Internet Key Exchange", html:"<div class=\"kicker\">IP SECURITY \u00b7 07</div><h1 class=\"pt\">Internet Key Exchange (IKE)</h1><div class=\"sub\">Automatic key and SA management for IPSec.</div><h2>What is it?</h2><p>IKE is the protocol that <strong>sets up Security Associations and keys</strong> for IPSec automatically. It combines <strong>ISAKMP</strong> (message formats and phases), <strong>Oakley</strong> (key exchange using Diffie-Hellman) and a domain of interpretation (DOI) for IPSec.</p><h3>Two phases</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 380\" width=\"640\" style=\"min-width:640px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"60\" y=\"6\" width=\"120\" height=\"30\" rx=\"7\" class=\"bxa\"/><text x=\"120.0\" y=\"25.0\" text-anchor=\"middle\" class=\"bd\">Initiator</text><rect x=\"460\" y=\"6\" width=\"120\" height=\"30\" rx=\"7\" class=\"bxa\"/><text x=\"520.0\" y=\"25.0\" text-anchor=\"middle\" class=\"bd\">Responder</text><line x1=\"120\" y1=\"36\" x2=\"120\" y2=\"370\" class=\"ln\"/><line x1=\"520\" y1=\"36\" x2=\"520\" y2=\"370\" class=\"ln\"/><text x=\"320\" y=\"56\" text-anchor=\"middle\" class=\"t-s\">PHASE 1 \u2013 ISAKMP SA (main mode, 6 messages)</text><line x1=\"120\" y1=\"78\" x2=\"520\" y2=\"78\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"73\" text-anchor=\"middle\" class=\"t-s\">1: SA proposal</text><line x1=\"520\" y1=\"98\" x2=\"120\" y2=\"98\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"93\" text-anchor=\"middle\" class=\"t-s\">2: SA chosen</text><line x1=\"120\" y1=\"124\" x2=\"520\" y2=\"124\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"119\" text-anchor=\"middle\" class=\"t-s\">3: DH value + nonce</text><line x1=\"520\" y1=\"144\" x2=\"120\" y2=\"144\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"139\" text-anchor=\"middle\" class=\"t-s\">4: DH value + nonce</text><line x1=\"120\" y1=\"170\" x2=\"520\" y2=\"170\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"165\" text-anchor=\"middle\" class=\"t-s\">5: identity + proof (encrypted)</text><line x1=\"520\" y1=\"190\" x2=\"120\" y2=\"190\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"185\" text-anchor=\"middle\" class=\"t-s\">6: identity + proof (encrypted)</text><text x=\"320\" y=\"222\" text-anchor=\"middle\" class=\"t-s\">PHASE 2 \u2013 IPSec SA (quick mode, 3 messages)</text><line x1=\"120\" y1=\"244\" x2=\"520\" y2=\"244\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"239\" text-anchor=\"middle\" class=\"t-s\">1: proposal + nonce + hash</text><line x1=\"520\" y1=\"264\" x2=\"120\" y2=\"264\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"259\" text-anchor=\"middle\" class=\"t-s\">2: chosen SA + nonce + hash</text><line x1=\"120\" y1=\"284\" x2=\"520\" y2=\"284\" class=\"lna\" marker-end=\"url(#ah)\"/><text x=\"320.0\" y=\"279\" text-anchor=\"middle\" class=\"t-s\">3: hash (confirm)</text><text x=\"320\" y=\"320\" text-anchor=\"middle\" class=\"t-s\">Result: two one-way IPSec SAs (SPI, keys, algorithms)</text><text x=\"320\" y=\"342\" text-anchor=\"middle\" class=\"t-s\">Keys come from Diffie-Hellman, so past keys stay safe (PFS)</text></svg><div class=\"svgcap\">Phase 1 builds a secure channel. Phase 2 uses that channel to make the IPSec SAs.</div></div><table><tr><th>Point</th><th>Phase 1</th><th>Phase 2</th></tr><tr><td>Creates</td><td>ISAKMP (IKE) SA</td><td>IPSec SAs (AH / ESP)</td></tr><tr><td>Modes</td><td>Main (6 msgs) or Aggressive (3 msgs)</td><td>Quick mode (3 msgs)</td></tr><tr><td>Authenticates by</td><td>Pre-shared key, signature or certificate</td><td>Uses the Phase 1 channel</td></tr></table><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Pehle dono sides <b>ek surakshit chhota channel</b> banate hain (Phase 1, thoda slow, identity check hota hai). Phir usi channel se <b>asli IPSec SA</b> jaldi jaldi banate hain (Phase 2). Diffie-Hellman me key kabhi network par jaati hi nahi, sirf dono taraf ki public values jaati hain.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>How many messages are needed to set up an IPSec SA using main mode plus quick mode? How many if aggressive mode is used instead?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">Main mode = 6 messages; quick mode = 3 messages \u2192 <strong>9 messages</strong>.</li><li class=\"calc\">Aggressive mode = 3 messages; quick mode = 3 messages \u2192 <strong>6 messages</strong>.</li><li>Aggressive mode is faster but sends identities without encryption.</li><li class=\"answer\">Answer: 9 (main) or 6 (aggressive).</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>In Diffie-Hellman, p = 23, g = 5. Alice chooses a = 6 and Bob chooses b = 15. Find the public values and the shared key.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">Alice sends A = g<sup>a</sup> mod p = 5<sup>6</sup> mod 23. 5\u00b2 = 25 \u2261 2, 5\u2074 \u2261 4, so 5\u2076 = 5\u2074 \u00d7 5\u00b2 \u2261 4 \u00d7 2 = <strong>8</strong>.</li><li class=\"calc\">Bob sends B = 5<sup>15</sup> mod 23. 5\u00b9 = 5, 5\u00b2 \u2261 2, 5\u2074 \u2261 4, 5\u2078 \u2261 16. 5\u00b9\u2075 = 5\u2078 \u00d7 5\u2074 \u00d7 5\u00b2 \u00d7 5\u00b9 \u2261 16 \u00d7 4 \u00d7 2 \u00d7 5 = 640. 640 mod 23 = <strong>19</strong>.</li><li class=\"calc\">Alice key = B<sup>a</sup> = 19\u2076 mod 23. 19 \u2261 \u22124, so (\u22124)\u2076 = 4096; 4096 \u2212 23 \u00d7 178 = 4096 \u2212 4094 = <strong>2</strong>.</li><li class=\"calc\">Bob key = A<sup>b</sup> = 8\u00b9\u2075 mod 23 = 2\u2074\u2075. Since 2\u00b9\u00b9 \u2261 1 (mod 23), 2\u2074\u2075 = 2\u2074\u2074 \u00d7 2 \u2261 <strong>2</strong>.</li><li class=\"answer\">Answer: A = 8, B = 19, shared key = 2.</li></ol></details></div></div>"});
+pages.push({group:"C", title:"Intruders", html:"<div class=\"kicker\">INTRUSION \u00b7 08</div><h1 class=\"pt\">Intruders</h1><div class=\"sub\">Who they are and how they get in.</div><h2>What is it?</h2><p>An intruder is a person or program that gains <strong>unauthorised access</strong> to a system or uses more access than allowed. Intrusion can be a hacker, a criminal group or a careless or angry insider.</p><h3>Types of intruders</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 640 190\" width=\"640\" style=\"min-width:640px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"240\" y=\"8\" width=\"160\" height=\"36\" rx=\"7\" class=\"bxb\"/><text x=\"320.0\" y=\"30.0\" text-anchor=\"middle\" class=\"bd\">Intruders</text><line x1=\"320\" y1=\"44\" x2=\"320\" y2=\"64\" class=\"ln\"/><line x1=\"100\" y1=\"64\" x2=\"540\" y2=\"64\" class=\"ln\"/><line x1=\"100\" y1=\"64\" x2=\"100\" y2=\"84\" class=\"ln\"/><line x1=\"320\" y1=\"64\" x2=\"320\" y2=\"84\" class=\"ln\"/><line x1=\"540\" y1=\"64\" x2=\"540\" y2=\"84\" class=\"ln\"/><rect x=\"10\" y=\"84\" width=\"180\" height=\"60\" rx=\"7\" class=\"bxa\"/><text x=\"100.0\" y=\"103.0\" text-anchor=\"middle\" class=\"bd\">Masquerader</text><text x=\"100.0\" y=\"118.0\" text-anchor=\"middle\" class=\"bd\">outsider using a</text><text x=\"100.0\" y=\"133.0\" text-anchor=\"middle\" class=\"bd\">stolen account</text><rect x=\"230\" y=\"84\" width=\"180\" height=\"60\" rx=\"7\" class=\"bxc\"/><text x=\"320.0\" y=\"103.0\" text-anchor=\"middle\" class=\"bd\">Misfeasor</text><text x=\"320.0\" y=\"118.0\" text-anchor=\"middle\" class=\"bd\">insider misusing</text><text x=\"320.0\" y=\"133.0\" text-anchor=\"middle\" class=\"bd\">own access</text><rect x=\"450\" y=\"84\" width=\"180\" height=\"60\" rx=\"7\" class=\"bxb\"/><text x=\"540.0\" y=\"103.0\" text-anchor=\"middle\" class=\"bd\">Clandestine user</text><text x=\"540.0\" y=\"118.0\" text-anchor=\"middle\" class=\"bd\">takes control and</text><text x=\"540.0\" y=\"133.0\" text-anchor=\"middle\" class=\"bd\">hides from audit</text><text x=\"320\" y=\"170\" text-anchor=\"middle\" class=\"t-s\">Defence: strong passwords, access control, audit logs, detection systems</text></svg><div class=\"svgcap\">Three classic types of intruder.</div></div><table><tr><th>Type</th><th>Meaning</th><th>Example</th></tr><tr><td>Masquerader</td><td>Outsider who uses a legitimate user account</td><td>Logs in with a stolen password</td></tr><tr><td>Misfeasor</td><td>Legitimate user who misuses access</td><td>Clerk reads files outside job role</td></tr><tr><td>Clandestine user</td><td>Takes supervisory control and avoids audit</td><td>Admin-rights user switches off logs</td></tr></table><h3>Password protection</h3><p>Systems store <strong>hash(password + salt)</strong>, not the password. Salt stops pre-made tables. Good password methods: user education, computer-generated passwords, reactive checking (crack own passwords) and <strong>proactive checking</strong> (reject weak choices when set).</p><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> Intruder 3 tarah ke hote hain. <b>Masquerader</b> = bahar wala, doosre ka account use karta hai. <b>Misfeasor</b> = andar wala, apni limit se bahar jaata hai. <b>Clandestine</b> = admin power leke apne nishaan mita deta hai. Password kabhi plain text me nahi, <b>salted hash</b> me rakho.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Classify each: (a) a stranger logs in using a stolen password, (b) a bank clerk views accounts not in his job, (c) a user gets root and deletes the audit log.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(a) Outsider using a legitimate account \u2192 <strong>masquerader</strong>.</li><li>(b) Legitimate insider crossing limits \u2192 <strong>misfeasor</strong>.</li><li>(c) Takes control and hides activity \u2192 <strong>clandestine user</strong>.</li><li class=\"answer\">Answer: masquerader, misfeasor, clandestine user.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>An attacker tests 10\u2079 passwords per second. Find the time to try every password for (a) 8 characters from a\u2013z, A\u2013Z, 0\u20139, and (b) 6 lowercase letters. Compare.</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">(a) Possible passwords = 62\u2078 = 218,340,105,584,896 \u2248 2.18 \u00d7 10\u00b9\u2074.</li><li class=\"calc\">Time = 2.18 \u00d7 10\u00b9\u2074 \u00f7 10\u2079 = 218,340 s \u2248 60.7 hours \u2248 <strong>2.5 days</strong> (average case about 1.3 days).</li><li class=\"calc\">(b) 26\u2076 = 308,915,776 \u2248 3.09 \u00d7 10\u2078.</li><li class=\"calc\">Time = 3.09 \u00d7 10\u2078 \u00f7 10\u2079 \u2248 <strong>0.31 seconds</strong>.</li><li class=\"answer\">Answer: about 2.5 days vs 0.31 s. Longer length and bigger character set make attacks much slower.</li></ol></details></div></div>"});
+pages.push({group:"C", title:"Intrusion Detection and Prevention", html:"<div class=\"kicker\">INTRUSION \u00b7 09</div><h1 class=\"pt\">Intrusion Detection and Prevention (IDS / IPS)</h1><div class=\"sub\">Finding attacks and stopping them.</div><h2>What is it?</h2><p>An <strong>IDS</strong> (Intrusion Detection System) watches traffic or logs and <strong>raises an alert</strong> when it sees an attack. An <strong>IPS</strong> (Intrusion Prevention System) does the same but sits in the traffic path and can <strong>block the attack automatically</strong>.</p><h3>Where they sit</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 660 230\" width=\"660\" style=\"min-width:660px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"6\" y=\"80\" width=\"90\" height=\"50\" rx=\"7\" class=\"bx\"/><text x=\"51.0\" y=\"109.0\" text-anchor=\"middle\" class=\"bd\">Internet</text><line x1=\"96\" y1=\"105\" x2=\"130\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"130\" y=\"80\" width=\"90\" height=\"50\" rx=\"7\" class=\"bxb\"/><text x=\"175.0\" y=\"109.0\" text-anchor=\"middle\" class=\"bd\">Firewall</text><line x1=\"220\" y1=\"105\" x2=\"256\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"256\" y=\"80\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxa\"/><text x=\"306.0\" y=\"101.5\" text-anchor=\"middle\" class=\"bd\">IPS</text><text x=\"306.0\" y=\"116.5\" text-anchor=\"middle\" class=\"bd\">(inline)</text><line x1=\"356\" y1=\"105\" x2=\"392\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"392\" y=\"80\" width=\"90\" height=\"50\" rx=\"7\" class=\"bx\"/><text x=\"437.0\" y=\"109.0\" text-anchor=\"middle\" class=\"bd\">Switch</text><line x1=\"482\" y1=\"105\" x2=\"516\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><rect x=\"516\" y=\"80\" width=\"100\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"566.0\" y=\"109.0\" text-anchor=\"middle\" class=\"bd\">Servers</text><line x1=\"437\" y1=\"80\" x2=\"437\" y2=\"40\" class=\"ln\"/><rect x=\"380\" y=\"6\" width=\"114\" height=\"34\" rx=\"7\" class=\"bxa\"/><text x=\"437.0\" y=\"27.0\" text-anchor=\"middle\" class=\"bd\">IDS (passive)</text><text x=\"437\" y=\"56\" text-anchor=\"middle\" class=\"t-s\">gets a copy of traffic</text><text x=\"306\" y=\"150\" text-anchor=\"middle\" class=\"t-s\">blocks bad packets</text><text x=\"330\" y=\"200\" text-anchor=\"middle\" class=\"t-s\">IDS only alerts. IPS sits in the path and can also drop the attack.</text></svg><div class=\"svgcap\">IDS watches a copy. IPS is placed inline.</div></div><table><tr><th>Basis</th><th>Types</th></tr><tr><td>Where</td><td>Host-based (HIDS: one machine, logs and files) \u2022 Network-based (NIDS: watches network traffic)</td></tr><tr><td>How it detects</td><td>Signature / misuse detection (matches known attack patterns) \u2022 Anomaly detection (flags behaviour far from normal)</td></tr></table><table><tr><th>Point</th><th>Signature-based</th><th>Anomaly-based</th></tr><tr><td>Finds new attacks</td><td>No</td><td>Yes</td></tr><tr><td>False alarms</td><td>Low</td><td>Higher</td></tr><tr><td>Needs</td><td>Updated signature list</td><td>Learning of normal behaviour</td></tr></table><h3>Why errors happen</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 520 170\" width=\"520\" style=\"min-width:520px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><path d=\"M30,140 C70,140 90,30 140,30 C190,30 210,140 260,140\" class=\"lna\" fill=\"none\"/><path d=\"M180,140 C230,140 250,30 300,30 C350,30 370,140 420,140\" class=\"ln\" fill=\"none\"/><line x1=\"20\" y1=\"140\" x2=\"500\" y2=\"140\" class=\"ln\"/><line x1=\"220\" y1=\"30\" x2=\"220\" y2=\"140\" class=\"ln\"/><text x=\"110\" y=\"20\" text-anchor=\"middle\" class=\"t-s\">Normal behaviour</text><text x=\"340\" y=\"20\" text-anchor=\"middle\" class=\"t-s\">Intruder behaviour</text><text x=\"220\" y=\"160\" text-anchor=\"middle\" class=\"t-s\">Overlap = false positives and false negatives</text></svg><div class=\"svgcap\">Normal and intruder behaviour overlap, so no rule is perfect.</div></div><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> IDS ek <b>CCTV + alarm</b> hai: dekhta hai aur bajata hai. IPS ek <b>guard</b> hai jo darwaze par khada hai aur chor ko andar jaane nahi deta. Signature = jaane-pehchane chor ki photo. Anomaly = \u201caaj ye aadmi ajeeb behave kar raha hai\u201d.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Which detection method catches each: (a) a worm with a known byte pattern, (b) an employee who suddenly downloads 50 GB at 3 AM?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(a) Known pattern \u2192 <strong>signature (misuse) detection</strong>.</li><li>(b) Unusual behaviour with no known pattern \u2192 <strong>anomaly detection</strong>.</li><li class=\"answer\">Answer: signature, anomaly.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>An IDS has a detection rate of 99% and a false-positive rate of 1%. In 1,000,000 events, 1 in 10,000 is a real attack. How many alerts are raised and what fraction are real?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li class=\"calc\">Real attacks = 1,000,000 \u00f7 10,000 = 100. Detected = 0.99 \u00d7 100 = <strong>99</strong>.</li><li class=\"calc\">Normal events = 1,000,000 \u2212 100 = 999,900. False alarms = 0.01 \u00d7 999,900 = <strong>9,999</strong>.</li><li class=\"calc\">Total alerts = 99 + 9,999 = 10,098.</li><li class=\"calc\">Real fraction = 99 \u00f7 10,098 \u2248 <strong>0.98%</strong>.</li><li class=\"answer\">Answer: about 10,098 alerts and only about 1% are real. Rare attacks cause many false alarms, so tuning is needed.</li></ol></details></div></div>"});
+pages.push({group:"C", title:"Unified Threat Management", html:"<div class=\"kicker\">INTRUSION \u00b7 10</div><h1 class=\"pt\">Unified Threat Management (UTM)</h1><div class=\"sub\">Many security tools in one box.</div><h2>What is it?</h2><p>UTM is a single device or service that combines <strong>many security functions</strong> such as firewall, VPN, IDS/IPS, antivirus, web filtering and anti-spam, with one console to manage them. It suits small and medium networks.</p><h3>Functions in a UTM</h3><div class=\"diagram-wrap dg\"><svg viewBox=\"0 0 620 250\" width=\"620\" style=\"min-width:620px\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" style=\"fill:var(--accent-2)\"/></marker></defs><rect x=\"240\" y=\"95\" width=\"140\" height=\"60\" rx=\"7\" class=\"bxb\"/><text x=\"310.0\" y=\"121.5\" text-anchor=\"middle\" class=\"bd\">UTM</text><text x=\"310.0\" y=\"136.5\" text-anchor=\"middle\" class=\"bd\">appliance</text><rect x=\"10\" y=\"10\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"75.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">Firewall</text><rect x=\"245\" y=\"10\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"310.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">IDS / IPS</text><rect x=\"480\" y=\"10\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxa\"/><text x=\"545.0\" y=\"34.0\" text-anchor=\"middle\" class=\"bd\">VPN</text><rect x=\"10\" y=\"100\" width=\"130\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"75.0\" y=\"121.5\" text-anchor=\"middle\" class=\"bd\">Antivirus</text><text x=\"75.0\" y=\"136.5\" text-anchor=\"middle\" class=\"bd\">anti-malware</text><rect x=\"480\" y=\"100\" width=\"130\" height=\"50\" rx=\"7\" class=\"bxc\"/><text x=\"545.0\" y=\"121.5\" text-anchor=\"middle\" class=\"bd\">Web / URL</text><text x=\"545.0\" y=\"136.5\" text-anchor=\"middle\" class=\"bd\">filtering</text><rect x=\"10\" y=\"195\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxc\"/><text x=\"75.0\" y=\"219.0\" text-anchor=\"middle\" class=\"bd\">Anti-spam</text><rect x=\"245\" y=\"195\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxc\"/><text x=\"310.0\" y=\"219.0\" text-anchor=\"middle\" class=\"bd\">DLP / logging</text><rect x=\"480\" y=\"195\" width=\"130\" height=\"40\" rx=\"7\" class=\"bxc\"/><text x=\"545.0\" y=\"219.0\" text-anchor=\"middle\" class=\"bd\">App control</text><line x1=\"140\" y1=\"40\" x2=\"240\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"310\" y1=\"50\" x2=\"310\" y2=\"95\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"480\" y1=\"40\" x2=\"380\" y2=\"105\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"140\" y1=\"125\" x2=\"240\" y2=\"125\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"480\" y1=\"125\" x2=\"380\" y2=\"125\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"140\" y1=\"205\" x2=\"240\" y2=\"150\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"310\" y1=\"195\" x2=\"310\" y2=\"155\" class=\"lna\" marker-end=\"url(#ah)\"/><line x1=\"480\" y1=\"205\" x2=\"380\" y2=\"150\" class=\"lna\" marker-end=\"url(#ah)\"/></svg><div class=\"svgcap\">One appliance, one policy screen, many protections.</div></div><table><tr><th>Advantages</th><th>Disadvantages</th></tr><tr><td>One device, one management screen</td><td>Single point of failure</td></tr><tr><td>Lower cost and less training</td><td>All features on = slower throughput</td></tr><tr><td>Policies and reports in one place</td><td>Less choice than best-of-breed tools</td></tr></table><div class=\"hinglish\"><span class=\"tag\">\ud83d\udc68\u200d\ud83c\udfeb TEACHER KI TARAH SAMJHO \u00b7 HINGLISH</span><p><strong>Pehle samjho:</strong> UTM ek <b>Swiss-army knife</b> hai: firewall, antivirus, VPN sab ek hi machine me. Chhote office ke liye sasta aur aasan, par agar machine kharab hui to <b>sab protection ek saath band</b>.</p></div><h2>Solved Examples</h2><div class=\"example\"><div class=\"exh\"><span>Example 1</span><span class=\"lvl\">MEDIUM</span></div><div class=\"exb\"><p>Which UTM module handles each: (a) a phishing e-mail, (b) a user opening a malicious website, (c) a hacker scanning open ports?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>(a) Phishing e-mail \u2192 <strong>anti-spam / e-mail filter</strong>.</li><li>(b) Malicious site \u2192 <strong>web / URL filtering</strong>.</li><li>(c) Port scan \u2192 <strong>firewall and IPS</strong>.</li><li class=\"answer\">Answer: anti-spam, web filter, firewall + IPS.</li></ol></details></div></div><div class=\"example\"><div class=\"exh\"><span>Example 2</span><span class=\"lvl\">HARD</span></div><div class=\"exb\"><p>A UTM handles 1 Gbps with only the firewall on, but 300 Mbps with all services on. The office link is 500 Mbps. Is the UTM a bottleneck? What can be done?</p><details class=\"reveal\"><summary>Reveal solution \u2192</summary><ol class=\"solution-steps\"><li>The slowest part limits the speed: UTM with all services = 300 Mbps, link = 500 Mbps.</li><li class=\"calc\">Load \u00f7 capacity = 500 \u00f7 300 \u2248 1.67 (167%), so the UTM is <strong>overloaded</strong> and becomes the bottleneck.</li><li>Even if the link is fast, users only get about 300 Mbps and may see delay.</li><li>Fixes: turn off unneeded services, offload heavy scanning, or buy a bigger UTM.</li><li class=\"answer\">Answer: Yes, bottleneck at 300 Mbps; use a UTM rated above 500 Mbps with all services on.</li></ol></details></div></div>"});
+pages.push({group:"C", title:"Quick Revision Sheet", html:"<div class=\"kicker\">REVISION \u00b7 11</div><h1 class=\"pt\">Quick Revision Sheet</h1><div class=\"sub\">Read this before the exam.</div><h2>One-glance recap</h2><table><tr><th>Topic</th><th>One-line idea</th><th>Remember</th></tr><tr><td>PGP</td><td>E-mail security with web of trust</td><td>Sign \u2192 Compress \u2192 Encrypt \u2192 Radix-64</td></tr><tr><td>S/MIME</td><td>E-mail security with CA certificates</td><td>enveloped, signed, clear-signed</td></tr><tr><td>IPSec / VPN</td><td>Security at IP layer, private tunnel</td><td>Site-to-site, remote access</td></tr><tr><td>Architecture</td><td>AH, ESP, IKE, SA, SPD, SAD</td><td>SA is one-way: SPI + dest IP + protocol</td></tr><tr><td>AH</td><td>Integrity + authentication, no encryption</td><td>Fails with NAT, protocol 51</td></tr><tr><td>ESP</td><td>Encryption + optional integrity</td><td>Protocol 50, padding to block size</td></tr><tr><td>IKE</td><td>Auto key and SA set-up</td><td>Phase 1 (6 or 3 msgs), Phase 2 (3 msgs)</td></tr><tr><td>Intruders</td><td>Masquerader, misfeasor, clandestine</td><td>Salted hash passwords</td></tr><tr><td>IDS / IPS</td><td>IDS alerts, IPS blocks</td><td>Signature vs anomaly</td></tr><tr><td>UTM</td><td>All-in-one security box</td><td>Easy but single point of failure</td></tr></table>"});
+
+/* ================= RENDER (AI-notes design shell) ================= */
+var stage = document.getElementById('stage');
+var sidebarEl = document.getElementById('sidebar');
+var sbHtml = '<div class="unit-label">Start</div><a href="#cover">Cover</a>';
+var lastGroup = null;
+pages.forEach(function(p, i){
+  var sec = document.createElement('section');
+  sec.className = 'topic';
+  sec.id = (i === 0) ? 'cover' : 't' + i;
+  sec.innerHTML = p.html;
+  stage.appendChild(sec);
+  if(i === 0) return;
+  if(p.group !== lastGroup){
+    sbHtml += '<div class="unit-label">' + ({A:'E-Mail Security',B:'IP Security',C:'Intrusion & Threat Management'}[p.group]) + '</div>';
+    lastGroup = p.group;
+  }
+  sbHtml += '<a href="#t' + i + '">' + String(i).padStart(2,'0') + '. ' + p.title.replace(/&/g,'&amp;') + '</a>';
+});
+sidebarEl.innerHTML = sbHtml;
+
+/* wrap tables so they scroll horizontally on small screens */
+stage.querySelectorAll('table').forEach(function(t){
+  var wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  t.parentNode.insertBefore(wrap, t);
+  wrap.appendChild(t);
+});
+
+/* ---- Theme toggle ---- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('cns4-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  try{ saved = localStorage.getItem('cns4-theme') || saved; }catch(e){}
+  applyTheme(saved);
+})();
+
+/* ---- Progress bar / back to top / active sidebar ---- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){ if(sections[i].offsetTop <= y) current = sections[i].id; }
+  sidebarLinks.forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('href').replace('#','') === current);
+  });
+}
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+  updateActiveSidebar();
+});
+
+/* ---- Search ---- */
+var searchIndex = pages.map(function(p, i){
+  return { id: i === 0 ? 'cover' : 't' + i, title: (i === 0 ? '' : String(i).padStart(2,'0') + '. ') + p.title, text: document.getElementById(i === 0 ? 'cover' : 't' + i).textContent.toLowerCase() };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title.replace(/&/g,'&amp;')+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+/* print: open all "reveal" answers */
+window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.reveal').forEach(function(d){ d.setAttribute('open',''); }); });
+updateActiveSidebar();
+
+
+
+</script></body></html>

@@ -1,0 +1,1701 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CFG &amp; Parsing — Complete Study Notes (RTU, 2nd Year)</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+</style></head><body><div id="progressBar"></div>
+<header><div class="brand">ATCD Notes<small>Unit 2 · CFG &amp; Parsing</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#cfg-intro">CFG</a><a href="#topdown">Top-Down</a><a href="#first">FIRST/FOLLOW</a><a href="#bottom-up">Bottom-Up</a><a href="#slr-construction">SLR</a><a href="#clr-parsing">CLR</a><a href="#lalr">LALR</a><a href="#revision-sheet">Revision</a></nav>
+<input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header>
+<div class="wrap"><aside id="sidebar"><div class="unit-label">Start</div><a href="#cover">Cover</a><div class="unit-label">Context Free Grammars</div><a href="#cfg-intro">Introduction to Context Free Grammar (CFG)</a><a href="#cfg-construct">Constructing a CFG</a><a href="#derivations">Derivations and Languages</a><a href="#lmd-rmd">Leftmost and Rightmost Derivation</a><a href="#parse-tree">Parse Tree</a><a href="#ambiguous">Ambiguous Grammar</a><div class="unit-label">Top-Down Parsing</div><a href="#parsing-intro">Introduction to Parsing</a><a href="#topdown">Top-Down Parsing</a><a href="#ll-grammars">LL Grammars</a><a href="#left-recursion">Left Recursion</a><a href="#left-factoring">Left Factoring</a><a href="#first">FIRST</a><a href="#follow">FOLLOW</a><a href="#first-follow-combined">FIRST + FOLLOW Combined Problem</a><a href="#ll1-table">LL(1) Parsing Table</a><a href="#ll-error">Error Handling of LL Parser</a><a href="#recursive-descent">Recursive Descent Parsing</a><a href="#predictive-parser">Predictive Parser (Table-Driven)</a><div class="unit-label">Bottom-Up & LR Parsing</div><a href="#bottom-up">Bottom-Up Parsing</a><a href="#shift-reduce">Shift-Reduce Parsing</a><a href="#sr-conflict">Shift-Reduce & Reduce-Reduce Conflicts</a><a href="#lr-parsers">LR Parsers</a><a href="#lr0-items">LR(0) Items</a><a href="#augmented-grammar">Augmented Grammar</a><a href="#closure">Closure(I)</a><a href="#goto-section">GOTO(I, X)</a><a href="#slr-construction">Construction of SLR Parsing Table</a><a href="#clr-parsing">CLR(1) Parsing</a><a href="#clr-closure-detailed">CLR Closure — Detailed Rule</a><a href="#lalr">LALR Parsing</a><a href="#slr-clr-lalr-compare">SLR vs CLR vs LALR</a><div class="unit-label">Ambiguity & Operator Precedence</div><a href="#ambiguous-parsing">Parsing with Ambiguous Grammar</a><a href="#operator-precedence">Operator Precedence Parsing</a><div class="unit-label">Revision</div><a href="#differences">Important Differences (Exam Quick-Reference)</a><a href="#revision-sheet">One-Day Revision Sheet</a><a href="#important-questions">Very Important Exam Questions</a></aside><main><section class="topic" id="cover"><div class="cover"><div class="sub">Concepts • Hinglish Explanations • Hard Examples • Numericals • Exam Preparation</div><h1>CONTEXT FREE GRAMMARS &amp; PARSING</h1><div class="sub" style="color:var(--text-dim);font-weight:400;">RTU · Engineering 2nd Year · Complete Notes (ATCD Unit 2)</div><div class="unitpills"><span>CFG (6 topics)</span><span>Top-Down Parsing (12 topics)</span><span>Bottom-Up &amp; LR (13 topics)</span><span>Revision (5 topics)</span></div><p style="max-width:640px;margin:22px auto 0;color:var(--text-dim);font-family:var(--sans);font-size:13.5px;">Complete beginner-to-exam notes — English + Hinglish — every hard numerical solved step-by-step, with reasons for every step ("ye step kyu kiya?").</p></div><div class="callout tip"><b>💡 How to use this:</b> Use the sidebar to jump to any topic, or the search box to filter. Every construction topic (SLR/CLR/LALR/FIRST/FOLLOW/LL(1)) has fully worked hard examples — read Step 0 first, it explains the question in plain Hinglish before any calculation starts.</div></section><section class="topic" id="cfg-intro"><div class="topic-head"><span class="icon">📐</span><h2>1. Introduction to Context Free Grammar (CFG)</h2><span class="topic-num">CFG · Foundations</span></div><div class="card">
+
+<h3>What is Grammar?</h3>
+<p>Think about English grammar. You know "The dog runs" is a valid sentence, but "Runs dog the" is not — even though you never memorized every valid sentence. Your brain has internalized <em>rules</em> that generate valid sentences. A Context Free Grammar does exactly this for a programming language or any formal language: it is a finite set of <strong>rules</strong> that generate all valid strings of that language.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Grammar ek "rule book" hai jo batati hai ki valid strings kaise banti hain. Jaise English grammar batati hai valid sentence kaise banega, waise hi CFG batata hai ki language ki valid strings kaise banengi.</div>
+
+<h3>Formal Definition</h3>
+<p>A CFG is defined as a 4-tuple:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb1')">Copy</button><pre id="cb1">G = (V, T, P, S)</pre></div>
+<div class="table-wrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr>
+<tr><td><code>V</code></td><td>Variables / Non-terminals</td><td>Symbols that can be replaced/expanded further (usually capital letters: A, B, S)</td></tr>
+<tr><td><code>T</code></td><td>Terminals</td><td>Symbols that appear in the final string and cannot be expanded further (lowercase: a, b, id, +)</td></tr>
+<tr><td><code>P</code></td><td>Productions</td><td>Rules of the form <code>A → α</code>, telling how a non-terminal can be replaced</td></tr>
+<tr><td><code>S</code></td><td>Start Symbol</td><td>The non-terminal from which every derivation begins (S ∈ V)</td></tr>
+</table></div>
+
+<div class="card">
+<h3>Simple Example</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb2')">Copy</button><pre id="cb2">S → aSb | ε</pre></div>
+<p>Here V = {S}, T = {a, b}, P = {S → aSb, S → ε}, Start symbol = S.</p>
+<p>This generates strings like ε, ab, aabb, aaabbb ... i.e. the language <code>{aⁿbⁿ | n ≥ 0}</code>.</p>
+</div>
+
+<h3>Terminal vs Non-terminal — how to tell them apart in an exam</h3>
+<ul class="keypoints">
+<li><strong>Non-terminal:</strong> appears on the left side of at least one production. Always gets replaced eventually.</li>
+<li><strong>Terminal:</strong> never appears on the left side of any production. It is a "final" symbol — part of the actual string the language accepts.</li>
+</ul>
+<div class="callout hard"><b>📝 Exam Trick:</b> To quickly classify symbols in an unfamiliar grammar: list every symbol that appears to the LEFT of an arrow anywhere — those are non-terminals. Everything else is a terminal.</div>
+</div></section>
+<section class="topic" id="cfg-construct"><div class="topic-head"><span class="icon">🛠️</span><h2>2. Constructing a CFG</h2><span class="topic-num">CFG · Construction</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>CFG banane ka ratta mat lagao, sochne ka tareeka seekho: pehle dekho string ka pattern kya hai (jaise a ke baad utne hi b), phir decide karo ki recursion kahan chahiye, aur ek base case zaroor rakho jahan recursion ruk jaye. Chhoti strings (ε, ab, aabb) par grammar test kar lo, zyadatar galtiyan yahin pakdi jaati hain.</p></div><div class="card">
+<p>Never memorize grammars — learn the <em>thinking process</em>. Every construction problem follows the same 7 steps.</p>
+<div class="roadmap">
+<span class="node">Understand language</span><span class="arrow">→</span>
+<span class="node">Identify pattern</span><span class="arrow">→</span>
+<span class="node">Decide recursion needed</span><span class="arrow">→</span>
+<span class="node">Create productions</span><span class="arrow">→</span>
+<span class="node">Test grammar</span><span class="arrow">→</span>
+<span class="node">Check valid strings</span><span class="arrow">→</span>
+<span class="node">Check invalid strings</span>
+</div>
+
+<h3>Easy Example 1 — Language of all strings over {a,b} of even length that end in <code>a</code>... (simplified: language of only a's, at least one)</h3>
+<div class="card">
+<p><strong>Language:</strong> L = {aⁿ | n ≥ 1} (one or more a's)</p>
+<p><strong>Step 1 (understand):</strong> Every string is just repeated 'a'. No branching pattern.</p>
+<p><strong>Step 2 (recursion):</strong> We need a rule that can add one 'a' and call itself, plus a rule to stop.</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb3')">Copy</button><pre id="cb3">S → aS | a</pre></div>
+<p><strong>Test:</strong> S ⇒ aS ⇒ aaS ⇒ aaa ✓ generates "aaa". S ⇒ a ✓ generates "a" (base case).</p>
+</div>
+
+<h3>Easy Example 2 — Strings over {0,1} starting with 0</h3>
+<div class="card">
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb4')">Copy</button><pre id="cb4">S → 0A
+A → 0A | 1A | ε</pre></div>
+<p>First symbol is forced to be 0 (fixed prefix), after that A can freely generate any combination of 0s and 1s (including none).</p>
+</div>
+
+<h3>Medium Example 1 — Equal number of a's and b's</h3>
+<div class="card">
+<p><strong>Language:</strong> L = { w ∈ {a,b}* | number of a's = number of b's }</p>
+<p><strong>Step 1:</strong> Every "extra" a must be balanced by a b somewhere, in any order.</p>
+<p><strong>Step 2:</strong> Classic pattern — pair every a with a b using two mirrored productions plus concatenation.</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb5')">Copy</button><pre id="cb5">S → aSb | bSa | SS | ε</pre></div>
+<p><strong>Why this works:</strong> <code>aSb</code> and <code>bSa</code> keep counts balanced locally, and <code>SS</code> lets us concatenate two balanced strings (e.g. "ab" + "ba" = "abba", still balanced).</p>
+</div>
+
+<h3>Medium Example 2 — Palindromes over {a,b}</h3>
+<div class="card">
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb6')">Copy</button><pre id="cb6">S → aSa | bSb | a | b | ε</pre></div>
+<p><strong>Why:</strong> A palindrome mirrors around its centre — whatever symbol you add on the left, the same symbol must appear on the right (<code>aSa</code>, <code>bSb</code>). The base cases <code>a</code>, <code>b</code>, <code>ε</code> handle odd-length-centre and empty string.</p>
+</div>
+
+<h3>Hard Example 1 — aⁿbⁿ (classic, but let's build it from first principles)</h3>
+<div class="card">
+<h3>Step 0 — Understand</h3>
+<p>Language: equal numbers of a's followed by equal numbers of b's, e.g. ab, aabb, aaabbb. Note: <em>order matters</em> — all a's must come first.</p>
+<h3>Step 1 — Pattern</h3>
+<p>Every time we add one 'a' at the front, we must add exactly one 'b' at the back, so the middle keeps shrinking symmetrically.</p>
+<h3>Step 2 — Recursion</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb7')">Copy</button><pre id="cb7">S → aSb | ε</pre></div>
+<h3>Step 3 — Test valid string "aabb"</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb8')">Copy</button><pre id="cb8">S ⇒ aSb ⇒ a(aSb)b ⇒ aa(ε)bb ⇒ aabb ✓</pre></div>
+<h3>Step 4 — Test invalid string "abab" is rejected</h3>
+<p>Because the grammar only ever produces a's before b's (one nested pair at a time), there is no derivation that produces "abab" — confirming the grammar does NOT overgenerate.</p>
+</div>
+
+<h3>Hard Example 2 — Balanced Parentheses</h3>
+<div class="card">
+<h3>Step 0 — Understand</h3>
+<p>Every "(" must have a matching ")", and at no point should ")" appear without an earlier unmatched "(".</p>
+<h3>Step 1 — Pattern</h3>
+<p>This is exactly the "nested + concatenated" structure: a balanced string is either empty, or two balanced strings joined, or one balanced string wrapped in a pair of brackets.</p>
+<h3>Step 2 — Productions</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb9')">Copy</button><pre id="cb9">S → (S) | SS | ε</pre></div>
+<h3>Step 3 — Test "(())()"</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb10')">Copy</button><pre id="cb10">S ⇒ SS ⇒ (S)S ⇒ ((S))S ⇒ (())S ⇒ (())(S) ⇒ (())()  ✓</pre></div>
+<p>We chose SS first (splitting into "(())" and "()"), then expanded each half separately.</p>
+</div>
+
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> 
+<ul style="margin:0;">
+<li>Forgetting the base/terminating case (ε or a plain terminal) → grammar never stops, or can never reach the empty case.</li>
+<li>Using only one recursive production when two symmetric ones are needed (e.g. only <code>aSb</code> but forgetting other orderings needed by the language).</li>
+<li>Not testing an invalid string — many students only check that valid strings CAN be derived, but forget to verify invalid strings CANNOT be.</li>
+</ul>
+</div>
+<div class="callout tip"><b>💡 Exam Trick:</b> Whenever you see "equal number of X and Y", think pairing productions (<code>aSb</code>-style) + a concatenation production (<code>SS</code>) if the two symbols can appear in *any* order.</div>
+</div></section>
+<section class="topic" id="derivations"><div class="topic-head"><span class="icon">🧬</span><h2>3. Derivations and Languages</h2><span class="topic-num">CFG · Derivations</span></div><div class="card">
+<h3>Key Terms</h3>
+<div class="table-wrap"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Derivation</td><td>A sequence of production applications starting from S and ending in a string</td></tr>
+<tr><td>Sentential form</td><td>Any string obtained during a derivation — may still contain non-terminals</td></tr>
+<tr><td>Sentence</td><td>A sentential form containing <em>only terminals</em> (a finished string)</td></tr>
+<tr><td>L(G)</td><td>The language generated by grammar G = the set of all sentences derivable from S</td></tr>
+</table></div>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Sentential form matlab "beech ka stage" jisme abhi bhi non-terminal ho sakta hai. Jab saare non-terminals khatam ho jaayein aur sirf terminals bachein, tab wo ek "sentence" ban jaata hai.</div>
+
+<div class="card">
+<h3>Worked Derivation</h3>
+<p>Grammar: <code>S → aSb | ab</code>. Derive "aaabbb":</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb11')">Copy</button><pre id="cb11">S ⇒ aSb          (chose S → aSb, because we need 3 a's, so we recurse)
+  ⇒ a(aSb)b       (again S → aSb, one more level of nesting needed)
+  ⇒ aa(ab)b b     (now used S → ab, since only 1 pair left ⇒ base case)
+  ⇒ aaabbb ✓</pre></div>
+<p>At each step we ask: "Kitne a's aur b's abhi bhi chahiye?" If more nesting needed → use <code>aSb</code>; if exactly one pair left → use <code>ab</code> (base case).</p>
+</div>
+</div></section>
+<section class="topic" id="lmd-rmd"><div class="topic-head"><span class="icon">↔️</span><h2>4. Leftmost and Rightmost Derivation</h2><span class="topic-num">CFG · Derivations</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Jab sentential form me ek se zyada non-terminal ho, to kaunsa pehle expand karein? LMD me hamesha sabse left wala, RMD me sabse right wala. Final string same aati hai, bas order alag hota hai. Yaad rakho: LR parsers RMD ko ulta chalate hain, isliye ye difference aage bahut kaam aayega.</p></div><div class="card">
+<p>When a sentential form has <em>more than one</em> non-terminal, we must choose which one to expand next. Two disciplined strategies:</p>
+<ul class="keypoints">
+<li><strong>Leftmost Derivation (LMD):</strong> always expand the leftmost non-terminal.</li>
+<li><strong>Rightmost Derivation (RMD):</strong> always expand the rightmost non-terminal.</li>
+</ul>
+
+<div class="card">
+<h3>Side-by-side worked example</h3>
+<p>Grammar: <code>E → E + E | E * E | id</code>. Derive <code>id + id * id</code>.</p>
+<div class="two-col">
+<div>
+<strong>Leftmost Derivation</strong>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb12')">Copy</button><pre id="cb12">E ⇒ E + E            (expand E→E+E)
+  ⇒ id + E            (leftmost E → id)
+  ⇒ id + E * E         (leftmost remaining E → E*E)
+  ⇒ id + id * E
+  ⇒ id + id * id</pre></div>
+</div>
+<div>
+<strong>Rightmost Derivation</strong>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb13')">Copy</button><pre id="cb13">E ⇒ E + E
+  ⇒ E + E * E          (rightmost E → E*E)
+  ⇒ E + E * id
+  ⇒ E + id * id
+  ⇒ id + id * id</pre></div>
+</div>
+</div>
+<p>Notice: both reach the SAME final string, but the <em>order</em> of non-terminal expansion differs. This matters hugely later for LR parsing (LR = rightmost derivation in reverse).</p>
+</div>
+<div class="callout tip"><b>💡 Exam Trick:</b> In an exam, underline the non-terminal you are about to replace at every step — examiners give marks per correct step, and a clearly marked "which NT expanded" avoids confusion between LMD and RMD.</div>
+</div></section>
+<section class="topic" id="parse-tree"><div class="topic-head"><span class="icon">🌳</span><h2>5. Parse Tree</h2><span class="topic-num">CFG · Structure</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Parse tree derivation ki tasveer hai. Root = start symbol, andar ke nodes = non-terminals jo expand hue, aur leaves = terminals. Leaves ko left se right padhne par original string wapas milti hai (yield). Agar yield match nahi hui, to kisi step me galat production lagi hai.</p></div><div class="diagram-wrap"><svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg"><defs><marker id="b1" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" style="fill:var(--accent-2)"/></marker></defs><circle class="nt" cx="300" cy="30" r="19"/><text x="300" y="34" text-anchor="middle">E</text><line class="edge" x1="300" y1="49" x2="150" y2="71"/><line class="edge" x1="300" y1="49" x2="300" y2="71"/><line class="edge" x1="300" y1="49" x2="450" y2="71"/><circle class="nt" cx="150" cy="90" r="19"/><text x="150" y="94" text-anchor="middle">E</text><circle class="leaf" cx="300" cy="90" r="19"/><text x="300" y="94" text-anchor="middle">+</text><circle class="nt" cx="450" cy="90" r="19"/><text x="450" y="94" text-anchor="middle">E</text><line class="edge" x1="150" y1="109" x2="150" y2="131"/><circle class="leaf" cx="150" cy="150" r="19"/><text x="150" y="154" text-anchor="middle">id</text><line class="edge" x1="450" y1="109" x2="380" y2="131"/><line class="edge" x1="450" y1="109" x2="450" y2="131"/><line class="edge" x1="450" y1="109" x2="520" y2="131"/><circle class="nt" cx="380" cy="150" r="19"/><text x="380" y="154" text-anchor="middle">E</text><circle class="leaf" cx="450" cy="150" r="19"/><text x="450" y="154" text-anchor="middle">*</text><circle class="nt" cx="520" cy="150" r="19"/><text x="520" y="154" text-anchor="middle">E</text><line class="edge" x1="380" y1="169" x2="380" y2="191"/><circle class="leaf" cx="380" cy="210" r="19"/><text x="380" y="214" text-anchor="middle">id</text><line class="edge" x1="520" y1="169" x2="520" y2="191"/><circle class="leaf" cx="520" cy="210" r="19"/><text x="520" y="214" text-anchor="middle">id</text><text x="560" y="40" class="t-s">Yield (leaves left→right):</text><text x="560" y="58" class="t-s t-b">id + id * id</text></svg></div><div class="svgcap">Figure: E → E+E | E*E | id ke liye id + id * id ka parse tree (green = terminals).</div><div class="card">
+<p>A parse tree is the <em>visual/graphical</em> form of a derivation. Every derivation corresponds to exactly one parse tree (regardless of whether it's LMD or RMD — an unambiguous grammar gives the SAME tree either way).</p>
+<div class="table-wrap"><table>
+<tr><th>Part</th><th>Meaning</th></tr>
+<tr><td>Root</td><td>The start symbol S</td></tr>
+<tr><td>Internal node</td><td>A non-terminal that was expanded</td></tr>
+<tr><td>Leaf node</td><td>A terminal, or ε</td></tr>
+<tr><td>Yield / Frontier</td><td>Reading all the leaves left-to-right gives back the derived string</td></tr>
+</table></div>
+
+<div class="card">
+<h3>Hard Example — Parse tree for id + id * id</h3>
+<p><strong>Grammar:</strong> <code>E → E + E | E * E | id</code></p>
+<p><strong>Step 1 — Derivation (leftmost, choosing + first):</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb14')">Copy</button><pre id="cb14">E ⇒ E + E ⇒ id + E ⇒ id + E * E ⇒ id + id * E ⇒ id + id * id</pre></div>
+<p><strong>Step 2 — Build tree top-down, one production at a time:</strong></p>
+<div class="diagram">          E
+        / | \
+       E  +  E
+       |    / | \
+      id   E  *  E
+           |     |
+          id    id</div>
+<p><strong>Step 3 — Verify yield:</strong> reading leaves left to right: id, +, id, *, id → "id + id * id" ✓ matches original string.</p>
+<p><strong>Step 4 — Explain every branch:</strong> the root E splits into (E, +, E) because we chose production E→E+E first. The left child E becomes a leaf "id" (base case). The right child E splits again into (E,*,E) since it still needs the multiplication — giving the second and third id's.</p>
+</div>
+<div class="callout hard"><b>📝 Exam Trick:</b> Always verify your parse tree by reading the leaves left-to-right (the "yield") — if it doesn't reconstruct the original string exactly, a production was applied wrong.</div>
+</div></section>
+<section class="topic" id="ambiguous"><div class="topic-head"><span class="icon">🔀</span><h2>6. Ambiguous Grammar</h2><span class="topic-num">CFG · Ambiguity</span></div><div class="card">
+<h3>Definition</h3>
+<p>A grammar is <strong>ambiguous</strong> if there exists at least one string in the language that has <strong>more than one parse tree</strong> (equivalently, more than one leftmost derivation, or more than one rightmost derivation).</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Agar ek hi string ko do alag tareekon se "banaya" ja sakta hai (do different trees), to grammar ambiguous hai. Iska matlab hai ki string ka structure/meaning clear nahi hai.</div>
+
+<div class="card">
+<h3>Hard Example 1 — Classic expression grammar</h3>
+<p>Grammar: <code>E → E + E | E * E | id</code>. String: <code>id + id * id</code>.</p>
+<div class="two-col">
+<div>
+<strong>Parse Tree 1 (+ done last, i.e. * binds tighter at top)</strong>
+<div class="diagram">      E
+    / | \
+   E  +  E
+   |    / | \
+  id   E  *  E
+       |     |
+      id    id</div>
+<p>Meaning: id + (id * id) — multiplication grouped first.</p>
+</div>
+<div>
+<strong>Parse Tree 2 (* done last)</strong>
+<div class="diagram">        E
+      / | \
+     E  *  E
+    /|\    |
+   E + E   id
+   |   |
+  id  id</div>
+<p>Meaning: (id + id) * id — addition grouped first.</p>
+</div>
+</div>
+<p><strong>Why this is a problem:</strong> the two trees give genuinely different arithmetic meanings for the same string, so a compiler cannot know which one the programmer intended — ambiguity must be removed before code generation.</p>
+</div>
+
+<div class="card">
+<h3>Hard Example 2 — if-else "dangling else" ambiguity</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb15')">Copy</button><pre id="cb15">stmt → if expr then stmt
+     | if expr then stmt else stmt
+     | other</pre></div>
+<p>For the string <code>if E1 then if E2 then S1 else S2</code>, the <code>else</code> can attach to either the inner or the outer <code>if</code> — giving two different parse trees. This is the famous <strong>dangling-else</strong> problem.</p>
+</div>
+
+<h3>How ambiguity is removed</h3>
+<ul class="keypoints">
+<li><strong>Precedence & associativity rules</strong> for expression grammars (Section 32/35) — e.g. force <code>*</code> to bind tighter than <code>+</code>, and force left-associativity, by rewriting the grammar into layers:</li>
+</ul>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb16')">Copy</button><pre id="cb16">E → E + T | T
+T → T * F | F
+F → id</pre></div>
+<p>This layered grammar generates the exact same language, but now only ONE parse tree exists per string, because lower-precedence operators (+) can only appear "outside" higher-precedence ones (*).</p>
+<ul class="keypoints"><li>For dangling-else: the standard fix is "match else with the nearest unmatched then" — encoded by distinguishing matched/unmatched statements in the grammar.</li></ul>
+</div></section>
+<section class="topic" id="parsing-intro"><div class="topic-head"><span class="icon">🔭</span><h2>7. Introduction to Parsing</h2><span class="topic-num">Parsing · Foundations</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Parsing ka kaam: lexer se aaye tokens check karna ki wo grammar ke hisaab se sahi order me hain ya nahi, aur unka structure (tree) banana. Jaise teacher sentence check karta hai ki subject-verb-object sahi jagah par hain ya nahi. Parser do tarah ke hote hain: top-down aur bottom-up.</p></div><div class="diagram-wrap"><svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a0" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" style="fill:var(--accent-2)"/></marker></defs><rect class="box" x="10" y="20" width="100" height="50" rx="6"/><text x="60" y="49" text-anchor="middle" class="t-b">Source code</text><line class="arr" x1="112" y1="45" x2="138" y2="45" marker-end="url(#ar)"/><rect class="boxa" x="140" y="20" width="100" height="50" rx="6"/><text x="190" y="42" text-anchor="middle" class="t-b">Lexer</text><text x="190" y="59" text-anchor="middle" class="t-s">Lexical</text><line class="arr" x1="242" y1="45" x2="268" y2="45" marker-end="url(#ar)"/><rect class="box" x="270" y="20" width="100" height="50" rx="6"/><text x="320" y="49" text-anchor="middle" class="t-b">Tokens</text><line class="arr" x1="372" y1="45" x2="398" y2="45" marker-end="url(#ar)"/><rect class="boxb" x="400" y="20" width="110" height="50" rx="6"/><text x="455" y="42" text-anchor="middle" class="t-b">PARSER</text><text x="455" y="59" text-anchor="middle" class="t-s">Syntax analysis</text><line class="arr" x1="512" y1="45" x2="538" y2="45" marker-end="url(#ar)"/><rect class="boxa" x="540" y="20" width="100" height="50" rx="6"/><text x="590" y="49" text-anchor="middle" class="t-b">Parse tree</text><line class="arr" x1="642" y1="45" x2="668" y2="45" marker-end="url(#ar)"/><rect class="boxc" x="670" y="20" width="85" height="50" rx="6"/><text x="712" y="49" text-anchor="middle" class="t-b">Semantic</text><text x="380" y="105" text-anchor="middle" class="t-s">Top-down: S → string (root se leaves)   |   Bottom-up: string → S (leaves se root)</text><line class="arr" x1="250" y1="120" x2="520" y2="120" marker-end="url(#ar)"/><line class="arr" x1="520" y1="140" x2="250" y2="140" marker-end="url(#ar)"/></svg></div><div class="svgcap">Figure: Parser compiler pipeline me lexer ke baad aata hai.</div><div class="card">
+<p><strong>Parsing</strong> is the process of checking whether a sequence of tokens follows the rules of a grammar, and — if it does — building a structure (parse tree / syntax tree) representing that sequence.</p>
+<div class="roadmap">
+<span class="node">Source Code</span><span class="arrow">→</span>
+<span class="node">Lexical Analyzer</span><span class="arrow">→</span>
+<span class="node">Tokens</span><span class="arrow">→</span>
+<span class="node">Parser</span><span class="arrow">→</span>
+<span class="node">Parse Tree / Syntax Tree</span>
+</div>
+<p>Why is parsing needed? Tokens alone don't tell you the <em>structure</em> — parsing recovers that structure (which operators group with which operands, which statements nest inside which blocks) so later compiler phases (semantic analysis, code generation) can work correctly.</p>
+</div></section>
+<section class="topic" id="topdown"><div class="topic-head"><span class="icon">⬇️</span><h2>8. Top-Down Parsing</h2><span class="topic-num">Parsing · Top-Down</span></div><div class="card">
+<p><strong>Top-down</strong> parsing starts at the <em>start symbol</em> (the root) and tries to derive the input string by expanding productions — i.e. it builds the parse tree from root to leaves, matching input left-to-right.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Top-down parsing mein hum Start symbol se shuru karte hain aur productions apply karte hue input string tak "neeche" (leaves tak) pahunchne ki koshish karte hain.</div>
+<h3>Main top-down techniques</h3>
+<ul class="keypoints">
+<li><strong>Recursive Descent Parsing</strong> — one function per non-terminal (Section 17)</li>
+<li><strong>Predictive Parsing</strong> — table-driven, no backtracking, uses lookahead (Section 18)</li>
+<li><strong>LL Parsing</strong> — the formal family predictive parsing belongs to</li>
+</ul>
+</div></section>
+<section class="topic" id="ll-grammars"><div class="topic-head"><span class="icon">📜</span><h2>9. LL Grammars</h2><span class="topic-num">Parsing · Top-Down</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>LL(1) grammar wo hai jisme parser sirf ek token aage dekhkar (lookahead) bina backtracking ke sahi production chun leta hai. Pehla L = input left-to-right padhna, doosra L = leftmost derivation, 1 = ek lookahead token. Ambiguous, left-recursive ya common-prefix wali grammar LL(1) nahi hoti.</p></div><div class="card">
+<p><strong>LL(1)</strong> is read as:</p>
+<ul class="keypoints">
+<li><strong>First L</strong> — input is scanned <strong>L</strong>eft to right</li>
+<li><strong>Second L</strong> — produces a <strong>L</strong>eftmost derivation</li>
+<li><strong>(1)</strong> — decision made using only <strong>1</strong> lookahead token</li>
+</ul>
+<p>An LL grammar lets a parser decide, by looking at just the next input symbol, exactly which production to apply — with zero backtracking. For this to work, the grammar must NOT be left-recursive and must NOT have common prefixes across alternatives of the same non-terminal (handled by left-factoring).</p>
+<div class="callout tip"><b>💡 Conditions required for LL(1):</b> 
+<ol style="margin:0;">
+<li>No left recursion</li>
+<li>No common left factors (left-factored already)</li>
+<li>For every non-terminal, FIRST sets of its alternative productions must not overlap (unless via FOLLOW rule, explained in Section 18)</li>
+</ol>
+</div>
+</div></section>
+<section class="topic" id="left-recursion"><div class="topic-head"><span class="icon">♻️</span><h2>10. Left Recursion</h2><span class="topic-num">Parsing · Grammar Transformation</span></div><div class="card">
+<h3>What is left recursion?</h3>
+<p>A production is left-recursive if a non-terminal calls itself as the very FIRST symbol on the right-hand side:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb17')">Copy</button><pre id="cb17">E → E + T | T</pre></div>
+<p><strong>Why it's a problem:</strong> a recursive-descent function for E would call itself immediately, before consuming any input — leading to infinite recursion (infinite loop) with no base case ever reached.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Left recursion mein production khud apne aap ko sabse pehle call karta hai (jaise E→E+T), isliye recursive descent function bina koi input consume kiye baar-baar khud ko hi call karta rahega — result: infinite loop, kabhi rukega nahi.</div>
+
+<div class="card">
+<h3>Removing left recursion — general rule</h3>
+<p>For <code>A → Aα | β</code> (β does not start with A), rewrite as:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb18')">Copy</button><pre id="cb18">A  → β A'
+A' → α A' | ε</pre></div>
+<p><strong>Applied to E → E + T | T:</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb19')">Copy</button><pre id="cb19">E  → T E'
+E' → + T E' | ε</pre></div>
+<p><strong>What changed?</strong> We pulled out the non-recursive alternative (T) to start, and pushed the recursive part (+ T) into a new helper non-terminal E'.</p>
+<p><strong>Why introduce E'?</strong> E' represents "zero or more repetitions of + T" — it lets the grammar keep generating T's without ever having E call itself first.</p>
+<p><strong>Why is ε required?</strong> ε is the "stop" case — it lets E' terminate once there are no more "+T" repetitions left.</p>
+<p><strong>Same language?</strong> Yes — both grammars generate exactly strings of the form <code>T (+ T)*</code>, just structured differently (right-recursive instead of left-recursive).</p>
+</div>
+
+<div class="card">
+<h3>Hard Problem 1 — Remove left recursion</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb20')">Copy</button><pre id="cb20">E → E + T | E - T | T
+T → T * F | T / F | F
+F → ( E ) | id</pre></div>
+<p><strong>For E</strong> (α₁ = + T, α₂ = - T, β = T):</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb21')">Copy</button><pre id="cb21">E  → T E'
+E' → + T E' | - T E' | ε</pre></div>
+<p><strong>For T</strong> (same pattern, α₁ = * F, α₂ = / F, β = F):</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb22')">Copy</button><pre id="cb22">T  → F T'
+T' → * F T' | / F T' | ε</pre></div>
+<p><strong>F</strong> has no left recursion, so it is unchanged: <code>F → ( E ) | id</code></p>
+<p><strong>Final grammar:</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb23')">Copy</button><pre id="cb23">E  → T E'
+E' → + T E' | - T E' | ε
+T  → F T'
+T' → * F T' | / F T' | ε
+F  → ( E ) | id</pre></div>
+</div>
+
+<div class="card">
+<h3>Hard Problem 2 — Indirect left recursion</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb24')">Copy</button><pre id="cb24">S → A a | b
+A → S c | d</pre></div>
+<p><strong>Step 1 — this is NOT directly left-recursive (S doesn't start with S)</strong>, but substituting A into S reveals indirect recursion: S → A a → (S c) a = S c a — S indirectly calls itself first!</p>
+<p><strong>Step 2 — Substitute A's production into S</strong> wherever A appears at the start of a production:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb25')">Copy</button><pre id="cb25">S → S c a | d a | b</pre></div>
+<p>(replaced <code>A a</code> using both alternatives of A: <code>S c</code> gives <code>S c a</code>; <code>d</code> gives <code>d a</code>)</p>
+<p><strong>Step 3 — Now apply the standard direct-left-recursion removal</strong> (β alternatives = da, b; α = c a):</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb26')">Copy</button><pre id="cb26">S  → d a S' | b S'
+S' → c a S' | ε</pre></div>
+<p>A is left unchanged since it no longer participates in the recursive cycle at the top: <code>A → S c | d</code> (still valid, referencing the new S).</p>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> Forgetting indirect left recursion (recursion that appears only after substituting one non-terminal into another) — always check 2-3 levels of substitution before declaring a grammar recursion-free.</div>
+</div></section>
+<section class="topic" id="left-factoring"><div class="topic-head"><span class="icon">✂️</span><h2>11. Left Factoring</h2><span class="topic-num">Parsing · Grammar Transformation</span></div><div class="card">
+<h3>What is left factoring?</h3>
+<p>When two or more productions of the same non-terminal start with the same prefix, a predictive (LL) parser cannot decide which one to pick just by looking at the next symbol — it needs to look further ahead. Left factoring removes this by <em>factoring out</em> the common prefix.</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb27')">Copy</button><pre id="cb27">A → α β₁ | α β₂</pre></div>
+<p>becomes:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb28')">Copy</button><pre id="cb28">A  → α A'
+A' → β₁ | β₂</pre></div>
+<p><strong>Why:</strong> now the parser can commit to production <code>A → α A'</code> as soon as it sees α (unambiguous), and defer the β₁ vs β₂ decision to A', by which point more input has been seen.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Jab do productions same prefix α se shuru hoti hain, parser confuse ho jaata hai ki kaunsi choose kare sirf ek symbol dekh kar. Isliye common prefix ko alag nikaal kar A' mein daal dete hain, taaki decision baad mein li ja sake jab zyada input dikh chuka ho.</div>
+
+<div class="card">
+<h3>Hard Example 1</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb29')">Copy</button><pre id="cb29">stmt → if expr then stmt else stmt
+     | if expr then stmt</pre></div>
+<p><strong>Common prefix:</strong> <code>if expr then stmt</code></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb30')">Copy</button><pre id="cb30">stmt  → if expr then stmt stmt'
+stmt' → else stmt | ε</pre></div>
+</div>
+
+<div class="card">
+<h3>Hard Example 2 — nested common prefixes</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb31')">Copy</button><pre id="cb31">A → a b c | a b d | a e</pre></div>
+<p><strong>Step 1</strong> — outer common prefix is just <code>a</code>:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb32')">Copy</button><pre id="cb32">A → a A'
+A' → b c | b d | e</pre></div>
+<p><strong>Step 2</strong> — A' itself now has a common prefix <code>b</code> between its first two alternatives, so factor again:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb33')">Copy</button><pre id="cb33">A'  → b A'' | e
+A'' → c | d</pre></div>
+<p><strong>Final grammar:</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb34')">Copy</button><pre id="cb34">A   → a A'
+A'  → b A'' | e
+A'' → c | d</pre></div>
+</div>
+<div class="callout tip"><b>💡 Exam Trick:</b> Always re-check the resulting grammar for a SECOND round of left factoring (like Hard Example 2) — examiners love testing whether you factor only once and stop too early.</div>
+</div></section>
+<section class="topic" id="first"><div class="topic-head"><span class="icon">🥇</span><h2>12. FIRST</h2><span class="topic-num">Parsing · FIRST/FOLLOW</span></div><div class="card">
+<h3>Definition</h3>
+<p><code>FIRST(X)</code> = the set of all terminals that can appear as the <em>first symbol</em> of some string derived from X. If X can derive ε, then ε ∈ FIRST(X) too.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> FIRST(X) matlab — jab X se koi bhi string derive karo, to us string ka sabse pehla (starting) terminal kya-kya ho sakta hai. Agar X khud ε bhi bana sakta hai, to ε bhi FIRST(X) mein shaamil hoga.</div>
+<h3>Rules</h3>
+<ol>
+<li>If X is a terminal, FIRST(X) = {X}.</li>
+<li>If X → ε is a production, add ε to FIRST(X).</li>
+<li>If X → Y₁Y₂...Yₖ, add FIRST(Y₁) − {ε} to FIRST(X). If ε ∈ FIRST(Y₁), also look at Y₂, and so on. If ALL Y₁...Yₖ can derive ε, add ε to FIRST(X) too.</li>
+</ol>
+
+<div class="card">
+<h3>Easy Example</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb35')">Copy</button><pre id="cb35">A → a | ε</pre></div>
+<p>FIRST(A) = {a, ε} — directly from the two productions.</p>
+</div>
+
+<div class="card">
+<h3>Medium Example</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb36')">Copy</button><pre id="cb36">S → A B
+A → a | ε
+B → b</pre></div>
+<p>FIRST(A) = {a, ε}. Since A can derive ε, we look past A into B: FIRST(B) = {b}. So FIRST(S) = {a, b} (no ε, since B cannot derive ε).</p>
+</div>
+
+<div class="card">
+<h3>Hard Example — full expression grammar</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb37')">Copy</button><pre id="cb37">E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</pre></div>
+<p><strong>Chalo isko ek teacher ki tarah, ekdum shuru se samajhte hain.</strong> Jab bhi kisi grammar mein FIRST nikalna ho jisme bahut saare non-terminals ek dusre pe depend kar rahe hon, to hamesha us non-terminal se shuru karo jiska koi bhi aur non-terminal pe depend NAHI hai — yahan wo <code>F</code> hai, kyunki F ki productions seedha terminal se shuru hoti hain. Iske baad hum upar ki taraf badhenge: T', phir T, phir E', phir E — is order mein isliye kyunki har agla non-terminal apne se pehle wale ko use kar raha hai.</p>
+<p><strong>Step 1 — FIRST(F) nikaalte hain:</strong> Dekho, F ki do productions hain — <code>F → ( E )</code> aur <code>F → id</code>. Dono hi seedha ek terminal se shuru ho rahi hain: pehli '(' se, doosri 'id' se. Jab production seedha terminal se shuru hoti hai, to wo terminal seedha FIRST mein chala jaata hai — koi aage dekhne ki zaroorat nahi. Isliye <code>FIRST(F) = { (, id }</code>. Bas itna simple hai.</p>
+<p><strong>Step 2 — FIRST(T') nikaalte hain:</strong> T' ki productions hain <code>T' → * F T'</code> aur <code>T' → ε</code>. Pehli production '*' terminal se shuru ho rahi hai, isliye '*' seedha add ho jaata hai. Doosri production khud hi ε hai, isliye ε bhi FIRST mein daal do. Result: <code>FIRST(T') = { *, ε }</code>. Yaad rakho — jab bhi ek production sirf <code>ε</code> hoti hai, to ε seedha FIRST mein chala jaata hai, koi calculation nahi chahiye.</p>
+<p><strong>Step 3 — FIRST(T) nikaalte hain (yahan thoda dhyan dena hai):</strong> T ki sirf ek production hai — <code>T → F T'</code>. Ab yahan rule ye hai: pehle FIRST(F) dekho, kyunki T ki production F se shuru ho rahi hai. Humne Step 1 mein nikaala <code>FIRST(F) = {(, id}</code>, aur ye dono terminal hain, ε nahi hai inmein. Ab sawaal ye hai — kya hume T' ka FIRST bhi dekhna padega? Iska jawaab hai NAHI, kyunki F khud ε nahi bana sakta (F ki koi bhi production ε nahi hai) — isliye jaise hi F apna FIRST de deta hai, hum wahi le lete hain aur aage T' mein jhaankte hi nahi. Isliye <code>FIRST(T) = { (, id }</code> — bilkul FIRST(F) jaisa hi.</p>
+<p><strong>Step 4 — FIRST(E') nikaalte hain:</strong> Bilkul Step 2 jaisa hi pattern — <code>E' → + T E'</code> mein '+' terminal se shuru ho rahi hai, isliye '+' add karo. Aur <code>E' → ε</code> se ε add karo. Result: <code>FIRST(E') = { +, ε }</code>.</p>
+<p><strong>Step 5 — FIRST(E) nikaalte hain (last wala, sabse important):</strong> E ki sirf ek production hai — <code>E → T E'</code>. Bilkul Step 3 jaisa logic lagayenge — pehle FIRST(T) dekho. Humein Step 3 mein mila <code>FIRST(T) = {(, id}</code>, aur T khud ε NAHI bana sakta (T ki koi production ε nahi). Isliye bas FIRST(T) hi le lo, E' ke andar jhaankne ki zaroorat nahi. Result: <code>FIRST(E) = { (, id }</code>.</p>
+<p><strong>Poori calculation ka nichod (summary):</strong> Jab bhi <code>A → BC</code> type ki production ho, to pehle B ka FIRST dekho. Agar B khud kabhi ε nahi ban sakta, to bas FIRST(B) hi FIRST(A) mein chala jaata hai — C ko dekhne ki zaroorat hi nahi padti. Yahi wajah hai ki humne T' aur E' ke andar jhaanka hi nahi jab T aur E nikale.</p>
+<p><strong>Final Answer:</strong></p>
+<div class="table-wrap"><table><tr><th>Symbol</th><th>FIRST</th></tr>
+<tr><td>E</td><td>{ ( , id }</td></tr>
+<tr><td>E'</td><td>{ + , ε }</td></tr>
+<tr><td>T</td><td>{ ( , id }</td></tr>
+<tr><td>T'</td><td>{ * , ε }</td></tr>
+<tr><td>F</td><td>{ ( , id }</td></tr>
+</table></div>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> 
+<ul style="margin:0;">
+<li>Forgetting to "look past" a non-terminal that can derive ε (Rule 3) — stopping at the first symbol always, even when it's nullable.</li>
+<li>Adding ε to FIRST(X) even when NOT every symbol on the RHS can derive ε.</li>
+<li>Confusing FIRST of a non-terminal with FIRST of a whole production string — always compute FIRST of the full RHS when building FIRST/FOLLOW or LL(1) tables.</li>
+</ul>
+</div>
+</div></section>
+<section class="topic" id="follow"><div class="topic-head"><span class="icon">🔜</span><h2>13. FOLLOW</h2><span class="topic-num">Parsing · FIRST/FOLLOW</span></div><div class="card">
+<h3>Definition</h3>
+<p><code>FOLLOW(A)</code> = the set of all terminals that can appear <em>immediately after</em> A in some sentential form derivable from the start symbol. If A can be the very last symbol in a derivation, <code>$</code> (end-of-input marker) is included in FOLLOW(A).</p>
+<h3>Rules</h3>
+<ol>
+<li>FOLLOW(S) always contains <code>$</code> (S is the start symbol).</li>
+<li>If A → α B β exists, everything in FIRST(β) except ε goes into FOLLOW(B).</li>
+<li>If A → α B (B is the last symbol), OR A → α B β where β can derive ε, then everything in FOLLOW(A) goes into FOLLOW(B) too (propagation).</li>
+</ol>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> FOLLOW(A) matlab — A ke turant baad kaunse terminals aa sakte hain? Agar A sabse aakhri symbol ban sakta hai poori derivation mein, to '$' bhi FOLLOW mein aayega.</div>
+
+<div class="card">
+<h3>Hard Example — same expression grammar</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb38')">Copy</button><pre id="cb38">E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</pre></div>
+<p><strong>Ab isko bilkul teacher wale andaaz mein, step-by-step samajhte hain.</strong> FOLLOW nikalne ka golden rule ye hai: "Is non-terminal ke turant baad grammar mein kya-kya likha ja sakta hai?" Chalo E se shuru karte hain.</p>
+<p><strong>Step 1 — FOLLOW(E):</strong> Sabse pehle, E hamara START symbol hai — isliye rule 1 ke according seedha <code>$</code> daal do FOLLOW(E) mein (kyunki E poori derivation ka aakhri symbol ban sakta hai, jiske baad input khatam ho jaata hai). Ab dekho grammar mein E kahan-kahan use ho raha hai kisi doosri production ke andar — <code>F → ( E )</code> mein E ke turant baad ')' likha hai. Isliye ')' bhi FOLLOW(E) mein daal do. Kahin aur E kisi production mein beech mein nahi aata, isliye bas itna hi milega: <code>FOLLOW(E) = { $, ) }</code></p>
+<p><strong>Step 2 — FOLLOW(E'):</strong> Ab E' ko dekhte hain — ye kahan-kahan use hota hai? Do jagah: <code>E → T E'</code> aur <code>E' → + T E'</code>. Dono jagah E' production ke bilkul AAKHRI mein hai — uske baad kuch bhi nahi likha. Jab koi non-terminal kisi production mein sabse last position par ho, to rule 3 kehta hai: "us production ke LHS ka poora FOLLOW hi is non-terminal ko bhi mil jaayega" (propagation). Yahan LHS hai E (pehli production mein) aur E' khud (doosri mein) — dono ka LHS ka FOLLOW same hi hai jo humne E ka nikala. Isliye seedha copy kar do: <code>FOLLOW(E') = FOLLOW(E) = { $, ) }</code></p>
+<p><strong>Step 3 — FOLLOW(T):</strong> T sirf ek jagah use hota hai jaha uske baad kuch aata hai — <code>E → T E'</code> mein T ke turant baad E' hai. To rule 2 ke according, FIRST(E') ka non-ε part FOLLOW(T) mein jaayega. Humein pata hai FIRST(E') = {+, ε}, isliye '+' add karo. Ab yahan dhyan dene wali baat: chunki E' khud ε bhi ban sakta hai (nullable hai), iska matlab hai E' "gayab" bhi ho sakta hai — is case mein jo bhi T ke baad E' ki jagah aana chahiye tha, wahi FOLLOW(E) ban jaayega. Isliye FOLLOW(E) ko bhi FOLLOW(T) mein propagate karna padega. Result: T bhi <code>E' → + T E'</code> mein aata hai (usi tarah ka pattern, same '+' aur same propagation). Final: <code>FOLLOW(T) = { +, $, ) }</code></p>
+<p><strong>Step 4 — FOLLOW(T'):</strong> Bilkul Step 2 jaisa hi — T' hamesha apni productions <code>T → F T'</code> aur <code>T' → * F T'</code> mein sabse LAST position par hai, isliye poora FOLLOW(T) hi copy ho jaayega: <code>FOLLOW(T') = FOLLOW(T) = { +, $, ) }</code></p>
+<p><strong>Step 5 — FOLLOW(F):</strong> Bilkul Step 3 jaisa logic — F ke turant baad T' aata hai (<code>T → F T'</code> mein). FIRST(T') = {*, ε} hai, isliye '*' add karo. Chunki T' nullable hai (ε ban sakta hai), FOLLOW(T) ko bhi propagate karna padega FOLLOW(F) mein. Isi tarah <code>T' → * F T'</code> mein bhi F ke baad T' hai, same contribution milegi. Final: <code>FOLLOW(F) = { *, +, $, ) }</code></p>
+<p><strong>Yaad rakhne wali baat:</strong> Jab bhi koi non-terminal kisi production mein LAST position par ho, ya jiske baad sab kuch nullable ho, tab hi LHS ka poora FOLLOW propagate hota hai. Agar beech mein ek non-nullable terminal ya non-terminal aa jaaye, to wahi FOLLOW ban jaata hai aur propagation ROK jaata hai — aage nahi jaata.</p>
+<div class="table-wrap"><table><tr><th>Non-terminal</th><th>FOLLOW</th></tr>
+<tr><td>E</td><td>{ $, ) }</td></tr>
+<tr><td>E'</td><td>{ $, ) }</td></tr>
+<tr><td>T</td><td>{ +, $, ) }</td></tr>
+<tr><td>T'</td><td>{ +, $, ) }</td></tr>
+<tr><td>F</td><td>{ *, +, $, ) }</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h3>Hard Example 2 — grammar with nested nullable chains</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb39')">Copy</button><pre id="cb39">S → A B C
+A → a | ε
+B → b | ε
+C → c</pre></div>
+<p><strong>Chalo isko bhi teacher wale andaaz mein samjhte hain — yahan trick hai "nullable symbols ki chain".</strong></p>
+<p><strong>FOLLOW(A) nikalते hain:</strong> Production hai <code>S → A B C</code>, aur A ke turant baad B hai. Pehla kaam: FIRST(B) dekho — wo hai {b, ε}. Non-ε part 'b' turant FOLLOW(A) mein daal do. Ab yahan RUKO mat — chunki ε bhi FIRST(B) mein hai, iska matlab B "ghayab" bhi ho sakta hai, aur agar B ghayab ho jaaye to A ke turant baad jo agla symbol aayega wo C hoga! Isliye humein B ko "cross" karke C tak dekhna padega. FIRST(C) = {c} hai (koi ε nahi), isliye 'c' bhi add karo. Ab chunki C khud kabhi ε nahi ban sakta, hum yahin ruk jaate hain — aage FOLLOW(S) tak propagate NAHI karte, kyunki C ek "non-nullable wall" ki tarah beech mein khada hai jo aage ka rasta rok deta hai. Final: <code>FOLLOW(A) = { b, c }</code></p>
+<p><strong>FOLLOW(B) nikalते hain:</strong> B ke turant baad C hai. FIRST(C) = {c}, koi ε nahi hai isme. Isliye bas 'c' add karo aur ruk jao — chunki C nullable nahi hai, propagation yahin khatam. <code>FOLLOW(B) = { c }</code></p>
+<p><strong>FOLLOW(C) nikalते hain:</strong> C production <code>S → A B C</code> mein sabse LAST position par hai. Chunki C last hai, rule 3 lagega: poora FOLLOW(S) hi FOLLOW(C) mein propagate ho jaayega. FOLLOW(S) = {$} hai (start symbol), isliye <code>FOLLOW(C) = { $ }</code>.</p>
+<p><strong>Is example ka sabse bada lesson:</strong> Jab bhi ek se zyada consecutive non-terminal nullable hon (yahan A aur B dono nullable the), to humein har ek ko "cross" karte hue aage badhte jaana hai jab tak koi non-nullable symbol na mil jaaye — ek bhi step skip mat karo, warna FOLLOW incomplete reh jaayega.</p>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> Stopping the "look past" chain too early when multiple consecutive symbols are nullable — you must keep moving right through EVERY nullable symbol until you hit a non-nullable one or reach the end of the production.</div>
+</div></section>
+<section class="topic" id="first-follow-combined"><div class="topic-head"><span class="icon">🧮</span><h2>14. FIRST + FOLLOW Combined Problem</h2><span class="topic-num">Parsing · FIRST/FOLLOW</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Is problem me FIRST aur FOLLOW dono saath nikalte hain, kyunki LL(1) table dono se banta hai. Order yaad rakho: pehle sabhi FIRST, phir FOLLOW (start symbol me $ daalna mat bhoolo). Nullable (ε) non-terminals par sabse zyada galtiyan hoti hain, isliye har step likhkar chalo.</p></div><div class="card">
+<div class="card">
+<h3>Step 0 — Understand the question</h3>
+<p>Grammar:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb40')">Copy</button><pre id="cb40">S → A a A b | B b B a
+A → ε
+B → ε</pre></div>
+<p>We must compute FIRST and FOLLOW for all non-terminals. Both A and B are ε-only non-terminals ("nullable"), so this tests whether you correctly chain past multiple nullable symbols.</p>
+<h3>Step 1 — FIRST</h3>
+<p>FIRST(A) = {ε}, FIRST(B) = {ε} (only production is ε).</p>
+<p>FIRST(S): first alternative <code>A a A b</code> — A is nullable so look past it → 'a' is a terminal, add it, and STOP (a is not nullable, so we don't look further). Second alternative <code>B b B a</code> — similarly add 'b'. <code>FIRST(S) = { a, b }</code></p>
+<h3>Step 2 — FOLLOW</h3>
+<p>FOLLOW(S) = {$} (start symbol).</p>
+<p><strong>FOLLOW(A)</strong> — A appears twice in <code>S → A a A b</code>:
+<br>• First A is followed by 'a' (terminal, non-nullable) → add 'a', stop.
+<br>• Second A is followed by 'b' (terminal) → add 'b', stop.
+<br><code>FOLLOW(A) = { a, b }</code></p>
+<p><strong>FOLLOW(B)</strong> — similarly from <code>S → B b B a</code>: first B followed by 'b' → add 'b'; second B followed by 'a' → add 'a'. <code>FOLLOW(B) = { a, b }</code></p>
+<h3>Step 3 — Verify dependencies</h3>
+<p>Notice FOLLOW(A) needed nothing from FOLLOW(S) here, because every occurrence of A/B is immediately followed by a terminal (non-nullable), so propagation never had to reach all the way to FOLLOW(S). This is a common exam trap — students assume FOLLOW(S) always propagates, but it only does when a non-terminal is the LAST symbol (or followed only by nullable symbols) in a production.</p>
+<div class="table-wrap"><table><tr><th>NT</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>S</td><td>{a, b}</td><td>{$}</td></tr>
+<tr><td>A</td><td>{ε}</td><td>{a, b}</td></tr>
+<tr><td>B</td><td>{ε}</td><td>{a, b}</td></tr>
+</table></div>
+</div>
+</div></section>
+<section class="topic" id="ll1-table"><div class="topic-head"><span class="icon">📊</span><h2>15. LL(1) Parsing Table</h2><span class="topic-num">Parsing · LL(1)</span></div><div class="card">
+<p>An LL(1) parser predicts, using only 1 lookahead symbol and NO backtracking, which production to apply.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> LL(1) parser sirf agla ek symbol (lookahead) dekh kar decide kar leta hai ki kaunsa production use karna hai — kabhi peeche jaakar dobara try (backtrack) nahi karta.</div>
+<h3>Construction Algorithm</h3>
+<div class="roadmap">
+<span class="node">FIRST</span><span class="arrow">→</span><span class="node">FOLLOW</span><span class="arrow">→</span>
+<span class="node">FIRST(α) for each A→α</span><span class="arrow">→</span>
+<span class="node">M[A,a] for a∈FIRST(α)</span><span class="arrow">→</span>
+<span class="node">if ε∈FIRST(α), M[A,b] for b∈FOLLOW(A)</span>
+</div>
+<ul class="keypoints">
+<li><strong>Step 1:</strong> Calculate FIRST for every non-terminal.</li>
+<li><strong>Step 2:</strong> Calculate FOLLOW for every non-terminal.</li>
+<li><strong>Step 3:</strong> For every production A → α, compute FIRST(α).</li>
+<li><strong>Step 4:</strong> For every terminal <code>a</code> in FIRST(α), place "A → α" in table cell M[A, a] — because seeing 'a' next means THIS production must be the one to expand.</li>
+<li><strong>Step 5:</strong> If ε ∈ FIRST(α), then for every terminal <code>b</code> in FOLLOW(A), place "A → α" in M[A, b] — because if α can vanish to nothing, we only choose it when the NEXT input is something that's legally allowed to follow A.</li>
+</ul>
+
+<div class="card">
+<h3>Hard Problem 1 — Full LL(1) table for expression grammar</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb41')">Copy</button><pre id="cb41">E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</pre></div>
+<p>Using FIRST/FOLLOW computed in Sections 12–13:</p>
+<div class="table-wrap"><table><tr><th>NT</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>E</td><td>{(, id}</td><td>{$, )}</td></tr>
+<tr><td>E'</td><td>{+, ε}</td><td>{$, )}</td></tr>
+<tr><td>T</td><td>{(, id}</td><td>{+, $, )}</td></tr>
+<tr><td>T'</td><td>{*, ε}</td><td>{+, $, )}</td></tr>
+<tr><td>F</td><td>{(, id}</td><td>{*, +, $, )}</td></tr>
+</table></div>
+<p><strong>Ab table bharte hain, ek-ek production karke (teacher-style):</strong> Rule simple hai — jis production ka FIRST(α) jo bhi ho, us production ko un-un columns mein rakh do.</p>
+<p><strong>E→TE' ke liye:</strong> FIRST(TE') nikalna hai. T khud kabhi ε nahi banta, isliye FIRST(TE') bas FIRST(T) = {(, id} ke barabar hai — koi ε nahi hai isme. Isliye "E→TE'" seedha M[E,(] aur M[E,id] mein rakh do — koi FOLLOW wali baat yahan nahi aayegi kyunki ε nahi hai.</p>
+<p><strong>E'→+TE' ke liye:</strong> Ye production seedha '+' se shuru hoti hai, isliye "E'→+TE'" M[E',+] mein rakho.</p>
+<p><strong>E'→ε ke liye (yahan dhyan do):</strong> Jab production khud hi ε ho, to rule 5 lagta hai — FOLLOW(E') ke har symbol ke column mein "E'→ε" rakho. FOLLOW(E')={$,)} hai, isliye "E'→ε" M[E',$] aur M[E',)] dono mein aayega.</p>
+<p><strong>Baaki productions (T, T', F) bhi bilkul isi pattern se bharo</strong> — T→FT' aur F→(E)/F→id direct FIRST se, aur T'→ε FOLLOW(T') se, ek dum E'/E ke jaisa hi.</p>
+<div class="table-wrap"><table>
+<tr><th>NT</th><th>id</th><th>+</th><th>*</th><th>(</th><th>)</th><th>$</th></tr>
+<tr><td>E</td><td>E→TE'</td><td></td><td></td><td>E→TE'</td><td></td><td></td></tr>
+<tr><td>E'</td><td></td><td>E'→+TE'</td><td></td><td></td><td>E'→ε</td><td>E'→ε</td></tr>
+<tr><td>T</td><td>T→FT'</td><td></td><td></td><td>T→FT'</td><td></td><td></td></tr>
+<tr><td>T'</td><td></td><td>T'→ε</td><td>T'→*FT'</td><td></td><td>T'→ε</td><td>T'→ε</td></tr>
+<tr><td>F</td><td>F→id</td><td></td><td></td><td>F→(E)</td><td></td><td></td></tr>
+</table></div>
+<p><strong>Every cell is empty except where explicitly filled — no cell has two entries, so this grammar IS LL(1).</strong></p>
+</div>
+
+<div class="card">
+<h3>Hard Problem 2 — grammar with nullable non-terminal needing FOLLOW propagation</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb42')">Copy</button><pre id="cb42">S → A B
+A → a A | ε
+B → b B | ε</pre></div>
+<p><strong>Pehle FIRST/FOLLOW nikaalte hain (Hinglish mein):</strong> FIRST(A)={a, ε} hai — kyunki A→aA se 'a' aur A→ε se ε milta hai. Isi tarah FIRST(B)={b, ε}. FOLLOW(S)={$} hai kyunki S start symbol hai. Ab FOLLOW(A) nikalte hain — A ke turant baad B aata hai (S→AB mein). FIRST(B)={b,ε} hai, isliye 'b' add karo. Chunki B khud ε bhi ban sakta hai (nullable), isliye humein aage bhi dekhna padega — B ke baad kuch nahi hai (B akhri symbol hai), isliye FOLLOW(S) propagate hoga. Isliye '$' bhi add ho jaata hai. Final: <code>FOLLOW(A)={b,$}</code>. FOLLOW(B) ke liye — B khud S→AB ka aakhri symbol hai, isliye seedha FOLLOW(S) propagate hoga: <code>FOLLOW(B)={$}</code>.</p>
+<div class="table-wrap"><table>
+<tr><th>NT</th><th>a</th><th>b</th><th>$</th></tr>
+<tr><td>S</td><td>S→AB</td><td>S→AB</td><td>S→AB</td></tr>
+<tr><td>A</td><td>A→aA</td><td>A→ε</td><td>A→ε</td></tr>
+<tr><td>B</td><td></td><td>B→bB</td><td>B→ε</td></tr>
+</table></div>
+<p>Note S's row: since FIRST(AB) needs FIRST(A)={a,ε}, and A is nullable, we also add FIRST(B)={b,ε}; since BOTH A and B can vanish, ε ∈ FIRST(AB), so we ALSO place S→AB at every symbol in FOLLOW(S)={$}. That's why 'S→AB' appears under columns a, b, AND $.</p>
+</div>
+<div class="callout hard"><b>📝 Exam Trick:</b> If two productions of the same non-terminal ever land in the SAME table cell → grammar is NOT LL(1) (this is exactly analogous to a shift/reduce or reduce/reduce conflict, but for top-down parsing).</div>
+</div></section>
+<section class="topic" id="ll-error"><div class="topic-head"><span class="icon">🚨</span><h2>16. Error Handling of LL Parser</h2><span class="topic-num">Parsing · LL(1)</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>LL parser me error tab aata hai jab table ka cell khali ho ya stack ka terminal input se match na kare. Recovery ke tareeke: panic mode (jab tak synchronizing token jaise ; ya ) na mile, input skip karte jao) aur phrase-level recovery (chhota sa local fix). Exam me panic mode zyada poocha jata hai.</p></div><div class="card">
+<h3>Types of errors detected via the table</h3>
+<ul class="keypoints">
+<li><strong>Empty table entry M[A, a]</strong> — the current non-terminal A cannot legally be followed by input symbol a → syntax error.</li>
+<li><strong>Unexpected terminal on stack top</strong> — stack top is a terminal that doesn't match current input symbol.</li>
+<li><strong>Stack empty but input remains</strong>, or input finished but stack non-empty → error.</li>
+</ul>
+<h3>Panic-mode recovery using FOLLOW</h3>
+<p>When M[A, a] is empty, a common strategy: treat every symbol in <strong>FOLLOW(A)</strong> as a "synchronizing token". The parser skips input tokens until it sees a token in FOLLOW(A) (or FIRST(A)); at that point it pops A off the stack (pretending A matched ε) and resumes — this contains the damage to a small region instead of failing the whole parse.</p>
+<div class="card">
+<h3>Example</h3>
+<p>Suppose while expanding non-terminal A, current input is <code>)</code> but M[A, )] is empty. If <code>)</code> ∈ FOLLOW(A), the parser pops A (assumes it matched ε) and continues parsing from the next symbol on the stack — recovering without aborting the whole parse.</p>
+</div>
+</div></section>
+<section class="topic" id="recursive-descent"><div class="topic-head"><span class="icon">🔁</span><h2>17. Recursive Descent Parsing</h2><span class="topic-num">Parsing · Top-Down</span></div><div class="card">
+<p><strong>Recursive descent = one procedure/function per non-terminal.</strong> Each function tries to match the input against one of the non-terminal's productions, calling other functions recursively for nested non-terminals.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Har non-terminal ke liye ek function banao. Wo function apne production ke RHS ko input se match karne ki koshish karta hai, aur agar RHS mein koi aur non-terminal hai to uska function call kar deta hai (isliye "recursive").</div>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb43')">Copy</button><pre id="cb43">E  → T E'
+E' → + T E' | ε
+T  → id</pre></div>
+<pre class="mono">
+void E()  { T(); Eprime(); }
+
+void Eprime() {
+    if (lookahead == '+') {
+        match('+');
+        T();
+        Eprime();
+    }
+    // else: choose ε — do nothing, just return
+}
+
+void T() { match('id'); }
+</pre>
+<p><strong>Line-by-line:</strong> <code>E()</code> always calls T() then E'() because E has only ONE production (T E') — no choice needed. <code>Eprime()</code> checks the lookahead: if it's '+', this must be the "+ T E'" branch, so it consumes '+', calls T(), then recurses into itself for more repetitions; otherwise it silently returns (the ε branch — matches FOLLOW(E') implicitly). <code>T()</code> simply matches the terminal 'id'.</p>
+
+<div class="card">
+<h3>Hard Example 1 — full dry run for "id + id + id"</h3>
+<div class="table-wrap"><table><tr><th>Input remaining</th><th>Function call</th><th>Production used</th></tr>
+<tr><td>id + id + id</td><td>E()</td><td>E → T E'</td></tr>
+<tr><td>id + id + id</td><td>T()</td><td>match 'id', consume → + id + id</td></tr>
+<tr><td>+ id + id</td><td>E'() sees '+'</td><td>E' → + T E'</td></tr>
+<tr><td>+ id + id</td><td>match '+' → id + id</td><td></td></tr>
+<tr><td>id + id</td><td>T()</td><td>match 'id' → + id</td></tr>
+<tr><td>+ id</td><td>E'() sees '+'</td><td>E' → + T E'</td></tr>
+<tr><td>+ id</td><td>match '+' → id</td><td></td></tr>
+<tr><td>id</td><td>T()</td><td>match 'id' → (empty)</td></tr>
+<tr><td>(empty)</td><td>E'() sees end/$ (not '+')</td><td>E' → ε, return</td></tr>
+</table></div>
+<p>All input consumed and every function returned successfully → string accepted.</p>
+</div>
+
+<div class="card">
+<h3>Hard Example 2 — recursive descent with a "sometimes fails" branch</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb44')">Copy</button><pre id="cb44">S → ( L ) | a
+L → S L'
+L'→ , S L' | ε</pre></div>
+<p>Grammar for lists like <code>(a,a,a)</code>. Function S() checks lookahead: if '(' → match '(', call L(), match ')'; if 'a' → match 'a'. Dry run for "(a,a)": S() sees '(' → matches it, calls L() → L() calls S() (sees 'a', matches) then L'() → L'() sees ',' → matches ',' calls S() (matches 'a') then L'() again → L'() now sees ')' (not ',') → chooses ε, returns all the way back up → S() finally matches the closing ')'. String accepted.</p>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> Writing recursive descent code for a LEFT-recursive grammar directly (causes infinite recursion) — always remove left recursion first (Section 10).</div>
+</div></section>
+<section class="topic" id="predictive-parser"><div class="topic-head"><span class="icon">🤖</span><h2>18. Predictive Parser (Table-Driven)</h2><span class="topic-num">Parsing · Top-Down</span></div><div class="diagram-wrap"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a3" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" style="fill:var(--accent-2)"/></marker></defs><rect class="box" x="20" y="20" width="160" height="44" rx="6"/><text x="100" y="39" text-anchor="middle" class="t-b">Input buffer</text><text x="100" y="56" text-anchor="middle" class="t-s">id + id $</text><line class="arr" x1="100" y1="66" x2="100" y2="95" marker-end="url(#ar)"/><rect class="boxb" x="20" y="97" width="160" height="50" rx="6"/><text x="100" y="126" text-anchor="middle" class="t-b">Predictive Driver</text><rect class="boxa" x="250" y="20" width="150" height="44" rx="6"/><text x="325" y="39" text-anchor="middle" class="t-b">Stack</text><text x="325" y="56" text-anchor="middle" class="t-s">top = X</text><line class="arr" x1="250" y1="70" x2="184" y2="110" marker-end="url(#ar)"/><line class="arr" x1="184" y1="125" x2="250" y2="80" marker-end="url(#ar)"/><rect class="boxc" x="250" y="97" width="150" height="50" rx="6"/><text x="325" y="126" text-anchor="middle" class="t-b">Parsing Table M[X,a]</text><line class="arr" x1="184" y1="128" x2="246" y2="128" marker-end="url(#ar)"/><line class="arr" x1="100" y1="150" x2="100" y2="178" marker-end="url(#ar)"/><text x="100" y="178" text-anchor="middle" class="t-s">Output: productions used</text><text x="430" y="50" class="t-s">1. top X aur token a dekho</text><text x="430" y="72" class="t-s">2. M[X,a] se production lo</text><text x="430" y="94" class="t-s">3. RHS ko ulta push karo</text><text x="430" y="116" class="t-s">4. terminal match ho to pop</text></svg></div><div class="card">
+<p>A non-recursive, stack-based implementation of LL(1) parsing.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Ye recursive functions ki jagah ek stack aur ek table use karta hai — stack ke top aur current input ko table mein dekh kar decide karte hain ki shift karein ya kisi production se replace karein.</div>
+<div class="roadmap">
+<span class="node">Input Buffer</span><span class="arrow">→</span><span class="node">Parser + Stack</span><span class="arrow">→</span><span class="node">Parsing Table</span>
+</div>
+<p>The stack holds a sequence of grammar symbols (starting with just <code>$ S</code>). At each step: compare stack-top with current input symbol.
+<br>• If stack-top is a terminal matching input → pop stack, advance input (this is like a "shift").
+<br>• If stack-top is a non-terminal A and input is <code>a</code> → look up M[A,a]; pop A, push the RHS of that production (in reverse, so leftmost symbol ends up on top).
+<br>• If stack-top and input are both <code>$</code> → accept.</p>
+
+<div class="card">
+<h3>Full Worked Example — parsing "id + id * id" using the table from Section 15</h3>
+<div class="table-wrap"><table><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$E</td><td>id+id*id$</td><td>M[E,id]=E→TE' → push TE'</td></tr>
+<tr><td>$E'T</td><td>id+id*id$</td><td>M[T,id]=T→FT' → push FT'</td></tr>
+<tr><td>$E'T'F</td><td>id+id*id$</td><td>M[F,id]=F→id → push id</td></tr>
+<tr><td>$E'T'id</td><td>id+id*id$</td><td>stack-top 'id' matches input 'id' → match, pop, advance</td></tr>
+<tr><td>$E'T'</td><td>+id*id$</td><td>M[T',+]=T'→ε → pop T' (nothing pushed)</td></tr>
+<tr><td>$E'</td><td>+id*id$</td><td>M[E',+]=E'→+TE' → push E'T+ (reverse order)</td></tr>
+<tr><td>$E'T+</td><td>+id*id$</td><td>stack-top '+' matches input '+' → match, pop, advance</td></tr>
+<tr><td>$E'T</td><td>id*id$</td><td>M[T,id]=T→FT' → push FT'</td></tr>
+<tr><td>$E'T'F</td><td>id*id$</td><td>M[F,id]=F→id → push id</td></tr>
+<tr><td>$E'T'id</td><td>id*id$</td><td>match 'id', pop, advance</td></tr>
+<tr><td>$E'T'</td><td>*id$</td><td>M[T',*]=T'→*FT' → push T'F*</td></tr>
+<tr><td>$E'T'F*</td><td>*id$</td><td>match '*', pop, advance</td></tr>
+<tr><td>$E'T'F</td><td>id$</td><td>M[F,id]=F→id → push id</td></tr>
+<tr><td>$E'T'id</td><td>id$</td><td>match 'id', pop, advance</td></tr>
+<tr><td>$E'T'</td><td>$</td><td>M[T',$]=T'→ε → pop T'</td></tr>
+<tr><td>$E'</td><td>$</td><td>M[E',$]=E'→ε → pop E'</td></tr>
+<tr><td>$</td><td>$</td><td>stack and input both $ → ACCEPT</td></tr>
+</table></div>
+<p><strong>Every row explained:</strong> whenever the stack top is a non-terminal, we consult the table using (non-terminal, current input) and REPLACE it with the production's RHS (pushed in reverse so leftmost symbol is processed first). Whenever the stack top is a terminal, we simply match it directly against input.</p>
+</div>
+</div></section>
+<section class="topic" id="bottom-up"><div class="topic-head"><span class="icon">⬆️</span><h2>19. Bottom-Up Parsing</h2><span class="topic-num">Parsing · Bottom-Up</span></div><div class="card">
+<p>Top-down goes Start-symbol → input string. <strong>Bottom-up goes the other way</strong>: input string → Start symbol, by repeatedly recognizing pieces that match the RHS of a production and replacing them with the LHS, until only S remains.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Bottom-up parsing mein hum input string se shuru karte hain aur productions ko "reverse" mein apply karte hain (RHS dekh kar LHS se replace karte hain) jab tak sirf Start symbol na bach jaaye. Yeh Rightmost Derivation ka bilkul reverse hai.</div>
+<div class="table-wrap"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Reduce</td><td>Replacing a recognized RHS with its LHS non-terminal</td></tr>
+<tr><td>Handle</td><td>The exact substring that is correct to reduce at this point (matches some production's RHS, and reducing it is consistent with eventually reaching S)</td></tr>
+<tr><td>Bottom-up = reverse of rightmost derivation</td><td>If you record every reduction step, and then reverse that order, you get exactly a rightmost derivation</td></tr>
+</table></div>
+</div></section>
+<section class="topic" id="shift-reduce"><div class="topic-head"><span class="icon">📚</span><h2>20. Shift-Reduce Parsing</h2><span class="topic-num">Parsing · Bottom-Up</span></div><div class="diagram-wrap"><svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a6" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" style="fill:var(--accent-2)"/></marker></defs><rect class="boxa" x="10" y="10" width="120" height="34" rx="6"/><text x="70" y="31" text-anchor="middle" class="t-b">Stack</text><rect class="box" x="140" y="10" width="120" height="34" rx="6"/><text x="200" y="31" text-anchor="middle" class="t-b">Input</text><rect class="boxb" x="270" y="10" width="130" height="34" rx="6"/><text x="335" y="31" text-anchor="middle" class="t-b">Action</text><text x="70" y="70" text-anchor="middle">$</text><text x="200" y="70" text-anchor="middle">id + id $</text><text x="335" y="70" text-anchor="middle" class="t-b">Shift</text><text x="70" y="94" text-anchor="middle">$ id</text><text x="200" y="94" text-anchor="middle">+ id $</text><text x="335" y="94" text-anchor="middle" class="t-b">Reduce F→id</text><text x="70" y="118" text-anchor="middle">$ F</text><text x="200" y="118" text-anchor="middle">+ id $</text><text x="335" y="118" text-anchor="middle" class="t-b">Reduce T→F ...</text><text x="430" y="70" class="t-s">Shift : token stack par push</text><text x="430" y="94" class="t-s">Reduce : handle → LHS</text><text x="430" y="118" class="t-s">Accept : $E aur input $</text></svg></div><div class="card">
+<div class="table-wrap"><table>
+<tr><th>Action</th><th>Meaning</th></tr>
+<tr><td>Shift</td><td>Move the next input symbol onto the stack</td></tr>
+<tr><td>Reduce</td><td>Pop a handle (RHS) off the stack top and push the corresponding LHS non-terminal</td></tr>
+<tr><td>Accept</td><td>Stack contains just the start symbol and input is fully consumed</td></tr>
+<tr><td>Error</td><td>No shift and no reduce is valid — input rejected</td></tr>
+</table></div>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Shift matlab agla input symbol stack par rakh do. Reduce matlab stack ke top par jo RHS match ho raha hai use uske LHS non-terminal se badal do. Accept tab hota hai jab poora input consume ho jaaye aur stack mein sirf Start symbol bache. Error tab jab na shift ho sake na reduce.</div>
+
+<div class="card">
+<h3>Hard Problem 1 — Shift-Reduce trace</h3>
+<p>Grammar: <code>E → E + E | E * E | id</code>. String: <code>id + id * id</code>.</p>
+<p><strong>Chalo teacher ki tarah samjhte hain ki parser kaise decide karta hai shift kare ya reduce kare, step by step:</strong> Shuru mein stack khaali hai ($), to hum input ka pehla symbol 'id' shift kar lete hain — kyunki abhi stack par kuch bhi handle (complete RHS) nahi bana. Ab stack top 'id' hai — ye E→id ka poora RHS hai, isliye reduce kar do, 'id' hata kar 'E' rakh do. Ab agla input '+' hai — chunki abhi E ke aage kya aata hai pata nahi (+ ya * ho sakta hai), hum '+' ko shift kar lete hain. Phir 'id' shift, phir reduce E→id. Ab stack hai $E+E aur input hai '*id$'. <strong>Yahi wo critical moment hai jaha beginners galti karte hain</strong> — E+E dikh raha hai, to lagta hai reduce kar do, lekin RUKO! Agla symbol '*' hai jiski precedence '+' se zyada hai — isliye pehle * ko apna kaam karne do, reduce mat karo abhi. Isliye hum shift karte hain '*', phir 'id' shift, phir reduce E→id. Ab stack $E+E*E hai — ab E*E ko reduce karo (koi higher precedence operator pending nahi hai), phir bacha hua E+E bhi reduce karo. Aakhir mein stack mein sirf E bacha aur input khatam — ACCEPT.</p>
+<div class="table-wrap"><table><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$</td><td>id+id*id$</td><td>Shift id</td></tr>
+<tr><td>$id</td><td>+id*id$</td><td>'id' on top matches RHS of E→id → Reduce E→id</td></tr>
+<tr><td>$E</td><td>+id*id$</td><td>Shift + (can't reduce further yet — need to see what follows)</td></tr>
+<tr><td>$E+</td><td>id*id$</td><td>Shift id</td></tr>
+<tr><td>$E+id</td><td>*id$</td><td>Reduce E→id (id on top is a valid handle)</td></tr>
+<tr><td>$E+E</td><td>*id$</td><td>Next input is '*' which has higher precedence than '+', so we do NOT reduce E+E→E yet — Shift *</td></tr>
+<tr><td>$E+E*</td><td>id$</td><td>Shift id</td></tr>
+<tr><td>$E+E*id</td><td>$</td><td>Reduce E→id</td></tr>
+<tr><td>$E+E*E</td><td>$</td><td>Reduce E*E→E (handle E*E on top)</td></tr>
+<tr><td>$E+E</td><td>$</td><td>Reduce E+E→E</td></tr>
+<tr><td>$E</td><td>$</td><td>stack=E, input=$ → ACCEPT</td></tr>
+</table></div>
+<p><strong>Why shift instead of reduce at "$E+E, *id$":</strong> Reducing E+E→E immediately would force + to be evaluated before *, giving the WRONG precedence. The parser must "know" (via precedence rules) to shift the higher-precedence operator first. This is exactly what causes shift/reduce conflicts in ambiguous grammars unless precedence is specified (Section 21, 35).</p>
+<p><strong>Hinglish mein ek line ka takeaway:</strong> Jab bhi confusion ho shift karein ya reduce, precedence dekho — jo operator "pehle solve hona chahiye" (jaise * before +), usko pehle shift karke complete hone do, tabhi bahar wale operator ko reduce karo.</p>
+</div>
+
+<div class="card">
+<h3>Hard Problem 2 — Shift-Reduce trace with nested structure</h3>
+<p>Grammar: <code>E → ( E ) | E + E | id</code>. String: <code>(id + id)</code>.</p>
+<p><strong>Hinglish mein samjho:</strong> Sabse pehle '(' shift karo — ye ek bracket group shuru hone ka signal hai, isko turant reduce nahi karna kyunki abhi group ke andar kya hai pata nahi. Andar 'id+id' ko bilkul Hard Problem 1 jaisa hi handle karo (shift, reduce E→id, shift +, shift id, reduce E→id, phir E+E ko reduce karo E mein — yahan safe hai reduce karna kyunki agla symbol ')' hai, koi pending higher-precedence operator nahi hai). Jab ')' input mein dikhta hai, use bhi shift kar do (bracket close karne ke liye), aur ab stack mein "(E)" pura pattern ban chuka hai — isko reduce karke E bana do. Bas, poora expression E ban gaya aur input khatam — ACCEPT.</p>
+<div class="table-wrap"><table><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$</td><td>(id+id)$</td><td>Shift (</td></tr>
+<tr><td>$(</td><td>id+id)$</td><td>Shift id</td></tr>
+<tr><td>$(id</td><td>+id)$</td><td>Reduce E→id</td></tr>
+<tr><td>$(E</td><td>+id)$</td><td>Shift +</td></tr>
+<tr><td>$(E+</td><td>id)$</td><td>Shift id</td></tr>
+<tr><td>$(E+id</td><td>)$</td><td>Reduce E→id</td></tr>
+<tr><td>$(E+E</td><td>)$</td><td>Reduce E+E→E (safe now — next symbol ')' ends the group, no higher-precedence op pending)</td></tr>
+<tr><td>$(E</td><td>)$</td><td>Shift )</td></tr>
+<tr><td>$(E)</td><td>$</td><td>Reduce (E)→E</td></tr>
+<tr><td>$E</td><td>$</td><td>ACCEPT</td></tr>
+</table></div>
+</div>
+</div></section>
+<section class="topic" id="sr-conflict"><div class="topic-head"><span class="icon">⚔️</span><h2>21. Shift-Reduce & Reduce-Reduce Conflicts</h2><span class="topic-num">Parsing · Bottom-Up</span></div><div class="card">
+<div class="table-wrap"><table>
+<tr><th>Conflict</th><th>When it happens</th></tr>
+<tr><td>Shift/Reduce</td><td>At some parser state, BOTH shifting the next symbol AND reducing by some production are valid actions, and the parser can't decide which.</td></tr>
+<tr><td>Reduce/Reduce</td><td>At some parser state, TWO DIFFERENT productions could both be validly reduced from the same stack contents.</td></tr>
+</table></div>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Shift/Reduce conflict tab hota hai jab parser ko samajh nahi aata ki agla symbol shift kare ya abhi reduce kar de. Reduce/Reduce conflict tab hota hai jab do alag productions dono hi reduce ho sakte hain same jagah par — parser confuse ho jaata hai kaunsa production use kare.</div>
+
+<div class="card">
+<h3>Shift/Reduce example</h3>
+<p>Grammar: <code>E → E + E | E * E | id</code>. At stack <code>E + E</code> with lookahead <code>*</code>:
+<br>• Reduce option: apply E→E+E now (treats + as already complete).
+<br>• Shift option: shift * first (lets * bind tighter, matching normal precedence).
+<br>Both are technically "legal" per the grammar's items — this is a shift/reduce conflict, caused directly by the grammar's ambiguity (E→E+E | E*E allows both interpretations).</p>
+</div>
+<div class="callout tip"><b>💡 How grammar ambiguity causes conflicts:</b> An ambiguous grammar means some string has 2+ parse trees — each tree corresponds to a different valid sequence of shifts/reduces at some point, so the parsing-table construction (Section 27–30) will find that same state offering two different valid actions → a conflict. Removing ambiguity (layered precedence grammar, Section 6) removes the conflict.</div>
+</div></section>
+<section class="topic" id="lr-parsers"><div class="topic-head"><span class="icon">🔧</span><h2>22. LR Parsers</h2><span class="topic-num">Parsing · LR</span></div><div class="card">
+<p><strong>L</strong> — input scanned Left to right. <strong>R</strong> — constructs a Rightmost derivation, but in Reverse (bottom-up).</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> LR parsing input ko left-se-right padhta hai, lekin internally ek Rightmost Derivation bana raha hota hai — bas ulte order mein (isliye "Reverse").</div>
+<div class="table-wrap"><table>
+<tr><th>Parser</th><th>Uses</th><th>Power</th></tr>
+<tr><td>LR(0)</td><td>Items only, no lookahead</td><td>Weakest — few real grammars are LR(0)</td></tr>
+<tr><td>SLR(1)</td><td>LR(0) items + FOLLOW sets</td><td>Simple, moderate power</td></tr>
+<tr><td>CLR(1)</td><td>LR(1) items (item + specific lookahead)</td><td>Most powerful, but many states</td></tr>
+<tr><td>LALR(1)</td><td>CLR states merged by same LR(0) core</td><td>Nearly as powerful as CLR, far fewer states — used by real tools (yacc/bison)</td></tr>
+</table></div>
+</div></section>
+<section class="topic" id="lr0-items"><div class="topic-head"><span class="icon">•</span><h2>23. LR(0) Items</h2><span class="topic-num">Parsing · LR</span></div><div class="card">
+<p>An LR item is a production with a <strong>dot (•)</strong> inserted somewhere on the RHS, representing "how much of this production has been recognized (and matched against the stack) so far."</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Dot batata hai ki production ka kitna hissa ab tak stack par match ho chuka hai. Dot se pehle wala hissa "ho chuka", dot ke baad wala hissa "abhi expect kar rahe hain".</div>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb45')">Copy</button><pre id="cb45">A → αβ    (a production)</pre></div>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb46')">Copy</button><pre id="cb46">A → •αβ   (dot at start: nothing recognized yet, about to try this production)
+A → α•β   (dot in middle: α recognized so far, β still expected)
+A → αβ•   (dot at end: entire RHS recognized — this item says "REDUCE by A→αβ")</pre></div>
+<div class="callout tip"><b>💡 Meaning of dot position:</b> Everything to the LEFT of the dot is already on the parser stack (matched); everything to the RIGHT is what we still expect to see. A dot at the very end = complete handle = ready to reduce.</div>
+</div></section>
+<section class="topic" id="augmented-grammar"><div class="topic-head"><span class="icon">➕</span><h2>24. Augmented Grammar</h2><span class="topic-num">Parsing · LR</span></div><div class="card">
+<p>Before building any LR table, we <strong>augment</strong> the grammar by adding a new start symbol S' with a single production S' → S.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> LR table banane se pehle ek naya start symbol S' add karte hain jo sirf S ko derive karta hai. Isse parser ko ek clear signal milta hai ki poora input successfully S tak reduce ho gaya hai — tabhi ACCEPT kiya jaata hai.</div>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb47')">Copy</button><pre id="cb47">S → CC</pre></div>
+<p>becomes</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb48')">Copy</button><pre id="cb48">S' → S
+S → CC</pre></div>
+<h3>Why?</h3>
+<ul class="keypoints">
+<li><strong>Why introduce S'?</strong> It gives the parser a unique, unambiguous signal for "the entire input has been successfully reduced all the way back to the start symbol" — without it, reducing to S might be ambiguous with a nested occurrence of S inside a longer valid parse.</li>
+<li><strong>Why does S' → S• trigger ACCEPT?</strong> Because S' only ever appears once, right at the top level. Reaching item <code>S' → S•</code> with the input fully consumed unambiguously means: augmented start symbol has derived the input completely → accept.</li>
+</ul>
+</div></section>
+<section class="topic" id="closure"><div class="topic-head"><span class="icon">🔒</span><h2>25. Closure(I)</h2><span class="topic-num">Parsing · LR</span></div><div class="card">
+<p>Given a set of items I, Closure(I) adds all items "implied" by I — because if the parser expects a non-terminal B next, it must also be ready to start recognizing ANY of B's productions.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Agar kisi item mein dot ke turant baad koi non-terminal B hai, to closure us B ki saari productions ko dot-at-start ke saath add kar deta hai — kyunki parser ko B ke andar se bhi kuch bhi start ho sakta hai, uske liye taiyaar rehna hai.</div>
+<h3>Algorithm</h3>
+<ol>
+<li>Start with every item already in I.</li>
+<li>For every item <code>A → α•Bβ</code> in I where B is a non-terminal: for every production <code>B → γ</code>, add item <code>B → •γ</code> to I (if not already present).</li>
+<li>Repeat until no new items can be added (fixed point).</li>
+</ol>
+
+<div class="card">
+<h3>Hard Closure Problem</h3>
+<p>Grammar (augmented): <code>S' → S, S → CC, C → cC | d</code>. Compute Closure({S' → •S}).</p>
+<p><strong>Chalo Hinglish mein ekdum shuru se dekhte hain, teacher wale andaaz mein:</strong> Hume shuru karna hai <code>{S' → •S}</code> se — is item mein dot bilkul shuru mein hai, matlab abhi tak kuch bhi recognize nahi hua, poora S expect ho raha hai.</p>
+<p><strong>Ab pucho apne aap se — dot ke turant BAAD kya hai?</strong> Yahan dot ke baad S hai, aur S ek non-terminal hai! Jab bhi dot ke baad non-terminal ho, to closure rule lagta hai: us non-terminal ki SAARI productions ko, dot ko bilkul shuru mein rakh kar, add kar do. S ki production hai S→CC, isliye add karo: <code>S → •CC</code>.</p>
+<p><strong>Ab is naye item ko bhi check karo:</strong> S → •CC mein dot ke baad kya hai? Pehla C hai, aur wo bhi non-terminal hai! Isliye phir se wahi rule lagao — C ki saari productions add karo dot-at-start ke saath: <code>C → •cC</code> aur <code>C → •d</code>.</p>
+<p><strong>Ab in DONO naye items ko bhi check karna zaroori hai:</strong> <code>C → •cC</code> mein dot ke baad 'c' hai — ye ek TERMINAL hai, non-terminal nahi. Isliye yahan koi aur closure nahi chahiye, ruk jao. <code>C → •d</code> mein bhi dot ke baad 'd' hai — terminal hai, phir se ruk jao.</p>
+<p><strong>Bas, ab koi naya non-terminal dot ke baad nahi bacha, matlab closure complete ho gaya (fixed point aa gaya):</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb49')">Copy</button><pre id="cb49">I0 = {  S' → •S,
+        S  → •CC,
+        C  → •cC,
+        C  → •d  }</pre></div>
+<p>Yaad rakho — har ek naya item TABHI add hua jab pichle item ka dot kisi non-terminal ke turant pehle tha. Agar dot terminal ke pehle ho, to wahin ruk jaana hai, koi closure nahi lagti.</p>
+</div>
+</div></section>
+<section class="topic" id="goto-section"><div class="topic-head"><span class="icon">➡️</span><h2>26. GOTO(I, X)</h2><span class="topic-num">Parsing · LR</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>GOTO(I, X) ka matlab: agar item set I me parser symbol X dekh le, to kaunse items ban jayenge. Method: I ke un saare items ko lo jinme dot ke turant baad X ho, dot ko X ke aage khiska do, phir un par closure laga do. Isi se DFA ke states aur transitions bante hain.</p></div><div class="card">
+<p><code>GOTO(I, X)</code> computes the new state reached from state I after seeing (shifting) grammar symbol X.</p>
+<h3>Algorithm</h3>
+<ol>
+<li>Collect every item in I of the form <code>A → α•Xβ</code> (dot immediately before X).</li>
+<li>Move the dot past X, giving <code>A → αX•β</code>.</li>
+<li>Take the Closure of this new set of items — that closure IS the new state.</li>
+</ol>
+
+<div class="card">
+<h3>Hard GOTO Problem — continuing the grammar above</h3>
+<p>I0 = { S'→•S, S→•CC, C→•cC, C→•d }. Compute GOTO(I0, C).</p>
+<p><strong>Hinglish mein samjhte hain, ek dum step by step:</strong></p>
+<p><strong>Step 1 — pehle dhoondo dot-before-C wale items:</strong> I0 ke saare items mein dekho kis-kis mein dot ke turant baad 'C' likha hai. Sirf ek item milega — <code>S → •CC</code> (pehla C dot ke turant baad hai). Baaki items (C→•cC, C→•d) mein dot ke baad 'c' aur 'd' hai, C nahi — unhe ignore karo.</p>
+<p><strong>Step 2 — dot ko C ke aage khisko do:</strong> <code>S → •CC</code> se ban jaayega <code>S → C•C</code>. Bas dot ek position aage sarak gaya.</p>
+<p><strong>Step 3 — ab closure lagani padegi:</strong> Naye item S → C•C mein dot ab DOOSRE C ke pehle hai, aur C phir se non-terminal hai — isliye C ki productions FIR SE add karo: <code>C → •cC</code>, <code>C → •d</code>.</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb50')">Copy</button><pre id="cb50">GOTO(I0, C) = I1 = { S → C•C,  C → •cC,  C → •d }</pre></div>
+<p><strong>Ab GOTO(I0, c) bhi isi tarah nikalte hain:</strong> Dot-before-c wala item hai <code>C → •cC</code>. Dot ko 'c' ke aage khisko: <code>C → c•C</code>. Ab dot phir se C (non-terminal) ke pehle hai, isliye closure lagao — C ki productions add karo: <code>C → •cC</code>, <code>C → •d</code>:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb51')">Copy</button><pre id="cb51">GOTO(I0, c) = I2 = { C → c•C,  C → •cC,  C → •d }</pre></div>
+</div>
+</div></section>
+<section class="topic" id="slr-construction"><div class="topic-head"><span class="icon">1️⃣</span><h2>27. Construction of SLR Parsing Table</h2><span class="topic-num">Parsing · LR · Flagship Topic</span></div><div class="card">
+<div class="callout hard"><b>📝 This is one of the highest-weightage exam topics:</b> Follow the exact roadmap below for every SLR problem — never skip a state.</div>
+<div class="roadmap">
+<span class="node">Grammar</span><span class="arrow">→</span><span class="node">Augmented Grammar</span><span class="arrow">→</span>
+<span class="node">LR(0) Items</span><span class="arrow">→</span><span class="node">Closure</span><span class="arrow">→</span>
+<span class="node">GOTO</span><span class="arrow">→</span><span class="node">Canonical Collection</span><span class="arrow">→</span>
+<span class="node">FOLLOW sets</span><span class="arrow">→</span><span class="node">ACTION table</span><span class="arrow">→</span>
+<span class="node">GOTO table</span><span class="arrow">→</span><span class="node">SLR Table</span>
+</div>
+<p><strong>Key SLR rule:</strong> for a complete item <code>A → α•</code> in state I, place "reduce A→α" in ACTION[I, a] for every terminal <code>a</code> in <strong>FOLLOW(A)</strong> (this "SLR" — Simple LR — is what distinguishes it from CLR, which uses a specific, item-attached lookahead instead of the whole FOLLOW set).</p>
+
+<div class="card">
+<h3>Hard Problem 1 — Complete SLR table construction (fully solved)</h3>
+<h4 style="margin-top:1.2rem;">Step 0 — Understand the Question</h3>
+<div class="hinglish">Hume grammar diya hai aur SLR parsing table construct karni hai. Iska matlab: pehle grammar augment karo, phir LR(0) items (states) banao closure aur GOTO use karke, phir FOLLOW nikaalo, aur phir un dono ko combine karke ACTION/GOTO table bharo.</div>
+<p><strong>Given grammar:</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb52')">Copy</button><pre id="cb52">S → C C
+C → c C | d</pre></div>
+<h3>Step 1 — Given Information</h3>
+<ul class="keypoints">
+<li>Non-terminals: {S, C}</li>
+<li>Terminals: {c, d}</li>
+<li>Start symbol: S</li>
+</ul>
+<h3>Step 2 — Augmented Grammar</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb53')">Copy</button><pre id="cb53">(0) S' → S
+(1) S  → C C
+(2) C  → c C
+(3) C  → d</pre></div>
+<h3>Step 3 — States banate hain, ek-ek karke (poora teacher-style walkthrough)</h3>
+<p>Ab sabse important hissa aata hai — states banana. Rule yaad rakho: <strong>kabhi bhi koi state "yun hi" mat likho — har state kisi PEHLE state se GOTO karke hi aana chahiye.</strong> Chalo shuru se dekhte hain.</p>
+
+<p><strong>I0 banate hain:</strong> Hum hamesha shuru karte hain <code>{S' → •S}</code> se — matlab abhi tak kuch bhi recognize nahi hua, poori S expect kar rahe hain. Ab closure lagate hain: dot S ke turant pehle hai, aur S ek non-terminal hai, isliye S ki saari productions ko dot-at-start ke saath add karo → <code>S → •CC</code> aa gaya. Ab dekho is naye item mein bhi dot ek non-terminal (C) ke pehle hai — isliye C ki bhi saari productions add karo: <code>C → •cC</code> aur <code>C → •d</code>. Ab koi naya non-terminal dot ke baad nahi bacha, isliye closure yahin ruk jaata hai:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb54')">Copy</button><pre id="cb54">I0:  S' → •S
+     S  → •CC
+     C  → •cC
+     C  → •d</pre></div>
+
+<p><strong>Ab I0 se GOTO nikaalte hain — teeno symbols (S, C, c, d) pe kya milta hai, dekhte hain ek-ek karke:</strong></p>
+
+<p><strong>GOTO(I0, S) = I1:</strong> I0 mein sirf ek item hai jiska dot S ke pehle hai — <code>S' → •S</code>. Dot ko S ke aage khiska do: <code>S' → S•</code>. Ab dot bilkul aakhir mein hai, aur uske baad koi non-terminal nahi hai jise close karein — isliye ye state bas itna hi hai:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb55')">Copy</button><pre id="cb55">I1:  S' → S•     (dot end mein → ye ACCEPT state hai, kyunki S' hamara augmented start hai)</pre></div>
+
+<p><strong>GOTO(I0, C) = I2:</strong> I0 mein dot-before-C wala item hai <code>S → •CC</code>. Dot ko C ke aage khiska do: <code>S → C•C</code>. Ab closure lagao — dot ab DOOSRE C ke pehle hai, aur C phir se non-terminal hai, isliye C ki productions FIR SE add karni padengi:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb56')">Copy</button><pre id="cb56">I2:  S → C•C
+     C → •cC
+     C → •d</pre></div>
+
+<p><strong>GOTO(I0, c) = I3:</strong> I0 mein dot-before-c wala item hai <code>C → •cC</code>. Dot ko c ke aage khiska do: <code>C → c•C</code>. Closure lagao — dot ab C (non-terminal) ke pehle hai, isliye C ki productions add karo:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb57')">Copy</button><pre id="cb57">I3:  C → c•C
+     C → •cC
+     C → •d</pre></div>
+
+<p><strong>GOTO(I0, d) = I4:</strong> I0 mein <code>C → •d</code> hai. Dot ko d ke aage khisko: <code>C → d•</code>. Dot bilkul end mein hai, koi closure nahi chahiye:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb58')">Copy</button><pre id="cb58">I4:  C → d•      (dot end mein → REDUCE C→d yahan hoga)</pre></div>
+
+<p><strong>Ab I2 se GOTO nikaalte hain:</strong></p>
+<p><strong>GOTO(I2, C) = I5:</strong> I2 mein <code>S → C•C</code> hai — dot doosre C ke pehle. Dot ko aage khisko: <code>S → CC•</code>. Dot end mein, band karo:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb59')">Copy</button><pre id="cb59">I5:  S → CC•     (dot end mein → REDUCE S→CC yahan hoga)</pre></div>
+
+<p><strong>GOTO(I2, c) aur GOTO(I2, d):</strong> Yahan interesting cheez hoti hai — jab hum I2 ke <code>C → •cC</code> aur <code>C → •d</code> items par GOTO nikaalte hain, to bilkul WAHI item-sets milte hain jo humein pehle se I3 aur I4 mein mil chuke hain! Isliye naya state MAT banao — bas purane I3/I4 ki taraf hi arrow kheench do. Ye hi wo jagah hai jaha students galti se duplicate states bana dete hain — hamesha check karo ki naya item-set kisi existing state se match to nahi karta.</p>
+
+<p><strong>Ab I3 se GOTO nikaalte hain:</strong></p>
+<p><strong>GOTO(I3, C) = I6:</strong> I3 mein <code>C → c•C</code> hai — dot C ke pehle. Aage khisko: <code>C → cC•</code>. Dot end mein:</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb60')">Copy</button><pre id="cb60">I6:  C → cC•     (dot end mein → REDUCE C→cC yahan hoga)</pre></div>
+
+<p><strong>GOTO(I3, c):</strong> Wahi <code>C → •cC</code>, <code>C → •d</code> pattern phir se milega — matlab I3 khud ki taraf hi wapas jaata hai (self-loop). <strong>GOTO(I3, d):</strong> phir se I4 milega, koi naya state nahi.</p>
+
+<p><strong>Bas, ab ruk jaate hain:</strong> I4, I5, aur I6 — teeno mein dot bilkul END mein hai, matlab in teeno se koi bhi outgoing GOTO nahi banega (kyunki GOTO sirf tab possible hai jab dot kisi symbol ke turant PEHLE ho). Isliye humara kaam yahin khatam ho jaata hai. <strong>Total 7 states bane: I0 se I6 tak</strong> — aur dhyan do, ek bhi state humne "andaaze se" nahi banaya, har ek kisi na kisi purane state se GOTO karke hi nikla hai.</p>
+
+<h3>Step 4 — Every transition, explained</h3>
+<div class="table-wrap"><table><tr><th>From</th><th>Symbol</th><th>To</th><th>Why</th></tr>
+<tr><td>I0</td><td>S</td><td>I1</td><td>dot moved past S in S'→•S</td></tr>
+<tr><td>I0</td><td>C</td><td>I2</td><td>dot moved past C in S→•CC</td></tr>
+<tr><td>I0</td><td>c</td><td>I3</td><td>dot moved past c in C→•cC</td></tr>
+<tr><td>I0</td><td>d</td><td>I4</td><td>dot moved past d in C→•d</td></tr>
+<tr><td>I2</td><td>C</td><td>I5</td><td>dot moved past 2nd C in S→C•C</td></tr>
+<tr><td>I2</td><td>c</td><td>I3 (reuse)</td><td>same item shape as I0 on c</td></tr>
+<tr><td>I2</td><td>d</td><td>I4 (reuse)</td><td>same item shape as I0 on d</td></tr>
+<tr><td>I3</td><td>C</td><td>I6</td><td>dot moved past C in C→c•C</td></tr>
+<tr><td>I3</td><td>c</td><td>I3 (self)</td><td>C→•cC re-appears identically</td></tr>
+<tr><td>I3</td><td>d</td><td>I4 (reuse)</td><td>C→•d re-appears identically</td></tr>
+</table></div>
+
+<h3>Step 5 — FOLLOW sets (needed for SLR reduce entries)</h3>
+<p>FOLLOW(S) = {$}. FOLLOW(C): C is followed by C in S→CC → add FIRST(C)={c,d}; second C is the LAST symbol → propagate FOLLOW(S)={$}. <code>FOLLOW(C) = {c, d, $}</code></p>
+
+<h3>Step 6 — ACTION / GOTO Table</h3>
+<div class="table-wrap"><table>
+<tr><th>State</th><th>c</th><th>d</th><th>$</th><th>S</th><th>C</th></tr>
+<tr><td>I0</td><td>s3</td><td>s4</td><td></td><td>1</td><td>2</td></tr>
+<tr><td>I1</td><td></td><td></td><td>ACCEPT</td><td></td><td></td></tr>
+<tr><td>I2</td><td>s3</td><td>s4</td><td></td><td></td><td>5</td></tr>
+<tr><td>I3</td><td>s3</td><td>s4</td><td></td><td></td><td>6</td></tr>
+<tr><td>I4</td><td>r3</td><td>r3</td><td>r3</td><td></td><td></td></tr>
+<tr><td>I5</td><td></td><td></td><td>r1</td><td></td><td></td></tr>
+<tr><td>I6</td><td>r2</td><td>r2</td><td>r2</td><td></td><td></td></tr>
+</table></div>
+<p>(s = shift to state, r1/r2/r3 = reduce by production 1/2/3 above). <strong>Ab samjhte hain table kaise bhara — Hinglish mein:</strong> Jahan bhi kisi state mein "dot ke turant baad koi terminal" ho (jaise I0 mein 'c' ke pehle dot), wahan SHIFT likhte hain us terminal ke column mein. Aur jahan "dot bilkul END mein" ho (jaise I4 mein C→d•), wahan REDUCE likhte hain — lekin REDUCE kis-kis column mein likhna hai? Yahi SLR ka asli trick hai: <strong>us non-terminal (yahan C) ka poora FOLLOW set le lo</strong> aur us production ka reduce har us column mein likh do. Isliye I4 ki row mein r3 teeno column (c, d, $) mein aaya — kyunki FOLLOW(C) = {c,d,$} hai poora. Agar sirf ek column mein likhte to galat hota.</p>
+<p><strong>Conflict check:</strong> Kisi bhi cell mein do actions to nahi aa gaye (ek shift aur ek reduce, ya do reduce)? Table dekho — har cell mein sirf EK action hai. Isliye <strong>ye grammar SLR(1) hai</strong> — confirm ho gaya.</p>
+
+<h3>Step 7 — Ab "cdcd" string parse karke verify karte hain</h3>
+<p>Chalo dekhte hain ki hamara table sach mein kaam karta hai ya nahi — hum ek valid string "cdcd" ko is table se parse karke dikhayenge.</p>
+<div class="table-wrap"><table><tr><th>Stack (states)</th><th>Input</th><th>Action</th></tr>
+<tr><td>0</td><td>cdcd$</td><td>ACTION[0,c]=s3 → shift, push state 3</td></tr>
+<tr><td>0 c 3</td><td>dcd$</td><td>ACTION[3,d]=s4 → shift, push state 4</td></tr>
+<tr><td>0 c 3 d 4</td><td>cd$</td><td>ACTION[4,c]=r3 (C→d): pop 2 (d,4), back to state 3, GOTO[3,C]=6, push C 6</td></tr>
+<tr><td>0 c 3 C 6</td><td>cd$</td><td>ACTION[6,c]=r2 (C→cC): pop 4 (c,3,C,6), back to state 0, GOTO[0,C]=2, push C 2</td></tr>
+<tr><td>0 C 2</td><td>cd$</td><td>ACTION[2,c]=s3 → shift, push state 3</td></tr>
+<tr><td>0 C 2 c 3</td><td>d$</td><td>ACTION[3,d]=s4 → shift, push state 4</td></tr>
+<tr><td>0 C 2 c 3 d 4</td><td>$</td><td>ACTION[4,$]=r3 (C→d): pop 2, back to state 3, GOTO[3,C]=6, push C 6</td></tr>
+<tr><td>0 C 2 c 3 C 6</td><td>$</td><td>ACTION[6,$]=r2 (C→cC): pop 4, back to state 2, GOTO[2,C]=5, push C 5</td></tr>
+<tr><td>0 C 2 C 5</td><td>$</td><td>ACTION[5,$]=r1 (S→CC): pop 4, back to state 0, GOTO[0,S]=1, push S 1</td></tr>
+<tr><td>0 S 1</td><td>$</td><td>ACTION[1,$]=ACCEPT</td></tr>
+</table></div>
+<p><strong>Table ko Hinglish mein samjho:</strong> Shuru mein hum state 0 par hain aur input 'c' dekh rahe hain — table kehta hai shift karo aur state 3 pe jao. Phir 'd' aata hai, phir se shift, state 4 pe. Ab jab input 'c' dikhta hai lekin stack top state 4 hai (jiska matlab C→d• complete ho chuka hai), to reduce karna hai — 'd' ko hata kar 'C' rakh do, aur wapas state 3 se GOTO lekar state 6 pe jao. Isi tarah baar baar chhote-chhote pieces reduce hote jaate hain jab tak sab kuch simat kar sirf 'S' aur state 1 na bach jaaye — wahi ACCEPT hai.</p>
+<p><strong>Result: "cdcd" ACCEPT ho gaya, aur poore parsing mein kahin bhi conflict nahi aaya → ye confirm karta hai grammar SLR(1) hai.</strong></p>
+</div>
+
+<div class="card">
+<h3>Hard Problem 2 — second full SLR construction</h3>
+<p><strong>Grammar:</strong> <code>S → A A</code>, <code>A → a A | b</code> — structurally identical to Problem 1 (just renamed C→A, c→a, d→b), so the SAME reasoning gives the SAME shape of states. This demonstrates the general PATTERN: any grammar of the form S→XX, X→αX|β behaves identically.</p>
+<p><strong>Augmented:</strong> (0) S'→S (1) S→AA (2) A→aA (3) A→b</p>
+<p><strong>States (built exactly as before, only symbol names changed):</strong></p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb61')">Copy</button><pre id="cb61">I0: S'→•S, S→•AA, A→•aA, A→•b
+I1 = GOTO(I0,S): S'→S•                      (accept state)
+I2 = GOTO(I0,A): S→A•A, A→•aA, A→•b
+I3 = GOTO(I0,a): A→a•A, A→•aA, A→•b
+I4 = GOTO(I0,b): A→b•                       (reduce A→b)
+I5 = GOTO(I2,A): S→AA•                      (reduce S→AA)
+I6 = GOTO(I3,A): A→aA•                      (reduce A→aA)
+GOTO(I2,a)=I3 (reuse), GOTO(I2,b)=I4 (reuse)
+GOTO(I3,a)=I3 (self-loop), GOTO(I3,b)=I4 (reuse)</pre></div>
+<p><strong>FOLLOW(A) = {a, b, $}</strong> (same reasoning: A followed by A gives FIRST(A)={a,b}; last A propagates FOLLOW(S)={$}). <strong>FOLLOW(S)={$}</strong>.</p>
+<div class="table-wrap"><table>
+<tr><th>State</th><th>a</th><th>b</th><th>$</th><th>S</th><th>A</th></tr>
+<tr><td>I0</td><td>s3</td><td>s4</td><td></td><td>1</td><td>2</td></tr>
+<tr><td>I1</td><td></td><td></td><td>ACCEPT</td><td></td><td></td></tr>
+<tr><td>I2</td><td>s3</td><td>s4</td><td></td><td></td><td>5</td></tr>
+<tr><td>I3</td><td>s3</td><td>s4</td><td></td><td></td><td>6</td></tr>
+<tr><td>I4</td><td>r3</td><td>r3</td><td>r3</td><td></td><td></td></tr>
+<tr><td>I5</td><td></td><td></td><td>r1</td><td></td><td></td></tr>
+<tr><td>I6</td><td>r2</td><td>r2</td><td>r2</td><td></td><td></td></tr>
+</table></div>
+<p>No conflicting cells → <strong>SLR(1)</strong>. Try tracing "abab" yourself using the same method as Problem 1 — it follows the identical state sequence pattern.</p>
+</div>
+
+<div class="callout mistake"><b>⚠️ Common Mistakes in SLR construction:</b> 
+<ul style="margin:0;">
+<li>Forgetting to take Closure after every GOTO — leaving out implied items.</li>
+<li>Creating a "new" state when the item set actually already matches an existing one (always compare against ALL previous states before numbering a new one).</li>
+<li>Using FIRST instead of FOLLOW when deciding reduce actions (that's the CLR/LALR lookahead style, not SLR).</li>
+<li>Forgetting that a reduce item fills MULTIPLE columns (every symbol in FOLLOW of that non-terminal), not just one.</li>
+</ul>
+</div>
+<div class="callout tip"><b>💡 Exam Trick:</b> Draw the state transition diagram (states as circles, GOTO as labelled arrows) alongside the table — examiners award partial marks even if the final table has a small error, as long as the states/transitions are correctly derived.</div>
+</div></section>
+<section class="topic" id="clr-parsing"><div class="topic-head"><span class="icon">🔬</span><h2>28. CLR(1) Parsing</h2><span class="topic-num">Parsing · LR · Flagship Topic</span></div><div class="card">
+<p>CLR uses <strong>LR(1) items</strong>: an LR(0) item PLUS a specific lookahead terminal, written <code>[A → α•β, a]</code>. The lookahead <code>a</code> says: "reduce by this production only if the actual next input symbol is exactly <code>a</code>" — far more precise than SLR's blanket use of the whole FOLLOW set, so CLR avoids some conflicts SLR would wrongly report.</p>
+<h3>Why CLR needs lookahead per item</h3>
+<p>SLR reduces on ANY symbol in FOLLOW(A), even in contexts where that symbol could never actually validly follow THIS PARTICULAR occurrence of A. CLR tracks lookahead precisely per-state, catching the difference — at the cost of many more states.</p>
+
+<h3>LR(1) Closure Rule</h3>
+<p>For item <code>[A → α•Bβ, a]</code>, add <code>[B → •γ, b]</code> for every production B→γ and every <code>b ∈ FIRST(βa)</code>.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> Naya lookahead 'b' hamesha us cheez se aata hai jo dot ke turant baad (β) hoti hai — agar β khud kuch derive kar sakta hai to uska FIRST lo; agar β empty ho sakta hai (nullable) to outer lookahead 'a' bhi shaamil karo.</div>
+
+<div class="card">
+<h3>Hard CLR Problem — same grammar as SLR Problem 1, now with lookaheads</h3>
+<p><strong>Grammar:</strong> (0) S'→S (1) S→CC (2) C→cC (3) C→d</p>
+<h3>Step 0 — Pehle samjho hum kya kar rahe hain</h3>
+<p>Hinglish mein: Hum bilkul wahi state-building process repeat karenge jo SLR mein kiya tha, bas ab har item ke saath ek "lookahead" bhi carry hoga. Ye lookahead batayega ki "is production ko reduce tabhi karna jab agla symbol EXACTLY ye ho" — SLR ki tarah poora FOLLOW set nahi, sirf ek specific symbol. Yahi CLR aur SLR mein sabse bada farak hai.</p>
+
+<h3>Step 1 — I0 banate hain, dhyan se</h3>
+<p>Shuru karte hain <code>[S'→•S, $]</code> se — dollar isliye kyunki S' hamesha end-of-input ke context mein hi expect hota hai. Ab closure lagana hai. Rule yaad karo: item <code>[A→α•Bβ,a]</code> mein B ke naye items ka lookahead milta hai <strong>FIRST(βa)</strong> se.</p>
+<p>Yahan dot S ke pehle hai (non-terminal), aur S ke baad kuch nahi hai (β=ε), lookahead a=$. Isliye FIRST(εa) seedha {$} ban jaata hai. Naya item: <code>[S→•CC, $]</code>.</p>
+<p>Ab is naye item mein dot PEHLE C ke pehle hai. β yahan hai DOOSRA C, aur a=$. To hume FIRST(C $) chahiye. Chunki C khud kabhi ε nahi banta, FIRST(C $) bas FIRST(C) = {c,d} ke barabar hai — '$' ki zaroorat hi nahi padi kyunki C khud hi ek terminal de dega. Isliye lookahead {c,d} milta hai, aur naye items bante hain: <code>[C→•cC, c]</code>, <code>[C→•cC, d]</code>, <code>[C→•d, c]</code>, <code>[C→•d, d]</code>.</p>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb62')">Copy</button><pre id="cb62">I0: [S'→•S, $]
+    [S →•CC, $]
+    [C →•cC, c/d]
+    [C →•d,  c/d]</pre></div>
+<p><strong>Toh ye lookahead {c,d} kaha se aaya, ek line mein:</strong> Kyunki pehle C ke turant baad doosra C aata hai (production S→CC mein), aur doosre C ka FIRST hi {c,d} hai — wahi lookahead pehle C ki closure mein copy ho gaya.</p>
+
+<h3>Step 2 — baaki saare states (bilkul SLR jaisa GOTO+Closure process, bas lookahead ke saath)</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb63')">Copy</button><pre id="cb63">I1 = GOTO(I0,S) = { [S'→S•, $] }                              → ACCEPT state
+I2 = GOTO(I0,C) = { [S→C•C,$], [C→•cC,$], [C→•d,$] }
+      (Ye lookahead '$' kaha se aaya? Kyunki ab dot doosre C se pehle hai, 
+       aur doosre C ke baad kuch nahi hai — sirf outer lookahead $ hi aage badhta hai.)
+I3 = GOTO(I0,c) = { [C→c•C,c],[C→c•C,d], [C→•cC,c],[C→•cC,d], [C→•d,c],[C→•d,d] }
+I4 = GOTO(I0,d) = { [C→d•, c], [C→d•, d] }                     → reduce C→d on {c,d}
+I5 = GOTO(I2,C) = { [S→CC•, $] }                                → reduce S→CC on {$}
+I6 = GOTO(I2,c) = { [C→c•C,$], [C→•cC,$], [C→•d,$] }            → NOTE: same core as I3, DIFFERENT lookahead ($, not c/d)
+I7 = GOTO(I2,d) = { [C→d•, $] }                                 → reduce C→d on {$} ONLY — different from I4!
+I8 = GOTO(I3,C) = { [C→cC•, c], [C→cC•, d] }                    → reduce C→cC on {c,d}
+I9 = GOTO(I6,C) = { [C→cC•, $] }                                → reduce C→cC on {$} ONLY — different from I8!
+GOTO(I3,c)=I3 (self-loop), GOTO(I3,d)=I4 (reuse)
+GOTO(I6,c)=I6 (self-loop), GOTO(I6,d)=I7 (reuse)</pre></div>
+<p><strong>Total: 10 distinct CLR states (I0–I9)</strong> — notice I3/I6 have the identical LR(0) core (same productions, same dot position) but DIFFERENT lookaheads, so CLR must keep them separate. Same for the pairs (I4,I7) and (I8,I9). This is exactly the "extra states" cost of CLR over SLR — and exactly what LALR will merge back (Section 30).</p>
+<p><strong>Hinglish mein samjho ye "extra states" wali baat:</strong> I3 aur I6 dono mein productions same hain (<code>C→c•C</code>, <code>C→•cC</code>, <code>C→•d</code>) — sirf lookahead alag hai (I3 mein {c,d}, I6 mein sirf {$}). SLR/LR(0) mein ye dono ek hi state ban jaate, kyunki wahan lookahead track hi nahi hota. Lekin CLR bahut precise hai — chunki dono ka "context" (yani kaha se aaye) alag hai, CLR unhe alag-alag state maanta hai. Isi wajah se CLR mein states zyada ban jaate hain.</p>
+
+<h3>Step 3 — ACTION / GOTO Table</h3>
+<div class="table-wrap"><table>
+<tr><th>State</th><th>c</th><th>d</th><th>$</th><th>S</th><th>C</th></tr>
+<tr><td>I0</td><td>s3</td><td>s4</td><td></td><td>1</td><td>2</td></tr>
+<tr><td>I1</td><td></td><td></td><td>ACC</td><td></td><td></td></tr>
+<tr><td>I2</td><td>s6</td><td>s7</td><td></td><td></td><td>5</td></tr>
+<tr><td>I3</td><td>s3</td><td>s4</td><td></td><td></td><td>8</td></tr>
+<tr><td>I4</td><td>r3</td><td>r3</td><td></td><td></td><td></td></tr>
+<tr><td>I5</td><td></td><td></td><td>r1</td><td></td><td></td></tr>
+<tr><td>I6</td><td>s6</td><td>s7</td><td></td><td></td><td>9</td></tr>
+<tr><td>I7</td><td></td><td></td><td>r3</td><td></td><td></td></tr>
+<tr><td>I8</td><td>r2</td><td>r2</td><td></td><td></td><td></td></tr>
+<tr><td>I9</td><td></td><td></td><td>r2</td><td></td><td></td></tr>
+</table></div>
+<p>Every reduce row now fills ONLY the item's own lookahead set (not the whole FOLLOW(C)={c,d,$}) — e.g. I4 reduces on {c,d} only, while I7 reduces on {$} only, even though both are "C→d". <strong>No conflicts → grammar is CLR(1)</strong> (in fact it was already SLR(1), so CLR just re-confirms it with more states).</p>
+</div>
+</div></section>
+<section class="topic" id="clr-closure-detailed"><div class="topic-head"><span class="icon">🔎</span><h2>29. CLR Closure — Detailed Rule</h2><span class="topic-num">Parsing · LR</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>CLR closure me har item ke saath lookahead chalta hai. Rule: item [A → α·Bβ, a] ho to B ke har production B → ·γ ke liye lookahead FIRST(βa) banega. Ye FIRST(βa) wali cheez hi CLR ka dil hai, aur SLR aur CLR ka main farak yahin dikhta hai.</p></div><div class="card">
+<p>If we have item <code>[A → α•Bβ, a]</code>, closure adds <code>[B → •γ, b]</code> for every <code>b ∈ FIRST(βa)</code>.</p>
+<div class="card">
+<h3>Slow, separate numerical example</h3>
+<p>Item: <code>[A → x•BC, $]</code>, where grammar has <code>B → p | ε</code>, <code>C → q</code>.</p>
+<p><strong>Here β = C (what's after B), a = $.</strong> Compute FIRST(βa) = FIRST(C $).</p>
+<p><strong>Step 1:</strong> FIRST(C) — C→q only, so FIRST(C) = {q} (C is not nullable, so we do NOT need to also look at 'a'=$).</p>
+<p><strong>Step 2:</strong> Since C cannot derive ε, FIRST(Cβ...) = FIRST(C) = {q} exactly — the trailing $ is irrelevant here because C already guarantees a terminal.</p>
+<p><strong>Step 3 — items added:</strong> <code>[B → •p, q]</code> and <code>[B → •ε, q]</code> (i.e. <code>[B → •, q]</code>).</p>
+<p><strong>Contrast — if instead β were nullable</strong> (say β = D where D→ε only): FIRST(Dβa) would need to include 'a' itself too, since D can vanish — giving lookahead set {FIRST(D)−ε} ∪ {a}. This is exactly why the rule says "FIRST(βa)" and not just "FIRST(β)" — the trailing 'a' is a safety net for when β itself might disappear.</p>
+</div>
+</div></section>
+<section class="topic" id="lalr"><div class="topic-head"><span class="icon">🧩</span><h2>30. LALR Parsing</h2><span class="topic-num">Parsing · LR · Flagship Topic</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>LALR = CLR ke wo states merge karna jinka LR(0) core same ho, lookaheads ka union lekar. Isse states utne hi rehte hain jitne SLR me, par power CLR ke kareeb milti hai. Dhyan rahe: merge karne par kabhi kabhi naya reduce/reduce conflict aa sakta hai (shift/reduce conflict naya nahi aata).</p></div><div class="card">
+<h3>What is LALR and why was it introduced?</h3>
+<p>CLR is powerful but creates MANY states (10 in our example, vs SLR's 7) — expensive in memory for large grammars. LALR's key idea:</p>
+<div class="callout tip"><b>💡 Main Idea:</b> CLR states that have the exact same <strong>LR(0) core</strong> (same productions, same dot positions — ignoring lookaheads) can be safely <strong>merged</strong> into one state, by simply taking the UNION of their lookaheads. This gives (almost) all of CLR's power with (usually) as few states as SLR.</div>
+
+<h3>LR(0) Core</h3>
+<p>The "core" of a set of LR(1) items is just the set of LR(0) items you get by stripping off all the lookaheads.</p>
+
+<div class="card">
+<h3>Hard LALR Problem 1 — merge the CLR states built in Section 28</h3>
+<div class="roadmap">
+<span class="node">CLR states (10)</span><span class="arrow">→</span><span class="node">Find same LR(0) cores</span><span class="arrow">→</span>
+<span class="node">Merge them</span><span class="arrow">→</span><span class="node">Combine lookaheads</span><span class="arrow">→</span><span class="node">LALR table</span>
+</div>
+<p><strong>Step 1 — Hinglish mein samjho, same-core states dhoondte hain:</strong> Hume Section 28 ke 10 CLR states mein se dekhna hai ki kaunse states ka "core" (matlab productions + dot position, lookahead hataake) bilkul same hai.</p>
+<ul class="keypoints">
+<li>I3 ka core = {C→c•C, C→•cC, C→•d} aur I6 ka core = {C→c•C, C→•cC, C→•d} — dono BILKUL same hain (sirf lookahead alag tha) → inhe merge karke ek naya I3' bana do.</li>
+<li>I4 ka core = {C→d•} aur I7 ka core = {C→d•} — same hai → merge karke I4' bana do.</li>
+<li>I8 ka core = {C→cC•} aur I9 ka core = {C→cC•} — same hai → merge karke I8' bana do.</li>
+<li>I0, I1, I2, I5 ka core kisi aur state se match nahi karta — inhe waise hi rehne do, koi merging nahi.</li>
+</ul>
+<p><strong>Step 2 — Ab lookaheads combine karte hain (bas UNION lena hai, kuch bhi complex nahi):</strong></p>
+<ul class="keypoints">
+<li>I3' = I3 ∪ I6 → dono ke lookaheads jod do: {c,d} ∪ {$} = {c,d,$} — arre, ye to bilkul SLR waale FOLLOW(C) ke barabar hi aa gaya!</li>
+<li>I4' = I4 ∪ I7 → C→d• ab {c,d} ∪ {$} = {c,d,$} par reduce karega</li>
+<li>I8' = I8 ∪ I9 → C→cC• ab {c,d} ∪ {$} = {c,d,$} par reduce karega</li>
+</ul>
+<p><strong>Result samjho:</strong> Ab humare paas sirf 7 LALR states bache (I0, I1, I2, I3', I4', I5, I8') — bilkul Section 27 ke SLR table jaise! Aisa isliye hua kyunki ye grammar itni simple hai ki SLR ka FOLLOW-based approximation yahan already perfect tha. Lekin ye HAMESHA nahi hota — kuch grammars aisi bhi hoti hain jo LALR hain lekin SLR NAHI hain, isliye har grammar ke liye alag se check karna padta hai.</p>
+</div>
+
+<div class="card">
+<h3>Hard LALR Problem 2 — a case where merging genuinely changes reduce lookaheads (conceptual)</h3>
+<p>Suppose two CLR states have the same core <code>{X → α•, }</code> but one carries lookahead {a} and the other carries lookahead {b} (different, non-overlapping sets, arising from different contexts reaching the same core). After LALR merging, the merged state reduces on {a, b} — a UNION, never a narrowing. This is precisely why LALR can occasionally introduce a reduce/reduce conflict that did NOT exist in CLR (if two DIFFERENT productions with the same core end up needing to reduce on overlapping lookaheads after the union) — this is the one theoretical weakness of LALR versus CLR. In our worked grammar this did not happen (Problem 1), but always CHECK for it after merging by scanning every merged state for two different complete items whose combined lookaheads overlap.</p>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> 
+<ul style="margin:0;">
+<li>Merging states that have similar-LOOKING but not identical LR(0) cores (dot position must match EXACTLY, not just "close").</li>
+<li>Forgetting to check for new reduce/reduce conflicts introduced by the lookahead union after merging.</li>
+<li>Assuming LALR always equals SLR in state count — true here, but not a general law.</li>
+</ul>
+</div>
+</div></section>
+<section class="topic" id="slr-clr-lalr-compare"><div class="topic-head"><span class="icon">⚖️</span><h2>31. SLR vs CLR vs LALR</h2><span class="topic-num">Parsing · LR</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Teeno parsers ek hi LR(0) skeleton par bane hain, farak sirf reduce ki jagah decide karne me hai: SLR FOLLOW(A) use karta hai (sabse loose), CLR har item ka apna lookahead (sabse exact), LALR CLR ke merged states. Power: SLR < LALR < CLR, aur table size: SLR = LALR < CLR.</p></div><div class="diagram-wrap"><svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a4" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" style="fill:var(--accent-2)"/></marker></defs><rect class="box" x="10" y="10" width="540" height="230" rx="14"/><text x="280" y="32" text-anchor="middle" class="t-b">CLR(1) = LR(1)  (sabse powerful)</text><rect class="boxc" x="40" y="45" width="480" height="180" rx="12"/><text x="280" y="67" text-anchor="middle" class="t-b">LALR(1)  (YACC / Bison)</text><rect class="boxb" x="75" y="80" width="410" height="130" rx="10"/><text x="280" y="102" text-anchor="middle" class="t-b">SLR(1)</text><rect class="boxa" x="115" y="115" width="330" height="80" rx="8"/><text x="280" y="145" text-anchor="middle" class="t-b">LR(0)</text><text x="280" y="165" text-anchor="middle" class="t-s">LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1)</text></svg></div><div class="svgcap">Figure: Parsers ki power hierarchy (andar wala bahar wale se kamzor).</div><div class="card">
+<div class="table-wrap"><table>
+<tr><th>Feature</th><th>SLR(1)</th><th>CLR(1)</th><th>LALR(1)</th></tr>
+<tr><td>Items used</td><td>LR(0) items</td><td>LR(1) items (item + lookahead)</td><td>LR(1) items, merged by LR(0) core</td></tr>
+<tr><td>Reduce decided by</td><td>whole FOLLOW(A)</td><td>item-specific lookahead</td><td>union of merged lookaheads</td></tr>
+<tr><td>Number of states</td><td>Fewest</td><td>Most (can be very large)</td><td>Same as SLR/LR(0) count, usually</td></tr>
+<tr><td>Parsing power</td><td>Weakest of the three</td><td>Strongest</td><td>Almost as strong as CLR</td></tr>
+<tr><td>Table size</td><td>Smallest</td><td>Largest</td><td>Small (same as SLR)</td></tr>
+<tr><td>Conflicts</td><td>Most likely (approximate lookahead)</td><td>Fewest (precise lookahead)</td><td>Rarely, occasionally reduce/reduce after merge</td></tr>
+<tr><td>Construction complexity</td><td>Simplest</td><td>Most complex / expensive</td><td>Moderate (CLR + merge step)</td></tr>
+<tr><td>Practical use</td><td>Simple languages, teaching</td><td>Rarely used directly (too many states for big grammars)</td><td>Used by real tools: yacc, bison</td></tr>
+</table></div>
+<div class="callout tip"><b>💡 Memory Trick:</b> "SLR is Simple but Sloppy (uses whole FOLLOW). CLR is Correct but Costly (too many states). LALR is the practical middle ground — Lookaheads Amalgamated, roughly as small as SLR, roughly as powerful as CLR."</div>
+</div></section>
+<section class="topic" id="ambiguous-parsing"><div class="topic-head"><span class="icon">⚠️</span><h2>32. Parsing with Ambiguous Grammar</h2><span class="topic-num">Parsing · LR</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Ambiguous grammar me LR table me conflict aata hai kyunki ek hi cell me do actions fit hote hain. Fix do tareeke se: ya to grammar rewrite karo (precedence levels E, T, F banao), ya table me precedence aur associativity ke rule se conflict khud resolve karo. YACC/Bison yahi karte hain.</p></div><div class="card">
+<p>An ambiguous grammar (Section 6) will show up during LR table construction as <strong>shift/reduce</strong> or <strong>reduce/reduce</strong> conflicts (Section 21) — some state will contain both a "dot at end" (reduce) item and a "dot before terminal" (shift) item for the same lookahead, or two different "dot at end" items with overlapping lookaheads.</p>
+<h3>Resolving conflicts using precedence & associativity</h3>
+<p>Instead of rewriting the grammar into layers (Section 6), many real parser generators let you directly declare precedence and associativity for each operator, and resolve conflicts automatically:</p>
+<ul class="keypoints">
+<li>If the incoming terminal has <strong>higher precedence</strong> than the operator on the stack → <strong>shift</strong> (let the tighter-binding operator group first).</li>
+<li>If <strong>lower or equal precedence and left-associative</strong> → <strong>reduce</strong> (finish the current operator before starting the next).</li>
+<li>If <strong>equal precedence and right-associative</strong> (e.g. exponentiation <code>^</code>) → <strong>shift</strong>.</li>
+</ul>
+<div class="card">
+<h3>Worked example — E→E+E|E*E|id, resolving with precedence</h3>
+<p>At stack "... E + E" with lookahead "*": since * has higher precedence than + → SHIFT * (let it bind tighter). At stack "... E * E" with lookahead "+": + has lower precedence than * → REDUCE E*E→E first (finish the multiplication), then continue. This mirrors exactly Hard Problem 1 of Section 20 (Shift-Reduce Parsing).</p>
+</div>
+</div></section>
+<section class="topic" id="operator-precedence"><div class="topic-head"><span class="icon">➗</span><h2>33. Operator Precedence Parsing</h2><span class="topic-num">Parsing · Operator Precedence · Flagship Topic</span></div><div class="card">
+<h3>Why is it needed?</h3>
+<p>Operator precedence parsing is a simple, fast bottom-up technique specifically for "operator grammars" (grammars where no production has two adjacent non-terminals with nothing between them). It parses using only <strong>precedence relations between terminal pairs</strong> — no items, no states — making it easy to hand-construct for expression grammars.</p>
+<h3>The Three Relations</h3>
+<div class="table-wrap"><table>
+<tr><th>Relation</th><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>Yields precedence</td><td>a ⋖ b</td><td>a has lower precedence than b → SHIFT b</td></tr>
+<tr><td>Equal precedence</td><td>a ≐ b</td><td>a and b match directly (e.g. matching parentheses)</td></tr>
+<tr><td>Takes precedence</td><td>a ⋗ b</td><td>a has higher precedence than b → REDUCE (pop back to a)</td></tr>
+</table></div>
+
+<h3>FIRSTVT and LASTVT</h3>
+<p><code>FIRSTVT(A)</code> = every terminal that can appear as the FIRST terminal in some derivation from A, OR immediately after a leading non-terminal. <code>LASTVT(A)</code> = every terminal that can appear as the LAST terminal, OR immediately before a trailing non-terminal.</p>
+<div class="callout intuition"><b>🗣️ Hinglish:</b> FIRSTVT(A) matlab A se derive hone waali string ka sabse pehla terminal kya ho sakta hai (chahe wo directly ho ya kisi leading non-terminal ke turant baad ho). LASTVT(A) isi ka mirror hai — sabse aakhri terminal, ya trailing non-terminal se turant pehle wala terminal.</div>
+<h3>Rules to build the relation table from FIRSTVT/LASTVT</h3>
+<ol>
+<li>If A → α a B β (terminal a directly followed by non-terminal B): <code>a ⋖ c</code> for every c ∈ FIRSTVT(B).</li>
+<li>If A → α B b β (non-terminal B directly followed by terminal b): <code>c ⋗ b</code> for every c ∈ LASTVT(B).</li>
+<li>If A → α a b β or α a B b β (terminals a, b adjacent, with at most one non-terminal between): <code>a ≐ b</code>.</li>
+<li>Add <code>$ ⋖ c</code> for every c ∈ FIRSTVT(Start), <code>c ⋗ $</code> for every c ∈ LASTVT(Start), and <code>$ ≐ $</code> for accept.</li>
+</ol>
+
+<div class="card">
+<h3>Hard Problem 1 — full operator precedence table + parse</h3>
+<h4 style="margin-top:1rem;">1. Grammar</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb64')">Copy</button><pre id="cb64">E → E + T | T
+T → T * F | F
+F → id</pre></div>
+<h3>2. FIRSTVT (Hinglish mein, neeche se upar ki taraf banate hain: pehle F, phir T, phir E)</h3>
+<p><strong>FIRSTVT(F) nikalते hain:</strong> F ki sirf ek production hai <code>F → id</code>, jo seedha terminal 'id' se shuru hoti hai. Jab production seedha terminal se shuru ho, wo terminal FIRSTVT mein turant chala jaata hai. Isliye <code>FIRSTVT(F) = {id}</code>.</p>
+<p><strong>FIRSTVT(T) nikalте hain:</strong> Do productions hain — <code>T→T*F</code> aur <code>T→F</code>. Pehli mein leading symbol khud T hai (non-terminal), aur uske TURANT BAAD '*' terminal aa raha hai — rule kehta hai jab non-terminal ke turant baad terminal ho, wo terminal seedha add ho jaata hai. Isliye '*' add karo. Doosri production <code>T→F</code> mein leading symbol F hai (non-terminal), isliye humein FIRSTVT(F) ko propagate (aage badhana) karna hai — wo hai {id}. Combine karke: <code>FIRSTVT(T) = { *, id }</code>.</p>
+<p><strong>FIRSTVT(E) nikalте hain:</strong> Bilkul same pattern — <code>E→E+T</code> mein leading E ke turant baad '+' hai, isliye '+' add karo. <code>E→T</code> mein FIRSTVT(T)={*,id} ko propagate karo. Final: <code>FIRSTVT(E) = { +, *, id }</code>.</p>
+<h3>3. LASTVT (bilkul mirror-image process, lekin RIGHT se dekhte hain)</h3>
+<p><strong>LASTVT(F) = {id}</strong> — seedha F→id se, kyunki 'id' trailing terminal hai.</p>
+<p><strong>LASTVT(T) nikalте hain:</strong> <code>T→T*F</code> mein trailing (aakhri) symbol F hai (non-terminal), aur uske TURANT PEHLE '*' hai — isliye '*' add karo. <code>T→F</code> mein LASTVT(F)={id} propagate karo. Final: <code>LASTVT(T) = { *, id }</code>.</p>
+<p><strong>LASTVT(E) nikalते hain:</strong> <code>E→E+T</code> mein trailing T ke turant pehle '+' hai, isliye '+' add karo. <code>E→T</code> mein LASTVT(T)={*,id} propagate karo. Final: <code>LASTVT(E) = { +, *, id }</code>.</p>
+
+<h3>4. Ab relations banate hain — har ek ke peeche ka reason samjhte hain</h3>
+<ul class="keypoints">
+<li><strong>Production <code>E→E+T</code> se:</strong> '+' ke turant baad non-terminal T hai, isliye rule 2 lagega — <code>+ ⋖ c</code> for c∈FIRSTVT(T)={*,id} → matlab <strong>+⋖*</strong> aur <strong>+⋖id</strong>. Doosri taraf, non-terminal E ke turant baad '+' hai, isliye rule 3 lagega — <code>c ⋗ +</code> for c∈LASTVT(E)={+,*,id} → matlab <strong>+⋗+, *⋗+, id⋗+</strong>.</li>
+<li><strong>Production <code>T→T*F</code> se:</strong> Same tarah — '*' ke turant baad non-terminal F hai → <code>* ⋖ c</code> for c∈FIRSTVT(F)={id} → <strong>*⋖id</strong>. Non-terminal T ke turant baad '*' hai → <code>c ⋗ *</code> for c∈LASTVT(T)={*,id} → <strong>*⋗*, id⋗*</strong>.</li>
+<li><strong>Endmarker $ ke liye:</strong> Start symbol E hai, isliye $⋖c for c∈FIRSTVT(E)={+,*,id} → <strong>$⋖+, $⋖*, $⋖id</strong>, aur c⋗$ for c∈LASTVT(E) → <strong>+⋗$, *⋗$, id⋗$</strong>. Aur accept ke liye <strong>$≐$</strong>.</li>
+</ul>
+
+<h3>5. Precedence Relation Table</h3>
+<div class="table-wrap"><table>
+<tr><th></th><th>id</th><th>+</th><th>*</th><th>$</th></tr>
+<tr><td>id</td><td></td><td>⋗</td><td>⋗</td><td>⋗</td></tr>
+<tr><td>+</td><td>⋖</td><td>⋗</td><td>⋖</td><td>⋗</td></tr>
+<tr><td>*</td><td>⋖</td><td>⋗</td><td>⋗</td><td>⋗</td></tr>
+<tr><td>$</td><td>⋖</td><td>⋖</td><td>⋖</td><td>≐</td></tr>
+</table></div>
+<p><strong>Sanity check:</strong> '*' row vs '+' column gives ⋗ (multiplication finishes/reduces before a lower-precedence + is allowed to shift) — this correctly encodes "* binds tighter than +". '+' row vs '+' column gives ⋗ (reduce) — correctly encodes left-associativity of +.</p>
+
+<h3>6. Parse "id + id * id"</h3>
+<div class="table-wrap"><table><tr><th>Stack</th><th>Input</th><th>Relation</th><th>Action</th></tr>
+<tr><td>$</td><td>id+id*id$</td><td>$ ⋖ id</td><td>Shift id</td></tr>
+<tr><td>$ id</td><td>+id*id$</td><td>id ⋗ +</td><td>Reduce (id is complete handle → F→id→T→E)</td></tr>
+<tr><td>$</td><td>+id*id$</td><td>$ ⋖ +</td><td>Shift +</td></tr>
+<tr><td>$ +</td><td>id*id$</td><td>+ ⋖ id</td><td>Shift id</td></tr>
+<tr><td>$ + id</td><td>*id$</td><td>id ⋗ *</td><td>Reduce id (handle)</td></tr>
+<tr><td>$ +</td><td>*id$</td><td>+ ⋖ *</td><td>Shift * (higher precedence — let it bind first)</td></tr>
+<tr><td>$ + *</td><td>id$</td><td>* ⋖ id</td><td>Shift id</td></tr>
+<tr><td>$ + * id</td><td>$</td><td>id ⋗ $</td><td>Reduce id (handle)</td></tr>
+<tr><td>$ + *</td><td>$</td><td>* ⋗ $</td><td>Reduce (handle is "T*F" between the ⋖ before * and this ⋗ → reduces to T)</td></tr>
+<tr><td>$ +</td><td>$</td><td>+ ⋗ $</td><td>Reduce (handle "E+T" → reduces to E)</td></tr>
+<tr><td>$</td><td>$</td><td>$ ≐ $</td><td>ACCEPT</td></tr>
+</table></div>
+<p><strong>How the handle is found in practice:</strong> scan the stack from the top-left ⋖ mark (the most recent shift-in point) up to the first ⋗ found — everything between is the handle to reduce. This correctly produces "id*id" reducing before the outer "+", matching normal arithmetic precedence.</p>
+</div>
+
+<div class="card">
+<h3>Hard Problem 2 — extended grammar with parentheses (concise)</h3>
+<div class="codeblock"><button class="copybtn" onclick="copyBlock('cb65')">Copy</button><pre id="cb65">E → E + T | T
+T → T * F | F
+F → ( E ) | id</pre></div>
+<p><strong>New FIRSTVT/LASTVT additions from F→(E):</strong> FIRSTVT(F) gains '(' (direct leading terminal) → <code>FIRSTVT(F)={(, id}</code>, which propagates: <code>FIRSTVT(T)={*,(,id}</code>, <code>FIRSTVT(E)={+,*,(,id}</code>. Similarly LASTVT(F) gains ')' → <code>LASTVT(F)={), id}</code>, propagating: <code>LASTVT(T)={*,),id}</code>, <code>LASTVT(E)={+,*,),id}</code>.</p>
+<p><strong>New relations from F→(E):</strong> '(' directly precedes E → <code>( ⋖ c</code> for c∈FIRSTVT(E)={+,*,(,id}. E directly precedes ')' → <code>c ⋗ )</code> for c∈LASTVT(E)={+,*,),id}. Also '(' and ')' are directly matched around a single non-terminal → <strong>( ≐ )</strong> (special rule 3: adjacent terminals with exactly one non-terminal between them get ≐, marking a matched pair).</p>
+<p>Parsing "(id+id)*id" now proceeds exactly like Hard Problem 1 inside the parentheses, with the extra rule that stack-top '(' meeting input ')' gives <strong>≐</strong> — shift ')' as a MATCH (not a precedence shift), then reduce the whole "(E)" back to F once the inner expression is fully reduced.</p>
+</div>
+<div class="callout mistake"><b>⚠️ Common Mistakes:</b> 
+<ul style="margin:0;">
+<li>Confusing FIRSTVT/LASTVT with plain FIRST/FOLLOW — FIRSTVT only tracks TERMINALS reachable at the front (including right after a leading non-terminal), it is not the same set as FIRST.</li>
+<li>Missing the "$ ≐ $" accept relation, or forgetting to add $ relations at all.</li>
+<li>Forgetting the direct ≐ relation for matched pairs like "( )".</li>
+</ul>
+</div>
+<div class="callout tip"><b>💡 Exam Trick:</b> Build FIRSTVT/LASTVT bottom-up in the SAME order as the grammar's precedence layers (innermost non-terminal first: F, then T, then E) — this guarantees each set is fully known before you need it for propagation.</div>
+</div></section>
+<section class="topic" id="differences"><div class="topic-head"><span class="icon">🆚</span><h2>34. Important Differences (Exam Quick-Reference)</h2><span class="topic-num">Comparisons</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Ye section exam se pehle ki quick comparison hai. Har table me do cheezon ka farak ek nazar me dikhta hai, isliye 'differentiate between' wale 2-marks aur 5-marks ke sawaalon ke liye seedha yahin se likh sakte ho.</p></div><div class="card">
+
+<h3>CFG vs Regular Grammar</h3>
+<div class="table-wrap"><table><tr><th>CFG</th><th>Regular Grammar</th></tr>
+<tr><td>Productions of form A → α (α any string of terminals/non-terminals)</td><td>Productions restricted to A → aB or A → a (linear form)</td></tr>
+<tr><td>Can express nested/recursive structures (balanced parens, palindromes)</td><td>Cannot express nesting/matching (no memory of depth)</td></tr>
+<tr><td>Recognized by Pushdown Automata</td><td>Recognized by Finite Automata</td></tr>
+</table></div>
+
+<h3>Derivation vs Parse Tree</h3>
+<div class="table-wrap"><table><tr><th>Derivation</th><th>Parse Tree</th></tr>
+<tr><td>A textual sequence of production applications</td><td>A graphical/hierarchical structure</td></tr>
+<tr><td>Order of expansion matters (LMD ≠ RMD as sequences)</td><td>Same tree for both LMD and RMD (order-independent), if grammar is unambiguous</td></tr>
+</table></div>
+
+<h3>Leftmost vs Rightmost Derivation</h3>
+<div class="table-wrap"><table><tr><th>Leftmost (LMD)</th><th>Rightmost (RMD)</th></tr>
+<tr><td>Always expands the leftmost non-terminal</td><td>Always expands the rightmost non-terminal</td></tr>
+<tr><td>Naturally matches top-down parsing</td><td>Its REVERSE naturally matches bottom-up (LR) parsing</td></tr>
+</table></div>
+
+<h3>Top-Down vs Bottom-Up Parsing</h3>
+<div class="table-wrap"><table><tr><th>Top-Down</th><th>Bottom-Up</th></tr>
+<tr><td>Starts at S, derives toward the input string</td><td>Starts at the input string, reduces toward S</td></tr>
+<tr><td>Builds parse tree root → leaves</td><td>Builds parse tree leaves → root</td></tr>
+<tr><td>Cannot handle left recursion directly</td><td>Handles left recursion naturally</td></tr>
+<tr><td>Examples: Recursive Descent, LL(1)</td><td>Examples: Shift-Reduce, LR family (SLR/CLR/LALR)</td></tr>
+</table></div>
+
+<h3>Recursive Descent vs Predictive Parsing</h3>
+<div class="table-wrap"><table><tr><th>Recursive Descent</th><th>Predictive Parsing</th></tr>
+<tr><td>Implemented as a set of mutually recursive functions</td><td>Implemented using an explicit table + stack (non-recursive)</td></tr>
+<tr><td>May involve backtracking (in the general form)</td><td>No backtracking — always table-driven, 1 lookahead</td></tr>
+<tr><td>Easier to hand-code</td><td>Easier to generate automatically from grammar</td></tr>
+</table></div>
+
+<h3>LL(1) vs LR</h3>
+<div class="table-wrap"><table><tr><th>LL(1)</th><th>LR</th></tr>
+<tr><td>Top-down, produces leftmost derivation</td><td>Bottom-up, produces rightmost derivation in reverse</td></tr>
+<tr><td>Cannot handle left recursion or ambiguity</td><td>Naturally handles left recursion; more grammars are LR than LL</td></tr>
+<tr><td>Simpler tables, less powerful</td><td>More complex tables, strictly more powerful class of grammars</td></tr>
+</table></div>
+
+<h3>SLR vs CLR vs LALR</h3>
+<p>See the full comparison table in Section 31.</p>
+
+<h3>Shift vs Reduce</h3>
+<div class="table-wrap"><table><tr><th>Shift</th><th>Reduce</th></tr>
+<tr><td>Push next input symbol onto stack</td><td>Pop a handle (RHS) off stack, push corresponding LHS</td></tr>
+<tr><td>Moves parsing forward through input</td><td>Builds/completes part of the parse tree</td></tr>
+</table></div>
+
+<h3>Ambiguous vs Unambiguous Grammar</h3>
+<div class="table-wrap"><table><tr><th>Ambiguous</th><th>Unambiguous</th></tr>
+<tr><td>At least one string has 2+ parse trees</td><td>Every string has exactly one parse tree</td></tr>
+<tr><td>Causes shift/reduce or reduce/reduce conflicts in LR construction</td><td>Conflict-free LR construction (if the grammar is also in the appropriate class)</td></tr>
+</table></div>
+</div></section>
+<section class="topic" id="revision-sheet"><div class="topic-head"><span class="icon">📋</span><h2>35. One-Day Revision Sheet</h2><span class="topic-num">Revision</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Exam se ek din pehle sirf ye sheet padho. Pehle definitions aur formulas ek baar padho, phir bina dekhe FIRST/FOLLOW aur ek SLR table kagaz par banane ki koshish karo. Jo step bhool jao wahi tumhari weak jagah hai.</p></div><div class="card">
+
+<h3>CFG</h3>
+<ul class="keypoints">
+<li><strong>G = (V, T, P, S)</strong> — Variables, Terminals, Productions, Start symbol.</li>
+<li>Derivation = sequence of production applications; Sentential form = intermediate string; Sentence = all-terminal string.</li>
+<li>LMD expands leftmost NT always; RMD expands rightmost NT always.</li>
+<li>Parse tree = graphical form of a derivation; yield = leaves read left to right.</li>
+<li>Ambiguous grammar = some string has 2+ parse trees / 2+ LMDs / 2+ RMDs. Fix via layered precedence grammar.</li>
+</ul>
+
+<h3>LL / Top-Down</h3>
+<ul class="keypoints">
+<li><strong>FIRST(X):</strong> terminals that can start a string derived from X (+ ε if X is nullable).</li>
+<li><strong>FOLLOW(A):</strong> terminals that can appear immediately after A (+ $ if A can be last).</li>
+<li><strong>Left recursion removal:</strong> A→Aα|β becomes A→βA', A'→αA'|ε.</li>
+<li><strong>Left factoring:</strong> A→αβ₁|αβ₂ becomes A→αA', A'→β₁|β₂.</li>
+<li><strong>LL(1) table:</strong> for A→α, place at M[A,a] for a∈FIRST(α); if ε∈FIRST(α), also M[A,b] for b∈FOLLOW(A).</li>
+<li><strong>Predictive parsing:</strong> stack + table, non-terminal on top → replace by production RHS (M[NT,input]); terminal on top → match directly.</li>
+<li><strong>Recursive descent:</strong> one function per non-terminal, calling each other recursively — requires no left recursion.</li>
+<li><strong>Error handling:</strong> empty table cell = error; use FOLLOW(A) as synchronizing set for panic-mode recovery.</li>
+</ul>
+
+<h3>Bottom-Up / LR</h3>
+<ul class="keypoints">
+<li><strong>Shift-Reduce:</strong> Shift = push input; Reduce = pop handle, push LHS; Accept when stack=start symbol & input empty.</li>
+<li><strong>Handle</strong> = the substring that's correct to reduce right now.</li>
+<li><strong>LR item:</strong> production with a dot showing progress; dot at end = ready to reduce.</li>
+<li><strong>Closure(I):</strong> if dot is before non-terminal B, add all of B's productions with dot at start; repeat till fixed point.</li>
+<li><strong>GOTO(I,X):</strong> move dot past X in all applicable items, then take closure.</li>
+<li><strong>SLR:</strong> reduce item A→α• fills ACTION row at every symbol in FOLLOW(A).</li>
+<li><strong>CLR:</strong> items carry a specific lookahead [A→α•β,a]; closure rule adds [B→•γ,b] for b∈FIRST(βa); reduce only on that exact lookahead.</li>
+<li><strong>LALR:</strong> merge CLR states with identical LR(0) core, union their lookaheads — same state count as SLR usually, almost CLR's power.</li>
+<li><strong>Power order:</strong> LR(0) &lt; SLR(1) &lt; LALR(1) &lt; CLR(1) — but LALR ≈ CLR in practice with far fewer states.</li>
+</ul>
+
+<h3>Operator Precedence</h3>
+<ul class="keypoints">
+<li><strong>FIRSTVT(A):</strong> terminals that can be first, or immediately follow a leading non-terminal, in strings derived from A.</li>
+<li><strong>LASTVT(A):</strong> mirror — terminals that can be last, or immediately precede a trailing non-terminal.</li>
+<li><strong>Relations:</strong> a⋖b (shift), a≐b (match), a⋗b (reduce).</li>
+<li><strong>Construction rule:</strong> a directly before non-terminal B → a⋖c for c∈FIRSTVT(B). Non-terminal B directly before b → c⋗b for c∈LASTVT(B). Adjacent terminals (≤1 NT between) → a≐b.</li>
+<li><strong>Parsing:</strong> scan stack-top vs input using the table; ⋖/≐ → shift; ⋗ → reduce (pop back to the matching ⋖ point).</li>
+</ul>
+</div></section>
+<section class="topic" id="important-questions"><div class="topic-head"><span class="icon">🎯</span><h2>36. Very Important Exam Questions</h2><span class="topic-num">Exam Prep</span></div><div class="card"><h3>Samajhne ke liye <span class="lang-tag">Hinglish</span></h3><p>Ye wo sawaal hain jo bar-bar exam me aate hain. Pehle khud solve karne ki koshish karo, phir answer se match karo. Numericals me sirf final answer nahi, har step likhna zaroori hai kyunki step-wise marking hoti hai.</p></div><div class="card">
+
+<h3>Easy</h3>
+<ol>
+<li>Define CFG. Give an example grammar for a simple language.</li>
+<li>What is the difference between a terminal and a non-terminal?</li>
+<li>Define leftmost and rightmost derivation.</li>
+<li>What is a parse tree? Draw one for a simple string.</li>
+<li>What does LL(1) stand for?</li>
+</ol>
+
+<h3>Medium</h3>
+<ol>
+<li>Remove left recursion from a given grammar. ⭐</li>
+<li>Perform left factoring on a given grammar. ⭐</li>
+<li>Compute FIRST and FOLLOW for a given grammar. ⭐</li>
+<li>Explain shift, reduce, accept, and error actions with an example.</li>
+<li>Differentiate top-down and bottom-up parsing.</li>
+</ol>
+
+<h3>Hard</h3>
+<ol>
+<li>Construct an LL(1) parsing table for a given grammar and check whether it is LL(1). ⭐</li>
+<li>Show that a given grammar (e.g. E→E+E|E*E|id) is ambiguous by drawing two parse trees. ⭐</li>
+<li>Construct LR(0) items, closure, and GOTO for a given grammar. ⭐</li>
+<li>Construct the SLR parsing table for a given grammar completely, showing all states. ⭐⭐</li>
+<li>Trace a shift-reduce / predictive parse for a given input string, showing stack/input/action at every step. ⭐</li>
+</ol>
+
+<h3>Very Hard</h3>
+<ol>
+<li>Construct the CLR(1) parsing table for a given grammar, showing every LR(1) item with its lookahead. ⭐⭐</li>
+<li>Construct the LALR(1) parsing table by merging CLR states, and explicitly show which states merge and why. ⭐⭐</li>
+<li>Compute FIRSTVT and LASTVT for a given grammar and build the complete operator-precedence relation table. ⭐⭐</li>
+<li>Given a grammar, identify whether it is SLR(1) but not LL(1), or vice versa, with justification. ⭐⭐</li>
+<li>For a grammar with a shift/reduce conflict, explain the cause and resolve it via precedence & associativity, then re-derive the corrected (unambiguous) parsing table. ⭐⭐</li>
+</ol>
+</div></section></main></div>
+<footer>End of notes — CFG &amp; Parsing, RTU Engineering 2nd Year. Use the search bar or sidebar to revisit any topic. Good luck! 🎓</footer><button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button><script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('atcd2-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('atcd2-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+</script></body></html>

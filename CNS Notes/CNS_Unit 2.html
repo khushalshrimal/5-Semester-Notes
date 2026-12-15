@@ -1,0 +1,1161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cryptography and Network Security Unit 2 — Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+
+/* ===== CNS Unit 1 content mapped to the AI notes design ===== */
+section.topic{padding-bottom:20px;}
+section.topic .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin:0 0 4px;}
+section.topic h1.pt{font-size:24px;margin:0 0 6px;color:var(--text);}
+section.topic .sub{font-family:var(--sans);font-size:14.5px;color:var(--text-dim);margin:0 0 16px;max-width:none;}
+section.topic h2{font-size:18px;margin:26px 0 10px;color:var(--accent-2);border-top:1px solid var(--border);padding-top:16px;}
+section.topic h3{font-size:15px;margin:18px 0 8px;color:var(--accent);}
+section.topic p{margin:0 0 12px;}
+section.topic ul,section.topic ol{padding-left:22px;}
+section.topic li{margin-bottom:6px;}
+section.topic .mono,section.topic code{font-family:var(--mono);background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+section.topic .toclist{columns:2;gap:24px;max-width:640px;margin:20px auto 0;text-align:left;}
+section.topic .toclist div{font-family:var(--sans);font-size:14px;margin-bottom:7px;break-inside:avoid;}
+section.topic .toclist .num{font-family:var(--mono);color:var(--accent);margin-right:8px;}
+@media (max-width:640px){section.topic .toclist{columns:1;}}
+.cover .kicker{font-family:var(--sans);font-size:13px;color:var(--accent-2);font-weight:700;margin-bottom:10px;}
+.cover .big{font-size:clamp(26px,5vw,42px);margin:0 0 8px;line-height:1.2;}
+.cover .accent{color:var(--accent);}
+.cover .lead{font-family:var(--sans);font-size:15px;color:var(--text-dim);max-width:62ch;margin:0 auto 18px;}
+.cover{padding-top:40px;}
+
+/* Hinglish box -> intuition callout */
+.hinglish{border-left:4px solid var(--accent-3);background:var(--remember-bg);padding:12px 16px;margin:14px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.hinglish .tag{display:block;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.6px;color:var(--accent-3);margin-bottom:6px;}
+.hinglish p{margin:0;max-width:none;}
+/* highlight boxes -> tip callout */
+.hi{border-left:4px solid var(--accent);background:var(--tip-bg);padding:12px 16px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid2 .hi{margin:0;}
+/* examples -> cards with given/solution look */
+.example{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);margin:16px 0;box-shadow:var(--shadow);overflow:hidden;}
+.example .exh{display:flex;align-items:center;gap:10px;background:var(--panel-2);padding:9px 16px;font-family:var(--sans);font-weight:800;font-size:13.5px;color:var(--accent);border-bottom:1px solid var(--border);}
+.example .exh .lvl{font-size:10.5px;background:var(--hard-bg);color:var(--accent-2);padding:2px 9px;border-radius:20px;border:1px solid var(--accent-2);letter-spacing:.5px;}
+.example .exb{padding:14px 16px;}
+.example .exb>p:first-child{border-left:5px solid var(--accent-3);background:var(--remember-bg);padding:10px 14px;margin:0 0 12px;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--sans);font-size:14.5px;max-width:none;}
+details.reveal{margin:0;border:none;padding:0;}
+details.reveal summary{display:inline-block;cursor:pointer;background:var(--accent);color:#fff;border-radius:3px;padding:6px 12px;font-family:var(--sans);font-weight:700;font-size:13px;list-style:none;user-select:none;}
+details.reveal summary::-webkit-details-marker{display:none;}
+details.reveal[open] summary{margin-bottom:12px;background:var(--accent-2);}
+ol.solution-steps{list-style:none;counter-reset:stp;margin:0;padding:0;max-width:none;}
+ol.solution-steps>li{counter-increment:stp;border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+ol.solution-steps>li::before{content:counter(stp) ".";font-weight:800;color:var(--accent);margin-right:8px;font-family:var(--mono);}
+ol.solution-steps>li.calc{background:var(--code-bg);color:var(--code-text);border-left-color:var(--accent-2);font-family:var(--mono);font-size:13.5px;overflow-x:auto;}
+ol.solution-steps>li.calc::before{color:var(--accent-2);}
+ol.solution-steps>li.answer{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);}
+ol.solution-steps>li.answer::before{content:"\2705";margin-right:8px;font-family:var(--sans);}
+ol.solution-steps .calc{display:block;background:var(--code-bg);color:var(--code-text);border-radius:3px;padding:7px 10px;margin-top:6px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;}
+ol.solution-steps .mono,ol.solution-steps li.calc .mono{background:var(--panel);}
+/* cipher grids -> diagram block */
+.cipher-grid{display:block;background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:13.5px;white-space:pre;overflow-x:auto;padding:14px 16px;border-radius:var(--radius);margin:12px 0;line-height:1.5;}
+/* live tool -> card */
+.tool{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent-3);border-radius:var(--radius);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow);font-family:var(--sans);}
+.tool label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;font-family:var(--sans);font-weight:700;}
+.tool input[type=text],.tool input[type=number]{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-family:var(--mono);font-size:14px;margin-bottom:10px;}
+.tool .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.tool .row>div{flex:1;min-width:140px;}
+.tool .out{font-family:var(--mono);background:var(--code-bg);color:var(--code-text);border-left:4px solid var(--accent);padding:10px 12px;border-radius:3px;word-break:break-all;min-height:20px;}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;}
+.badge{font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+section.topic table th{text-align:left;color:var(--text);}
+section.topic table td{text-align:left;}
+@media print{details.reveal summary{display:none;} .example .exb>p:first-child{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">CNS Notes<small>Unit 2 · Symmetric &amp; Asymmetric Key Ciphers</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#t1">Symmetric Key Ciphers</a><a href="#t6">Asymmetric Key Ciphers</a><a href="#t10">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"></aside><main id="stage"></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>Cryptography and Network Security · Unit 2</footer><script>
+const pages = [];
+
+/* ---------------- PAGE 1 : COVER ---------------- */
+pages.push({
+  group:"A", title:"Cover",
+  html:`
+  <div class="cover">
+    <div class="kicker">CS / IT — SEMESTER 4 · STUDY NOTES</div>
+    <h1 class="big">Symmetric &amp; Asymmetric<br><span class="accent">Key Ciphers</span></h1>
+    <p class="lead">Easy-language field notes for 2nd year engineering students — English + Hinglish explanations, structured step-by-step solutions for every hard example (no dense paragraphs), and a live modular-exponentiation tool. Fully mobile responsive with dark/light mode.</p>
+    <div class="toclist">
+      <div><span class="num">01</span>Block Cipher Principles</div>
+      <div><span class="num">02</span>Feistel Structure</div>
+      <div><span class="num">03</span>Block Cipher Modes</div>
+      <div><span class="num">04</span>DES</div>
+      <div><span class="num">05</span>AES</div>
+      <div><span class="num">06</span>Public Key Cryptosystem Principles</div>
+      <div><span class="num">07</span>RSA Algorithm</div>
+      <div><span class="num">08</span>ElGamal Cryptography</div>
+      <div><span class="num">09</span>Elliptic Curve Cryptography</div>
+      <div><span class="num">10</span>Quick Revision Sheet</div>
+    </div>
+  </div>`
+});
+
+/* ---------------- PAGE 2 : BLOCK CIPHER PRINCIPLES ---------------- */
+pages.push({group:"A", title:"Block Cipher Principles", html:`
+  <div class="kicker">SYMMETRIC KEY CIPHERS · 01</div>
+  <h1 class="pt">Block Cipher Principles</h1>
+  <div class="sub">The design rules that decide whether a block cipher will actually be secure.</div>
+
+  <p>A <strong>block cipher</strong> processes plaintext in fixed-size chunks (blocks), e.g. 64 or 128 bits at a time, producing a ciphertext block of the same size, using a key. Its strength depends on a handful of design parameters.</p>
+
+  <h3>Design parameters</h3>
+  <ul>
+    <li><strong>Block size:</strong> bigger blocks give more security (harder to build a frequency table of blocks) but cost more in speed/memory. 64-bit (DES) and 128-bit (AES) are common.</li>
+    <li><strong>Key size:</strong> bigger keys resist brute force better. 56-bit (DES) is now weak; 128/192/256-bit (AES) is strong.</li>
+    <li><strong>Number of rounds:</strong> a single round is rarely secure — repeating a weak round function many times builds up strong overall security (diminishing returns after a point).</li>
+    <li><strong>Subkey (round key) generation algorithm:</strong> the more complex, the harder for an attacker to work out round keys from the main key.</li>
+    <li><strong>Round function design:</strong> a good round function is fast and resists linear/differential cryptanalysis.</li>
+  </ul>
+
+  <h3>The Avalanche Effect</h3>
+  <p>A core requirement: a <strong>tiny change in input (even 1 bit of plaintext or key) should produce a large, unpredictable change in the output</strong> — ideally about half the output bits should flip. This is called the <strong>Strict Avalanche Criterion (SAC)</strong>: each output bit should change with probability ½ whenever a single input bit is flipped. Without a strong avalanche effect, an attacker could correlate small input changes to small output changes and slowly reconstruct the key.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Block cipher plaintext ko fixed-size blocks (jaise 64-bit ya 128-bit) me le kar process karta hai. Uski security in cheezon pe depend karti hai: <strong>block size</strong> (bada block = zyada secure), <strong>key size</strong> (bada key = brute force karna mushkil), <strong>rounds ki sankhya</strong> (ek round weak hota hai, lekin bahut saare rounds milke strong bana dete hain), aur <strong>round function ka design</strong>. Sabse important idea hai <strong>Avalanche Effect</strong> — agar plaintext ya key me sirf 1 bit bhi change karo, to ciphertext ke roughly aadhe bits change ho jaane chahiye. Agar ye nahi hota, to attacker chhote-chhote input changes ko ciphertext changes se link kar ke key nikal sakta hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Two 64-bit plaintexts differ in exactly 1 bit and are encrypted with the same key. The resulting ciphertexts differ in 32 out of 64 bits. Is this good avalanche behaviour? What would 4 bits of difference indicate?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall the ideal target: about half the output bits should flip for a 1-bit input change (SAC), i.e. ≈ 32 out of 64 bits for a 64-bit block.</li>
+          <li>Compare: the observed result is exactly 32/64 bits changed.</li>
+          <li class="answer">Answer: 32/64 = 50% is exactly the ideal — this is excellent avalanche behaviour, consistent with a strong cipher design.</li>
+          <li>Now consider the alternative case — only 4/64 bits changed.</li>
+          <li class="answer">4/64 ≈ 6% is far below the ~50% target — this would indicate a <strong>weak</strong> round function/insufficient rounds, making the cipher vulnerable to differential cryptanalysis (attacker can trace small, predictable changes through the rounds).</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compare a block cipher run with only 2 rounds versus the same cipher run with 16 rounds, against a differential cryptanalysis attack. Why does increasing rounds help, and why isn't "infinite rounds" the answer?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Understand differential cryptanalysis: it tracks how a specific input XOR difference propagates through rounds with high probability, to guess round-key bits.</li>
+          <li>With only 2 rounds: very few rounds means the input-output relationship stays close to linear/predictable — the attacker's differential trail survives with high probability, needing very few chosen-plaintext pairs to break the key.</li>
+          <li>With 16 rounds: each extra round multiplies the uncertainty (probability of the differential trail surviving drops multiplicatively per round), so after enough rounds the required number of chosen plaintexts to succeed becomes computationally infeasible.</li>
+          <li class="answer">Answer: more rounds exponentially increase the attacker's required effort — 16 rounds (like DES) is chosen specifically to push differential/linear cryptanalysis beyond brute-force cost.</li>
+          <li>Why not infinite rounds: every extra round adds real encryption/decryption time and hardware cost, with diminishing security gains once the cipher is already far more expensive to attack than to brute-force the key — so designers pick a round count with a safety margin, not the maximum possible.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 3 : FEISTEL STRUCTURE ---------------- */
+pages.push({group:"A", title:"Feistel Structure", html:`
+  <div class="kicker">SYMMETRIC KEY CIPHERS · 02</div>
+  <h1 class="pt">Feistel Structure</h1>
+  <div class="sub">A clever structure that lets encryption and decryption reuse the exact same algorithm.</div>
+
+  <p>Many block ciphers (like DES) are built as a <strong>Feistel cipher</strong>. The plaintext block is split into two equal halves, <span class="mono">L0</span> and <span class="mono">R0</span>. Each round then computes:</p>
+  <div class="hi">
+    <span class="mono">L<sub>i</sub> = R<sub>i-1</sub></span><br>
+    <span class="mono">R<sub>i</sub> = L<sub>i-1</sub> ⊕ F(R<sub>i-1</sub>, K<sub>i</sub>)</span>
+  </div>
+  <p>where <span class="mono">F</span> is the round function and <span class="mono">K<sub>i</sub></span> is the i-th round (sub)key. After the last round, the two halves are (usually) swapped back and combined to form the ciphertext block.</p>
+
+  <h3>Why Feistel is clever</h3>
+  <ul>
+    <li><strong>Same structure for decryption:</strong> to decrypt, you run the exact same round function <span class="mono">F</span>, just applying the round keys in <strong>reverse order</strong> (K<sub>n</sub>, K<sub>n-1</sub>, ..., K<sub>1</sub>). No need to compute the inverse of <span class="mono">F</span> at all!</li>
+    <li><strong>F need not be invertible:</strong> since decryption never inverts <span class="mono">F</span> directly, <span class="mono">F</span> can be any complex, one-way-ish function, giving designers freedom to make it strong.</li>
+    <li>Fewer lines of hardware/software needed since encrypt and decrypt share logic.</li>
+  </ul>
+
+  <h3>Design parameters (Feistel-specific)</h3>
+  <ul>
+    <li><strong>Block size, key size, number of rounds</strong> — same trade-offs as general block ciphers.</li>
+    <li><strong>Subkey generation algorithm</strong> — how K<sub>1</sub>...K<sub>n</sub> are derived from the master key.</li>
+    <li><strong>Round function F</strong> — the heart of security; usually built from substitution (S-boxes) + permutation.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Feistel structure me plaintext block ko do halves (L0, R0) me split kiya jaata hai. Har round me naya <span class="mono">L</span> purane <span class="mono">R</span> ke barabar ho jaata hai, aur naya <span class="mono">R</span> = purana L XOR F(purana R, is round ki key). Sabse smart baat ye hai ki <strong>decryption bhi wahi same algorithm use karta hai</strong>, bas round keys ko ulte order me use karna hota hai — F function ko kabhi bhi invert (ulta) karne ki zaroorat nahi padti. Isi wajah se F function jitna bhi complex/one-way ho sakta hai, koi dikkat nahi — DES isi Feistel structure pe based hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Given L0 = 1010, R0 = 0101 (4-bit halves), and round function output F(R0, K1) = 1100, compute L1 and R1 for one Feistel round.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Apply the rule L1 = R0.</li>
+          <li class="calc">L1 = R0 = 0101</li>
+          <li>Apply the rule R1 = L0 ⊕ F(R0, K1).</li>
+          <li class="calc">L0 = 1010, F(R0,K1) = 1100
+1010
+⊕ 1100
+------
+0110</li>
+          <li class="answer">Answer: L1 = <strong>0101</strong>, R1 = <strong>0110</strong>.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Prove algebraically that applying one Feistel round again with the same key recovers the original halves — i.e. show decryption of a 1-round Feistel cipher works.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Start from the encryption result of round 1: L1 = R0, and R1 = L0 ⊕ F(R0, K1).</li>
+          <li>For decryption, the receiver runs the same round structure but swaps the role: treat (R1, L1) as the new input pair and compute one more Feistel step with the same key K1.</li>
+          <li>Compute the "new R": new_R = old_L ⊕ F(old_R, K1) using L1 and R1 as inputs → R1 ⊕ F(L1, K1).</li>
+          <li class="calc">Substitute R1 = L0 ⊕ F(R0,K1) and L1 = R0:
+R1 ⊕ F(L1,K1) = (L0 ⊕ F(R0,K1)) ⊕ F(R0,K1)</li>
+          <li class="calc">Since F(R0,K1) ⊕ F(R0,K1) = 0 (XOR of anything with itself cancels):
+= L0 ⊕ 0 = L0</li>
+          <li class="answer">Answer: the decryption step recovers L0 exactly, and the other half (L1 = R0) directly gives back R0 — proving that running the identical Feistel structure with the same key, just on the swapped halves, perfectly reverses one round of encryption.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 4 : ALGORITHM MODES ---------------- */
+pages.push({group:"A", title:"Block Cipher Modes", html:`
+  <div class="kicker">SYMMETRIC KEY CIPHERS · 03</div>
+  <h1 class="pt">Algorithm (Block Cipher) Modes of Operation</h1>
+  <div class="sub">A block cipher only knows how to encrypt one fixed-size block. Modes decide how to handle a whole message made of many blocks.</div>
+
+  <table>
+    <tr><th>Mode</th><th>How it works</th><th>Key property</th></tr>
+    <tr><td>ECB (Electronic Codebook)</td><td>Each block encrypted independently with the same key.</td><td>Simple, parallelizable — but identical plaintext blocks give identical ciphertext blocks (patterns leak).</td></tr>
+    <tr><td>CBC (Cipher Block Chaining)</td><td>Each plaintext block is XORed with the previous ciphertext block before encrypting; first block uses an IV.</td><td>Hides patterns; sequential (not parallelizable for encryption); 1 corrupted ciphertext block affects 2 decrypted blocks.</td></tr>
+    <tr><td>CFB (Cipher Feedback)</td><td>Previous ciphertext is encrypted and XORed with plaintext to produce next ciphertext — turns block cipher into a stream cipher.</td><td>Good for byte/bit-level streaming data.</td></tr>
+    <tr><td>OFB (Output Feedback)</td><td>Cipher output is fed back and re-encrypted to build a keystream, independent of ciphertext/plaintext.</td><td>Errors don't propagate; keystream can be precomputed.</td></tr>
+    <tr><td>CTR (Counter)</td><td>A counter value (nonce + counter) is encrypted to build the keystream, then XORed with plaintext.</td><td>Fully parallelizable for both encryption and decryption; very popular in modern systems.</td></tr>
+  </table>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Block cipher sirf ek fixed-size block encrypt karna jaanta hai — lekin real messages usse bade hote hain, isliye "modes of operation" batate hain poore message ko kaise handle karein. <strong>ECB</strong> sabse simple hai — har block ko alag-alag encrypt karo — lekin problem ye hai ki same plaintext block hamesha same ciphertext block deta hai, isliye patterns dikh jaate hain. <strong>CBC</strong> is problem ko fix karta hai — har block ko encrypt karne se pehle usse pichhle ciphertext block ke saath XOR kiya jaata hai (pehle block ke liye ek random IV use hoti hai) — isse same plaintext blocks bhi alag ciphertext dete hain. <strong>CTR mode</strong> aajkal bahut popular hai kyunki ye fully parallel (fast) hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A large image with big blocks of the same colour (e.g. blue sky) is encrypted using ECB mode. What visual weakness appears in the resulting ciphertext file, and how does switching to CBC or CTR mode fix it?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall ECB's rule: identical plaintext blocks always produce identical ciphertext blocks (same key, no chaining).</li>
+          <li>The blue-sky region consists of many identical (or near-identical) plaintext blocks.</li>
+          <li class="answer">Result: those blocks all encrypt to the same ciphertext block, so the outline/shape of the sky region remains visible in the encrypted image — this is the famous "ECB penguin" problem.</li>
+          <li>Switch to CBC: each block is XORed with the previous <em>ciphertext</em> block before encryption, so identical plaintext blocks now produce different ciphertext (since the chaining input differs block to block).</li>
+          <li>Switch to CTR: each block is XORed with a unique keystream block (derived from a unique counter value), so again identical plaintext blocks produce different ciphertext.</li>
+          <li class="answer">Answer: both CBC and CTR remove the pattern leakage that ECB has, because ECB is the only common mode where a block's ciphertext depends solely on that block's own plaintext and the key.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>In CBC mode, ciphertext block C<sub>i</sub> gets corrupted (a few bits flip) during transmission. Analyze exactly which decrypted plaintext blocks are affected, using the decryption formula P<sub>i</sub> = D(C<sub>i</sub>) ⊕ C<sub>i-1</sub>.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Write the CBC decryption formula for block i: P<sub>i</sub> = D(C<sub>i</sub>) ⊕ C<sub>i-1</sub>.</li>
+          <li>Decrypting the corrupted C<sub>i</sub>: D(C<sub>i</sub>) will be scrambled almost completely (block ciphers have strong avalanche effect), so P<sub>i</sub> comes out fully garbled.</li>
+          <li class="answer">Block i's plaintext (P<sub>i</sub>) is completely corrupted.</li>
+          <li>Now check block i+1: P<sub>i+1</sub> = D(C<sub>i+1</sub>) ⊕ C<sub>i</sub>. Here C<sub>i+1</sub> itself was transmitted correctly, so D(C<sub>i+1</sub>) is correct — but it gets XORed with the corrupted C<sub>i</sub>.</li>
+          <li class="answer">Block i+1's plaintext (P<sub>i+1</sub>) is corrupted only in exactly the bit positions where C<sub>i</sub> was corrupted (a predictable, limited change), not fully scrambled.</li>
+          <li>Check block i+2 onward: they use C<sub>i+1</sub>, C<sub>i+2</sub>... which are all uncorrupted, so decryption from block i+2 onward is completely correct.</li>
+          <li class="answer">Final answer: CBC error propagation is limited to exactly 2 blocks (i and i+1) — block i is garbled entirely, block i+1 has a controlled/limited corruption, and everything after recovers automatically. This "self-healing" property is a key advantage of CBC.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 5 : DES ---------------- */
+pages.push({group:"A", title:"DES", html:`
+  <div class="kicker">SYMMETRIC KEY CIPHERS · 04</div>
+  <h1 class="pt">DES — Data Encryption Standard</h1>
+  <div class="sub">The classic Feistel-based standard that dominated symmetric cryptography for over 20 years.</div>
+
+  <h3>Overview</h3>
+  <ul>
+    <li><strong>Block size:</strong> 64 bits. <strong>Key size:</strong> 56 bits effective (stored as 64 bits, with 8 parity bits).</li>
+    <li><strong>Structure:</strong> classic 16-round Feistel cipher.</li>
+    <li><strong>Rounds:</strong> 16, each using a 48-bit round subkey derived from the main key.</li>
+  </ul>
+
+  <h3>Overall structure</h3>
+  <ol>
+    <li><strong>Initial Permutation (IP):</strong> rearranges the 64 input bits (no cryptographic strength added, mostly historical/hardware reasons).</li>
+    <li><strong>16 Feistel rounds:</strong> each round expands the 32-bit right half to 48 bits (Expansion permutation), XORs it with the 48-bit round key, passes the result through 8 S-boxes (substitution, 48→32 bits), then a P-box (permutation).</li>
+    <li><strong>Final Permutation (FP):</strong> inverse of IP, applied after a final swap, to produce the 64-bit ciphertext.</li>
+  </ol>
+
+  <h3>Key schedule</h3>
+  <p>The 64-bit key is reduced to 56 bits by dropping parity bits (Permuted Choice 1, PC-1), split into two 28-bit halves, each half is left-circular-shifted by 1 or 2 bits per round, and a 48-bit subkey is extracted (Permuted Choice 2, PC-2) for each of the 16 rounds.</p>
+
+  <h3>Weaknesses</h3>
+  <ul>
+    <li>56-bit key is far too small for modern hardware — brute-forceable in hours with dedicated hardware/GPU clusters.</li>
+    <li>A handful of "weak keys" and "semi-weak keys" produce poor round-key patterns.</li>
+    <li>Fix: <strong>3DES (Triple DES)</strong> — apply DES three times (Encrypt-Decrypt-Encrypt, EDE) with either 2 or 3 distinct keys, extending effective security.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>DES ek 64-bit block, 56-bit key wala Feistel cipher hai jisme 16 rounds hote hain. Har round me right half ko expand karke round key ke saath XOR karte hain, phir S-boxes (substitution) aur P-box (permutation) se guzarte hain. Sabse badi weakness hai <strong>56-bit key</strong> — aajkal ke hardware se ye brute force se hours me toda ja sakta hai. Isi wajah se <strong>3DES</strong> aaya — DES ko teen baar (encrypt-decrypt-encrypt) lagakar key size effectively badhaya gaya.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compute the total DES keyspace, and estimate brute-force time using a machine that tests 10<sup>9</sup> keys per second.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall DES's effective key length: 56 bits.</li>
+          <li>Compute the keyspace: 2<sup>56</sup>.</li>
+          <li class="calc">2<sup>56</sup> ≈ 7.2 × 10<sup>16</sup> possible keys</li>
+          <li>Divide by the machine's test rate: 7.2×10<sup>16</sup> / 10<sup>9</sup> keys/sec.</li>
+          <li class="calc">= 7.2 × 10<sup>7</sup> seconds ≈ 833 days (worst case, full search)</li>
+          <li class="answer">Answer: on average (searching half the keyspace) it would take roughly <strong>~417 days</strong> with this single machine — but real attacks use massively parallel hardware (like the 1998 EFF "Deep Crack"), reducing this to under a day.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compare 2-key 3DES (EDE with K1, K2, K1) against a naive expectation of "112-bit security" (since 2×56=112). Why is its real effective security only about 80 bits, considering a meet-in-the-middle attack?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Write the 2-key 3DES process: C = E<sub>K1</sub>(D<sub>K2</sub>(E<sub>K1</sub>(P))).</li>
+          <li>Naive assumption: since there are 2 independent 56-bit keys, total keyspace = 2<sup>56</sup> × 2<sup>56</sup> = 2<sup>112</sup>, so "it should take 2<sup>112</sup> work to brute force".</li>
+          <li>Meet-in-the-middle idea: an attacker with a known plaintext-ciphertext pair can compute forward from P through all 2<sup>56</sup> possible K1 values (getting an intermediate value X = E<sub>K1</sub>(P)), and separately compute backward from C through all 2<sup>56</sup> possible K2 values (getting D<sub>K2</sub>(C)).</li>
+          <li>Store one set (say, all X values) in a lookup table; then check the other set against it for a match — a match reveals candidate (K1, K2) pairs.</li>
+          <li>Total work: roughly 2<sup>56</sup> (forward) + 2<sup>56</sup> (backward) + table lookups ≈ 2<sup>57</sup>, plus extra plaintext-ciphertext pairs needed to eliminate false matches, giving effective security around <strong>2<sup>80</sup></strong> in practice (not the naive 2<sup>112</sup>).</li>
+          <li class="answer">Answer: meet-in-the-middle turns what looks like a 112-bit brute-force problem into roughly an 80-bit one — still much stronger than single DES (56-bit), but far short of the naive doubled estimate. This is exactly why NIST recommends 3-key 3DES or AES over 2-key 3DES for long-term security.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 6 : AES ---------------- */
+pages.push({group:"A", title:"AES", html:`
+  <div class="kicker">SYMMETRIC KEY CIPHERS · 05</div>
+  <h1 class="pt">AES — Advanced Encryption Standard</h1>
+  <div class="sub">DES's modern replacement — not a Feistel cipher, but a Substitution-Permutation Network (SPN).</div>
+
+  <h3>Overview</h3>
+  <ul>
+    <li><strong>Block size:</strong> fixed at 128 bits (arranged as a 4×4 matrix of bytes, called the <strong>State</strong>).</li>
+    <li><strong>Key size:</strong> 128, 192, or 256 bits (AES-128 / AES-192 / AES-256).</li>
+    <li><strong>Rounds:</strong> 10 (for 128-bit key), 12 (192-bit), or 14 (256-bit).</li>
+    <li>Unlike DES, AES is <strong>not</strong> a Feistel cipher — every round transforms the <em>entire</em> block, not just half of it.</li>
+  </ul>
+
+  <h3>The four round transformations</h3>
+  <p>Each round (except the last, which skips MixColumns) applies these four steps in order:</p>
+  <ol>
+    <li><strong>SubBytes:</strong> each byte of the State is replaced using a fixed substitution table (S-box) — provides confusion.</li>
+    <li><strong>ShiftRows:</strong> row <span class="mono">i</span> of the 4×4 State matrix is cyclically shifted left by <span class="mono">i</span> positions (row 0 unchanged, row 1 shifted by 1, row 2 by 2, row 3 by 3) — provides diffusion across columns.</li>
+    <li><strong>MixColumns:</strong> each column is treated as a polynomial and multiplied by a fixed matrix over GF(2⁸) — mixes bytes within a column, spreading influence further (skipped in the final round).</li>
+    <li><strong>AddRoundKey:</strong> the State is XORed with the round's subkey (derived via AES's key expansion / key schedule).</li>
+  </ol>
+
+  <h3>Why AES replaced DES</h3>
+  <ul>
+    <li>Much larger key sizes (128–256 bits vs 56 bits) give an enormous security margin against brute force.</li>
+    <li>Efficient in both software and hardware, works well even on constrained devices.</li>
+    <li>No practical cryptanalytic attack has broken full-round AES to date.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>AES DES ki jagah aaya modern standard hai. Ye Feistel cipher nahi hai — har round poore 128-bit block (4x4 byte matrix, jise "State" kehte hain) pe kaam karta hai. Har round me 4 steps hote hain: <strong>SubBytes</strong> (S-box se substitution — confusion), <strong>ShiftRows</strong> (har row ko cyclically shift karna — diffusion), <strong>MixColumns</strong> (columns ko mix karna, aur zyada diffusion — last round me skip hota hai), aur <strong>AddRoundKey</strong> (round key ke saath XOR). Key size 128/192/256-bit ho sakti hai, aur rounds respectively 10/12/14 hote hain. AES ki security abhi tak kisi ne practically break nahi ki hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compute the AES-256 keyspace and compare a brute-force attempt against the estimated age of the universe (~4.3 × 10<sup>17</sup> seconds), assuming a machine tests 10<sup>12</sup> keys/second.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall AES-256's key length: 256 bits.</li>
+          <li class="calc">Keyspace = 2<sup>256</sup> ≈ 1.16 × 10<sup>77</sup> possible keys</li>
+          <li>Divide by the machine's rate: 1.16×10<sup>77</sup> / 10<sup>12</sup> keys/sec.</li>
+          <li class="calc">≈ 1.16 × 10<sup>65</sup> seconds required for a full search</li>
+          <li>Compare with the age of the universe: 4.3 × 10<sup>17</sup> seconds.</li>
+          <li class="answer">Answer: the required time (10<sup>65</sup> seconds) is about 10<sup>47</sup> times longer than the age of the universe — brute-forcing AES-256 is completely infeasible with any conceivable classical computing power, which is why AES-256 is trusted for top-secret-level data.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A 4×4 AES State matrix (bytes shown as letters for simplicity) is:</p>
+      <div class="cipher-grid">a0 a1 a2 a3
+b0 b1 b2 b3
+c0 c1 c2 c3
+d0 d1 d2 d3</div>
+      <p>Apply the ShiftRows transformation and show the resulting matrix.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall the ShiftRows rule: row i is cyclically shifted left by i positions.</li>
+          <li>Row 0 (a0 a1 a2 a3): shift left by 0 → unchanged.</li>
+          <li class="calc">Row 0 → a0 a1 a2 a3</li>
+          <li>Row 1 (b0 b1 b2 b3): shift left by 1 → first element moves to the end.</li>
+          <li class="calc">Row 1 → b1 b2 b3 b0</li>
+          <li>Row 2 (c0 c1 c2 c3): shift left by 2.</li>
+          <li class="calc">Row 2 → c2 c3 c0 c1</li>
+          <li>Row 3 (d0 d1 d2 d3): shift left by 3.</li>
+          <li class="calc">Row 3 → d3 d0 d1 d2</li>
+          <li class="answer">Final State after ShiftRows:
+<span class="cipher-grid">a0 a1 a2 a3
+b1 b2 b3 b0
+c2 c3 c0 c1
+d3 d0 d1 d2</span>
+Notice bytes now move between columns — this is exactly how ShiftRows spreads (diffuses) each column's influence across the whole state, working together with MixColumns.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 7 : PUBLIC KEY PRINCIPLES ---------------- */
+pages.push({group:"B", title:"Public Key Principles", html:`
+  <div class="kicker">ASYMMETRIC KEY CIPHERS · 06</div>
+  <h1 class="pt">Principles of Public Key Cryptosystems</h1>
+  <div class="sub">What actually makes a "public key + private key" scheme trustworthy?</div>
+
+  <p>A public-key (asymmetric) cryptosystem uses a mathematically related <strong>key pair</strong>: a public key (shared openly) and a private key (kept secret). For such a system to be secure, it must satisfy a strict set of requirements.</p>
+
+  <h3>Required characteristics</h3>
+  <ol>
+    <li>It must be <strong>computationally easy</strong> to generate a key pair (public key, private key).</li>
+    <li>It must be <strong>computationally easy</strong> for a sender, knowing the public key, to encrypt a message.</li>
+    <li>It must be <strong>computationally easy</strong> for the receiver, using the matching private key, to decrypt.</li>
+    <li>It must be <strong>computationally infeasible</strong> for an attacker, knowing only the public key, to determine the private key.</li>
+    <li>It must be <strong>computationally infeasible</strong> for an attacker, knowing the public key and a ciphertext, to recover the original plaintext.</li>
+    <li>(Useful, not strictly required) Either key can be used for encryption, with the other used for decryption — this dual usability is what enables digital signatures.</li>
+  </ol>
+
+  <h3>The mathematical foundation: trapdoor one-way functions</h3>
+  <p>Every public-key scheme relies on a <strong>trapdoor one-way function</strong>: a function that's easy to compute in one direction, extremely hard to reverse <em>without extra secret information</em> (the "trapdoor" — i.e. the private key), but easy to reverse <em>with</em> that secret. Example: multiplying two large primes is easy; factoring their product back into the original primes is extremely hard (this underlies RSA).</p>
+
+  <h3>What public-key cryptography is used for</h3>
+  <ul>
+    <li><strong>Encryption/decryption:</strong> confidentiality, as with symmetric crypto.</li>
+    <li><strong>Digital signatures:</strong> sign with private key, verify with public key — gives authenticity + non-repudiation.</li>
+    <li><strong>Key exchange:</strong> securely agree on a shared symmetric session key over an insecure channel.</li>
+  </ul>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>Public key cryptosystem secure tabhi hota hai jab ye conditions poori ho: key pair generate karna easy ho, public key se encrypt karna easy ho, matching private key se decrypt karna easy ho, lekin sirf public key dekh kar private key nikaalna practically impossible ho, aur sirf public key + ciphertext dekh kar plaintext nikaalna bhi impossible ho. Iski foundation hai <strong>trapdoor one-way function</strong> — ek function jo ek direction me easy hai (jaise do bade primes multiply karna), lekin bina secret ke ulta karna (factorize karna) bahut hard hai — yehi RSA ka base hai. Public key crypto teen kaamon me use hota hai: encryption, digital signature, aur key exchange.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>A new public-key algorithm is proposed where key-pair generation is fast and easy, encryption/decryption are fast — but it later turns out anyone can also derive the private key from the public key in roughly the same time it takes to generate the keys. Is this a valid public-key cryptosystem?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Check requirement 1–3 (easy key generation, easy encryption, easy decryption): all satisfied.</li>
+          <li>Check requirement 4: it must be computationally <em>infeasible</em> to derive the private key from the public key.</li>
+          <li>Here, deriving the private key takes roughly the same effort as generating it in the first place — meaning it is <em>not</em> infeasible at all.</li>
+          <li class="answer">Answer: this fails requirement 4, so it is <strong>not</strong> a valid/secure public-key cryptosystem — anyone who sees the public key can trivially compute the private key and read all encrypted messages, defeating the entire purpose of asymmetric cryptography.</li>
+          <li>This is exactly why real systems (RSA, ElGamal, ECC) are built on problems believed to be genuinely hard in one direction (factoring, discrete log) with no known efficient reversal — the "hardness gap" is the whole security guarantee.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compare directly encrypting a 1 GB file with RSA versus using hybrid encryption (RSA + AES). RSA can encrypt roughly a few thousand operations/second on typical hardware for small blocks, while AES can encrypt hundreds of MB/second. Which approach is practical, and why?</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Note RSA's block-size limit: RSA can only encrypt a block smaller than its modulus (typically ~2048 bits ≈ 256 bytes at a time) and each operation is computationally expensive (modular exponentiation with huge numbers).</li>
+          <li>Estimate direct RSA encryption of 1 GB: 1 GB / 256 bytes per block ≈ 4 million blocks, at a few thousand ops/second → this would take on the order of hours, purely for encryption (and just as long again for decryption).</li>
+          <li>Estimate AES (symmetric) encryption of the same 1 GB: at hundreds of MB/second, this takes only a few seconds.</li>
+          <li class="answer">Answer: direct RSA on a large file is wildly impractical — hours vs seconds.</li>
+          <li>Hybrid approach: generate a random AES session key, encrypt the 1 GB file with AES (fast), then encrypt only the small AES key itself (say 256 bits) using RSA (slow, but now applied to a tiny amount of data).</li>
+          <li class="answer">Final answer: hybrid encryption is the practical choice — it uses RSA only for what it's good at (secure key exchange for a tiny key) and AES for what it's good at (fast bulk encryption). This is exactly how TLS/HTTPS, PGP, and virtually all real-world secure systems work.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 8 : RSA ---------------- */
+pages.push({group:"B", title:"RSA Algorithm", html:`
+  <div class="kicker">ASYMMETRIC KEY CIPHERS · 07</div>
+  <h1 class="pt">RSA Algorithm</h1>
+  <div class="sub">The most widely known public-key algorithm — security rests on the difficulty of factoring large numbers.</div>
+
+  <h3>Key generation steps</h3>
+  <ol>
+    <li>Choose two large distinct prime numbers <span class="mono">p</span> and <span class="mono">q</span>.</li>
+    <li>Compute <span class="mono">n = p × q</span> (this becomes part of both keys — the "modulus").</li>
+    <li>Compute Euler's totient: <span class="mono">φ(n) = (p−1)(q−1)</span>.</li>
+    <li>Choose a public exponent <span class="mono">e</span> such that <span class="mono">1 &lt; e &lt; φ(n)</span> and <span class="mono">gcd(e, φ(n)) = 1</span> (e is coprime to φ(n)).</li>
+    <li>Compute the private exponent <span class="mono">d</span> as the modular inverse of e: <span class="mono">d ≡ e⁻¹ (mod φ(n))</span>, i.e. <span class="mono">e×d ≡ 1 (mod φ(n))</span>.</li>
+  </ol>
+  <p><strong>Public key</strong> = (n, e). <strong>Private key</strong> = (n, d). p, q, and φ(n) must be discarded/kept secret.</p>
+
+  <h3>Encryption &amp; Decryption</h3>
+  <ul>
+    <li><strong>Encryption:</strong> <span class="mono">C = M<sup>e</sup> mod n</span></li>
+    <li><strong>Decryption:</strong> <span class="mono">M = C<sup>d</sup> mod n</span></li>
+  </ul>
+  <p>Correctness relies on Euler's theorem: since <span class="mono">e×d ≡ 1 (mod φ(n))</span>, raising to the e-th then d-th power returns the original message modulo n.</p>
+
+  <h3>Security</h3>
+  <p>Breaking RSA (recovering d from the public key alone) is believed to require factoring <span class="mono">n</span> back into p and q — a problem with no known efficient (polynomial-time) algorithm for large n. Real-world RSA uses n with 2048+ bits (617+ decimal digits) for security.</p>
+
+  <div class="tool">
+    <label>Live tool — Modular Exponentiation Calculator (used in RSA encryption/decryption: base^exp mod n)</label>
+    <div class="row">
+      <div><label>Base</label><input type="number" id="modBase" value="9"></div>
+      <div><label>Exponent</label><input type="number" id="modExp" value="7"></div>
+      <div><label>Modulus (n)</label><input type="number" id="modN" value="77"></div>
+    </div>
+    <label>Result — base<sup>exp</sup> mod n</label>
+    <div class="out" id="modOut"></div>
+  </div>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>RSA me pehle do bade prime numbers p aur q choose karte hain, n = p×q nikaalte hain, φ(n) = (p-1)(q-1) compute karte hain. Fir ek e choose karte hain jo φ(n) ke coprime ho (public exponent), aur uska modular inverse d nikaalte hain (private exponent). Public key = (n,e), Private key = (n,d). <strong>Encryption:</strong> C = M^e mod n. <strong>Decryption:</strong> M = C^d mod n. Iski security is baat pe depend karti hai ki n ko wapas p aur q me factorize karna bahut hard hai bade numbers ke liye.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Given p = 5, q = 11, and public exponent e = 3, generate the full RSA key pair, then encrypt and decrypt the message m = 9.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Compute n = p×q = 5×11 = <span class="mono">55</span>.</li>
+          <li>Compute φ(n) = (p−1)(q−1) = 4×10 = <span class="mono">40</span>.</li>
+          <li>Verify e = 3 is coprime to 40: gcd(3, 40) = 1 ✓.</li>
+          <li>Find d such that 3×d ≡ 1 (mod 40): test d = 27 → 3×27 = 81 = 2×40 + 1 ✓.</li>
+          <li class="answer">Public key = (n=55, e=3). Private key = (n=55, d=27).</li>
+          <li>Encrypt m = 9: C = 9³ mod 55.</li>
+          <li class="calc">9³ = 729; 729 mod 55 = 729 − 13×55(715) = 14</li>
+          <li class="answer">Ciphertext C = 14.</li>
+          <li>Decrypt: M = 14²⁷ mod 55 — compute via repeated squaring: 14²=196mod55=31; 14⁴=31²=961mod55=26; 14⁸=26²=676mod55=16; 14¹⁶=16²=256mod55=36.</li>
+          <li class="calc">27 = 16+8+2+1, so 14²⁷ = 14¹⁶×14⁸×14²×14¹ = 36×16×31×14 mod 55</li>
+          <li class="calc">36×16=576mod55=26; 26×31=806mod55=31; 31×14=434mod55=9</li>
+          <li class="answer">Decrypted M = <strong>9</strong> — matches the original message, confirming correctness.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Using the same key pair (n=55, e=3, d=27), show how RSA can be used to create and verify a digital signature for message m = 8 (sign with the private key, verify with the public key).</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Recall the signature rule: signing uses the <strong>private</strong> key (opposite of encryption, which uses the public key) — Signature S = m<sup>d</sup> mod n.</li>
+          <li>Compute S = 8²⁷ mod 55 using repeated squaring: 8²=64mod55=9; 8⁴=9²=81mod55=26; 8⁸=26²=676mod55=16; 8¹⁶=16²=256mod55=36.</li>
+          <li class="calc">27=16+8+2+1 → 8²⁷ = 8¹⁶×8⁸×8²×8¹ = 36×16×9×8 mod 55</li>
+          <li class="calc">36×16=576mod55=26; 26×9=234mod55=14; 14×8=112mod55=2</li>
+          <li class="answer">Signature S = 2. The signer sends (message = 8, signature = 2) to the receiver.</li>
+          <li>Verification uses the <strong>public</strong> key: recompute S<sup>e</sup> mod n and check it equals the original message.</li>
+          <li class="calc">S<sup>e</sup> mod n = 2³ mod 55 = 8 mod 55 = 8</li>
+          <li class="answer">Verification result = 8, which matches the original message m = 8 — the signature is valid. If even one bit of the message or signature had been tampered with, this check would fail, giving both integrity and non-repudiation (only the private-key holder could have produced a signature that verifies correctly).</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 9 : ELGAMAL ---------------- */
+pages.push({group:"B", title:"ElGamal Cryptography", html:`
+  <div class="kicker">ASYMMETRIC KEY CIPHERS · 08</div>
+  <h1 class="pt">ElGamal Cryptography</h1>
+  <div class="sub">A public-key system built on the discrete logarithm problem instead of factoring.</div>
+
+  <h3>Key generation</h3>
+  <ol>
+    <li>Choose a large prime <span class="mono">p</span> and a generator <span class="mono">g</span> of the multiplicative group mod p.</li>
+    <li>Choose a private key <span class="mono">x</span>, where <span class="mono">1 &lt; x &lt; p−1</span>.</li>
+    <li>Compute the public key <span class="mono">y = g<sup>x</sup> mod p</span>.</li>
+  </ol>
+  <p>Public key = (p, g, y). Private key = x.</p>
+
+  <h3>Encryption (of message M)</h3>
+  <ol>
+    <li>Choose a random, one-time value <span class="mono">k</span> (never reused!), where <span class="mono">1 &lt; k &lt; p−1</span>.</li>
+    <li>Compute <span class="mono">C1 = g<sup>k</sup> mod p</span>.</li>
+    <li>Compute <span class="mono">C2 = M × y<sup>k</sup> mod p</span>.</li>
+  </ol>
+  <p>Ciphertext = (C1, C2) — note the ciphertext is <strong>twice the size</strong> of the plaintext, one trade-off of ElGamal.</p>
+
+  <h3>Decryption</h3>
+  <p><span class="mono">M = C2 × (C1<sup>x</sup>)<sup>−1</sup> mod p</span> (i.e. compute C1<sup>x</sup> mod p, then multiply C2 by its modular inverse).</p>
+
+  <h3>Key property: randomized encryption</h3>
+  <p>Because a fresh random <span class="mono">k</span> is chosen every time, encrypting the <strong>same</strong> message twice gives <strong>different</strong> ciphertexts — unlike plain RSA (without padding), which is deterministic. This is a security strength (resists certain pattern-matching attacks) but relies completely on <span class="mono">k</span> being random and never reused.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>ElGamal <strong>discrete logarithm problem</strong> ki difficulty pe based hai (RSA factoring pe based tha). Key generation me ek prime p, generator g choose karte hain, private key x choose karte hain, public key y = g^x mod p compute karte hain. Encryption me ek random k choose karte hain (jo kabhi reuse nahi karna), aur do values C1, C2 compute karte hain — isliye ciphertext plaintext se <strong>double size</strong> ka hota hai. Sabse important baat: har baar naya random k use hone ki wajah se same message do baar encrypt karne pe alag-alag ciphertext milta hai — ye "randomized encryption" kehlata hai.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Given p = 23, g = 5, private key x = 6, and random k = 3, encrypt the message M = 10 using ElGamal, then decrypt it back.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Compute the public key: y = g<sup>x</sup> mod p = 5⁶ mod 23.</li>
+          <li class="calc">5²=25mod23=2; 5⁴=2²=4; 5⁶=5⁴×5²=4×2=8 → y = 8</li>
+          <li>Encrypt: compute C1 = g<sup>k</sup> mod p = 5³ mod 23.</li>
+          <li class="calc">5³ = 125 mod 23 = 125 − 5×23(115) = 10 → C1 = 10</li>
+          <li>Compute C2 = M × y<sup>k</sup> mod p = 10 × 8³ mod 23.</li>
+          <li class="calc">8³ = 512 mod 23 = 512 − 22×23(506) = 6; C2 = 10×6 mod 23 = 60 mod 23 = 14</li>
+          <li class="answer">Ciphertext = (C1=10, C2=14).</li>
+          <li>Decrypt: compute C1<sup>x</sup> mod p = 10⁶ mod 23.</li>
+          <li class="calc">10²=100mod23=8; 10⁴=8²=64mod23=18; 10⁶=10⁴×10²=18×8=144mod23=6</li>
+          <li>Find the modular inverse of 6 mod 23 (needed since M = C2 × (C1<sup>x</sup>)<sup>−1</sup>): test values until 6×v ≡ 1 (mod 23) → 6×4=24≡1 ✓, so inverse = 4.</li>
+          <li class="calc">M = C2 × 4 mod 23 = 14 × 4 mod 23 = 56 mod 23 = 10</li>
+          <li class="answer">Decrypted M = <strong>10</strong> — matches the original message.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>An implementation accidentally reuses the same random k for encrypting two different messages M1 and M2 (same public key). Show algebraically how an attacker who somehow learns M1 can recover M2 from the two ciphertexts, without ever knowing the private key x.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Write both ciphertexts using the same k: C1 same for both (since C1 = g<sup>k</sup> mod p depends only on k), but C2 differs: C2a = M1 × y<sup>k</sup> mod p, and C2b = M2 × y<sup>k</sup> mod p.</li>
+          <li>Divide the two C2 values (equivalently, multiply by modular inverse): C2b / C2a = (M2 × y<sup>k</sup>) / (M1 × y<sup>k</sup>) mod p.</li>
+          <li class="calc">The y<sup>k</sup> terms cancel out completely: C2b / C2a = M2 / M1 (mod p)</li>
+          <li class="answer">So: M2 = M1 × (C2b / C2a) mod p — if the attacker knows M1 (e.g. from context, a known header, or a guess), they can directly compute M2 with simple modular arithmetic, with zero need to break the discrete logarithm problem or know x.</li>
+          <li>This is structurally identical to the "two-time pad" flaw in One-Time Pad encryption — reusing supposedly one-time randomness cancels out the protection it was providing.</li>
+          <li>Takeaway: k must be freshly random and never reused across encryptions — this single requirement is as critical to ElGamal's security as keeping the private key x secret.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 10 : ECC ---------------- */
+pages.push({group:"B", title:"Elliptic Curve Cryptography", html:`
+  <div class="kicker">ASYMMETRIC KEY CIPHERS · 09</div>
+  <h1 class="pt">Elliptic Curve Cryptography (ECC)</h1>
+  <div class="sub">Same security ideas as Diffie-Hellman/ElGamal, but built on elliptic curve points — giving much smaller keys.</div>
+
+  <h3>The curve</h3>
+  <p>An elliptic curve over a finite field is defined by an equation like <span class="mono">y² = x³ + ax + b (mod p)</span>, for a large prime p and constants a, b. The set of points (x, y) satisfying this equation, plus a special "point at infinity" O, forms a mathematical group under a geometric point-addition rule.</p>
+
+  <h3>Point operations</h3>
+  <ul>
+    <li><strong>Point addition (P + Q):</strong> draw a line through P and Q, find where it intersects the curve a third time, and reflect that point over the x-axis.</li>
+    <li><strong>Point doubling (2P, i.e. P + P):</strong> use the tangent line at P instead of a line through two points, then reflect the intersection.</li>
+    <li><strong>Scalar multiplication (kP):</strong> add P to itself k times (computed efficiently via double-and-add, not literally k additions) — this is the "hard to reverse" operation.</li>
+  </ul>
+
+  <h3>The hard problem: ECDLP</h3>
+  <p>Given P and Q = kP, finding k (the <strong>Elliptic Curve Discrete Logarithm Problem</strong>) is believed to be extremely hard — and notably harder, bit-for-bit, than factoring or the classical discrete log problem. This means ECC reaches the same security level as RSA/ElGamal using <strong>much smaller keys</strong>.</p>
+
+  <table>
+    <tr><th>Security level (bits)</th><th>RSA key size</th><th>ECC key size</th></tr>
+    <tr><td>80-bit</td><td>1024-bit</td><td>160-bit</td></tr>
+    <tr><td>128-bit</td><td>3072-bit</td><td>256-bit</td></tr>
+    <tr><td>256-bit</td><td>15360-bit</td><td>512-bit</td></tr>
+  </table>
+
+  <h3>ECDH — Elliptic Curve Diffie-Hellman</h3>
+  <p>Just like classical Diffie-Hellman, but using point multiplication: each party picks a private scalar (d<sub>A</sub>, d<sub>B</sub>), publishes Q<sub>A</sub> = d<sub>A</sub>·G and Q<sub>B</sub> = d<sub>B</sub>·G (G is a fixed public "generator" point), and both compute the same shared secret: <span class="mono">d<sub>A</sub>·Q<sub>B</sub> = d<sub>B</sub>·Q<sub>A</sub> = (d<sub>A</sub>d<sub>B</sub>)·G</span>.</p>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>ECC ek elliptic curve equation (y² = x³ + ax + b mod p) ke points use karta hai. Do points ko "add" karne ka ek geometric rule hota hai, aur ek point ko khud se baar-baar add karna (scalar multiplication, kP) hi ECC ka main operation hai. Iska hard problem — given P aur Q=kP, k nikaalna (ECDLP) — RSA ke factoring problem se bhi zyada hard maana jaata hai bit-for-bit, isliye ECC bahut <strong>chhoti keys</strong> me RSA jitni hi security de deta hai (jaise 256-bit ECC ≈ 3072-bit RSA). Isi wajah se mobile aur IoT devices me ECC zyada use hota hai. <strong>ECDH</strong> normal Diffie-Hellman jaisa hi hai, bas numbers ki jagah curve ke "points" use hote hain.</p>
+  </div>
+
+  <h2>Hard-level Examples</h2>
+  <div class="example">
+    <div class="exh"><span>Example 1</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>Compare 256-bit ECC and 3072-bit RSA, both offering roughly 128-bit security. If a mobile IoT device has limited storage/CPU, estimate roughly how much smaller the ECC key/signature is, and why this matters for such devices.</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Compare raw key sizes: RSA needs 3072 bits, ECC needs 256 bits for the same ~128-bit security level.</li>
+          <li class="calc">3072 / 256 = 12 → ECC key is about 12× smaller</li>
+          <li class="answer">Answer: roughly a 12× reduction in key size for equivalent security.</li>
+          <li>Consider signature size: RSA signatures are as large as the modulus (~3072 bits ≈ 384 bytes); ECC (ECDSA) signatures are roughly 2× the key size (~512 bits ≈ 64 bytes) — still far smaller than RSA's.</li>
+          <li>Consider computation cost: RSA operations involve modular exponentiation with huge numbers (expensive); ECC point multiplication with 256-bit numbers is computationally lighter for equivalent security.</li>
+          <li class="answer">Final answer: smaller keys/signatures mean less data to store, transmit, and process — directly translating to lower battery usage, less bandwidth, and faster handshakes, which is exactly why ECC (not RSA) is the default choice for constrained devices like IoT sensors and smartphones.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="example">
+    <div class="exh"><span>Example 2</span><span class="lvl">HARD</span></div>
+    <div class="exb">
+      <p>On the curve y² = x³ + 2x + 3 (mod 97), the point P = (3, 6) lies on the curve. Compute 2P (point doubling) using the tangent-slope formula λ = (3x<sub>P</sub>² + a) / (2y<sub>P</sub>) mod p, then x<sub>R</sub> = λ² − 2x<sub>P</sub>, y<sub>R</sub> = λ(x<sub>P</sub> − x<sub>R</sub>) − y<sub>P</sub> (all mod 97).</p>
+      <details class="reveal"><summary>Reveal solution →</summary>
+        <ol class="solution-steps">
+          <li>Identify the curve constants: a = 2 (from y² = x³ + 2x + 3), and the point P = (3, 6).</li>
+          <li>Compute the numerator of λ: 3x<sub>P</sub>² + a = 3×3² + 2 = 3×9 + 2 = 29.</li>
+          <li>Compute the denominator: 2y<sub>P</sub> = 2×6 = 12.</li>
+          <li>Find the modular inverse of 12 mod 97 (needed since we can't "divide" directly in modular arithmetic): search for v such that 12v ≡ 1 (mod 97) → v = 81 works, since 12×81 = 972 = 10×97 + 2... let's verify carefully: 97×10=970, 972-970=2, not 1 — try v=89: 12×89=1068, 1068-11×97(1067)=1, so inverse = 89.</li>
+          <li class="calc">λ = 29 × 89 mod 97 = 2581 mod 97 = 2581 − 26×97(2522) = 59</li>
+          <li>Compute x<sub>R</sub> = λ² − 2x<sub>P</sub> mod 97 = 59² − 2×3 mod 97.</li>
+          <li class="calc">59² = 3481; 3481 mod 97 = 3481 − 35×97(3395) = 86; x<sub>R</sub> = 86 − 6 = 80</li>
+          <li>Compute y<sub>R</sub> = λ(x<sub>P</sub> − x<sub>R</sub>) − y<sub>P</sub> mod 97 = 59×(3 − 80) − 6 mod 97.</li>
+          <li class="calc">3 − 80 = −77 ≡ 20 (mod 97); 59×20 = 1180; 1180 mod 97 = 1180 − 12×97(1164) = 16; y<sub>R</sub> = 16 − 6 = 10</li>
+          <li class="answer">Answer: 2P = <strong>(80, 10)</strong>. This single doubling step is the core repeated operation inside scalar multiplication (kP) — real ECC computations chain many such doublings and additions together (via double-and-add) to compute kP efficiently even for huge k.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+`});
+
+/* ---------------- PAGE 11 : SUMMARY ---------------- */
+pages.push({group:"B", title:"Quick Revision", html:`
+  <div class="kicker">ASYMMETRIC KEY CIPHERS · 10</div>
+  <h1 class="pt">Quick Revision Sheet</h1>
+  <div class="sub">Last page — full comparison tables and a one-glance recap of everything above.</div>
+
+  <h3>DES vs AES</h3>
+  <table>
+    <tr><th></th><th>DES</th><th>AES</th></tr>
+    <tr><td>Structure</td><td>Feistel cipher</td><td>Substitution-Permutation Network (SPN)</td></tr>
+    <tr><td>Block size</td><td>64 bits</td><td>128 bits</td></tr>
+    <tr><td>Key size</td><td>56 bits (effective)</td><td>128 / 192 / 256 bits</td></tr>
+    <tr><td>Rounds</td><td>16</td><td>10 / 12 / 14</td></tr>
+    <tr><td>Status today</td><td>Broken (brute-forceable), replaced by 3DES/AES</td><td>Current global standard, unbroken</td></tr>
+  </table>
+
+  <h3>RSA vs ElGamal vs ECC</h3>
+  <table>
+    <tr><th></th><th>RSA</th><th>ElGamal</th><th>ECC</th></tr>
+    <tr><td>Hard problem</td><td>Integer factorization</td><td>Discrete logarithm (mod p)</td><td>Elliptic curve discrete log (ECDLP)</td></tr>
+    <tr><td>Ciphertext size</td><td>Same as plaintext block</td><td>Double the plaintext size</td><td>Depends on scheme, generally compact</td></tr>
+    <tr><td>Deterministic?</td><td>Yes (without padding)</td><td>No — randomized (needs fresh k)</td><td>Depends on scheme</td></tr>
+    <tr><td>Key size for 128-bit security</td><td>3072 bits</td><td>3072 bits (similar to RSA)</td><td>256 bits</td></tr>
+  </table>
+
+  <div class="hinglish">
+    <span class="tag">HINGLISH</span>
+    <p>DES purana hai, Feistel structure use karta hai, 56-bit key ki wajah se ab weak hai. AES modern standard hai, SPN structure use karta hai, 128-256 bit keys ke saath abhi tak unbroken hai. RSA factoring problem pe based hai, ElGamal discrete log pe, aur ECC elliptic curve discrete log pe — teeno ka goal same hai (secure public-key crypto) lekin ECC sabse chhoti keys me sabse zyada security deta hai, isliye modern mobile/IoT systems me sabse popular hai.</p>
+  </div>
+
+  <h2>One-glance Recap</h2>
+  <ul>
+    <li><strong>Block Cipher Principles</strong> — block size, key size, rounds, subkey generation, round function; Avalanche Effect / SAC as the core design goal.</li>
+    <li><strong>Feistel Structure</strong> — L<sub>i</sub>=R<sub>i-1</sub>, R<sub>i</sub>=L<sub>i-1</sub>⊕F(R<sub>i-1</sub>,K<sub>i</sub>); same algorithm for encrypt/decrypt, just reverse the key order; F need not be invertible.</li>
+    <li><strong>Modes of Operation</strong> — ECB (weak, pattern-leaking), CBC (chained via IV, 2-block error propagation), CFB, OFB, CTR (parallelizable, modern favourite).</li>
+    <li><strong>DES</strong> — 64-bit block, 56-bit key, 16-round Feistel; broken by brute force; fixed via 3DES.</li>
+    <li><strong>AES</strong> — 128-bit block, 128/192/256-bit key, SPN with SubBytes/ShiftRows/MixColumns/AddRoundKey; current global standard.</li>
+    <li><strong>Public Key Principles</strong> — easy key-gen/encrypt/decrypt, infeasible to derive private key or plaintext from public info alone; built on trapdoor one-way functions.</li>
+    <li><strong>RSA</strong> — n=pq, φ(n)=(p-1)(q-1), ed≡1 mod φ(n); C=M<sup>e</sup> mod n, M=C<sup>d</sup> mod n; security = factoring difficulty.</li>
+    <li><strong>ElGamal</strong> — y=g<sup>x</sup> mod p; ciphertext (C1,C2)=(g<sup>k</sup>, M·y<sup>k</sup>) mod p; randomized, but breaks completely if k is reused.</li>
+    <li><strong>ECC</strong> — points on y²=x³+ax+b mod p; scalar multiplication kP is the hard-to-reverse operation (ECDLP); same security as RSA with far smaller keys.</li>
+  </ul>
+
+  <div class="hi" style="margin-top:26px;">All done — 10 topic pages covered, each with structured step-by-step hard examples. Good luck with your exam! Use the sidebar to jump back to any topic for revision.</div>
+`});
+
+
+/* ================= RENDER (AI-notes design shell) ================= */
+var stage = document.getElementById('stage');
+var sidebarEl = document.getElementById('sidebar');
+var sbHtml = '<div class="unit-label">Start</div><a href="#cover">Cover</a>';
+var lastGroup = null;
+pages.forEach(function(p, i){
+  var sec = document.createElement('section');
+  sec.className = 'topic';
+  sec.id = (i === 0) ? 'cover' : 't' + i;
+  sec.innerHTML = p.html;
+  stage.appendChild(sec);
+  if(i === 0) return;
+  if(p.group !== lastGroup){
+    sbHtml += '<div class="unit-label">' + (p.group === 'A' ? 'Symmetric Key Ciphers' : 'Asymmetric Key Ciphers') + '</div>';
+    lastGroup = p.group;
+  }
+  sbHtml += '<a href="#t' + i + '">' + String(i).padStart(2,'0') + '. ' + p.title.replace(/&/g,'&amp;') + '</a>';
+});
+sidebarEl.innerHTML = sbHtml;
+
+/* wrap tables so they scroll horizontally on small screens */
+stage.querySelectorAll('table').forEach(function(t){
+  var wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  t.parentNode.insertBefore(wrap, t);
+  wrap.appendChild(t);
+});
+
+/* ---- Theme toggle ---- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('cns2-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('cns2-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+/* ---- Progress bar / back to top / active sidebar ---- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){ if(sections[i].offsetTop <= y) current = sections[i].id; }
+  sidebarLinks.forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('href').replace('#','') === current);
+  });
+}
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+  updateActiveSidebar();
+});
+
+/* ---- Search ---- */
+var searchIndex = pages.map(function(p, i){
+  return { id: i === 0 ? 'cover' : 't' + i, title: (i === 0 ? '' : String(i).padStart(2,'0') + '. ') + p.title, text: document.getElementById(i === 0 ? 'cover' : 't' + i).textContent.toLowerCase() };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title.replace(/&/g,'&amp;')+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+/* print: open all "reveal" answers */
+window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.reveal').forEach(function(d){ d.setAttribute('open',''); }); });
+updateActiveSidebar();
+
+/* live modular exponentiation tool */
+function modPow(base, exp, mod){
+  if(mod === 1) return 0;
+  base = ((base % mod) + mod) % mod;
+  let result = 1;
+  while(exp > 0){
+    if(exp % 2 === 1) result = (result * base) % mod;
+    exp = Math.floor(exp / 2);
+    base = (base * base) % mod;
+  }
+  return result;
+}
+function updateModTool(){
+  const b = document.getElementById('modBase');
+  const e = document.getElementById('modExp');
+  const n = document.getElementById('modN');
+  const out = document.getElementById('modOut');
+  if(!b) return;
+  const base = parseInt(b.value) || 0;
+  const exp = parseInt(e.value) || 0;
+  const mod = parseInt(n.value) || 1;
+  if(exp < 0 || mod <= 0){
+    out.textContent = 'Enter a non-negative exponent and positive modulus';
+    return;
+  }
+  out.textContent = base + '^' + exp + ' mod ' + mod + ' = ' + modPow(base, exp, mod);
+}
+document.addEventListener('input', (e) => {
+  if(['modBase','modExp','modN'].includes(e.target.id)) updateModTool();
+});
+setTimeout(updateModTool, 50);
+</script></body></html>

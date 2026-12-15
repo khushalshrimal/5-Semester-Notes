@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Artificial Intelligence Unit 3 — Probabilistic Reasoning Notes</title><style>
+:root{
+  --bg:#f7f5ef;
+  --panel:#ffffff;
+  --panel-2:#eeece3;
+  --text:#1b1f2a;
+  --text-dim:#54596b;
+  --border:#d8d4c4;
+  --accent:#0f6e5c;
+  --accent-2:#b5541a;
+  --accent-3:#1c4f8c;
+  --code-bg:#12172b;
+  --code-text:#d7e9e2;
+  --mistake:#a3352b;
+  --mistake-bg:#fbe9e6;
+  --tip-bg:#eaf3ee;
+  --hard-bg:#fbeee0;
+  --remember-bg:#eaeef8;
+  --shadow: 0 1px 2px rgba(20,20,10,.08);
+  --radius: 3px;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Consolas', 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d1321;
+  --panel:#141b2e;
+  --panel-2:#1a2338;
+  --text:#e7e9f0;
+  --text-dim:#9aa3bd;
+  --border:#2a3450;
+  --accent:#4fd1c5;
+  --accent-2:#e8a33d;
+  --accent-3:#7ea8e8;
+  --code-bg:#080c17;
+  --code-text:#c9e9e0;
+  --mistake:#ff9187;
+  --mistake-bg:#2a1414;
+  --tip-bg:#0f2620;
+  --hard-bg:#2a1f0f;
+  --remember-bg:#141a2e;
+  --shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:700; line-height:1.25; letter-spacing:.2px;}
+a{color:var(--accent-3);}
+code, pre, .mono{font-family:var(--mono);}
+.katex-like{font-family:var(--mono); font-weight:700;}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky; top:0; z-index:60;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px;
+}
+header .brand{font-family:var(--sans); font-weight:800; font-size:15px; white-space:nowrap;}
+header .brand small{display:block; font-weight:400; font-size:11px; color:var(--text-dim); font-family:var(--serif);}
+nav.topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none;}
+nav.topnav::-webkit-scrollbar{display:none;}
+nav.topnav a{
+  font-family:var(--sans); font-size:13px; color:var(--text-dim); text-decoration:none;
+  padding:8px 10px; border-radius:var(--radius); white-space:nowrap;
+}
+nav.topnav a:hover{background:var(--panel-2); color:var(--text);}
+#searchBox{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); font-family:var(--sans); font-size:13px; width:150px;
+}
+#themeToggle{
+  background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+  padding:7px 10px; border-radius:var(--radius); cursor:pointer; font-size:14px;
+}
+#progressBar{
+  position:sticky; top:0; height:3px; background:var(--accent); width:0%; z-index:70;
+}
+#searchResults{
+  position:absolute; top:52px; right:16px; background:var(--panel); border:1px solid var(--border);
+  width:280px; max-height:340px; overflow:auto; box-shadow:var(--shadow); display:none; z-index:80; border-radius:var(--radius);
+}
+#searchResults a{display:block; padding:9px 12px; font-family:var(--sans); font-size:13px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border);}
+#searchResults a:hover{background:var(--panel-2);}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex; max-width:1400px; margin:0 auto;}
+aside#sidebar{
+  width:230px; flex-shrink:0; position:sticky; top:47px; align-self:flex-start;
+  height:calc(100vh - 47px); overflow-y:auto; padding:18px 10px 40px 18px; border-right:1px solid var(--border);
+}
+aside#sidebar .unit-label{font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-2); margin:16px 0 6px; font-weight:700;}
+aside#sidebar a{
+  display:block; font-family:var(--sans); font-size:13.5px; color:var(--text-dim); text-decoration:none;
+  padding:6px 8px; border-left:2px solid transparent; margin-bottom:1px;
+}
+aside#sidebar a:hover{color:var(--text); border-left-color:var(--border);}
+aside#sidebar a.active{color:var(--accent); border-left-color:var(--accent); font-weight:600; background:var(--panel-2);}
+main{flex:1; min-width:0; padding:0 28px 60px;}
+@media (max-width:980px){
+  aside#sidebar{display:none;}
+  main{padding:0 16px 50px;}
+  #searchBox{width:90px;}
+}
+
+/* ===== SECTIONS / CARDS ===== */
+section.topic{padding-top:38px; margin-top:6px; border-top:1px solid var(--border);}
+section.topic:first-child{border-top:none;}
+.topic-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.topic-head .icon{font-size:26px;}
+.topic-head h2{font-size:24px; margin:0;}
+.topic-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin:0 0 10px; color:var(--accent);}
+.card h3 .lang-tag{font-size:10px; background:var(--panel-2); padding:2px 6px; border-radius:2px; margin-left:6px; color:var(--text-dim); font-family:var(--sans);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== FORMULA DISPLAY ===== */
+.formula{
+  font-family:var(--mono); font-weight:700; font-size:clamp(20px,5vw,28px);
+  background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:var(--radius);
+  margin:14px 0; overflow-x:auto; white-space:nowrap; text-align:center; letter-spacing:.5px;
+}
+.formula.small{font-size:clamp(16px,4vw,20px);}
+sub,sup{font-size:.7em;}
+
+/* ===== CALLOUTS ===== */
+.callout{border-left:4px solid; padding:12px 16px; margin:14px 0; border-radius:0 var(--radius) var(--radius) 0; font-family:var(--sans); font-size:14.5px;}
+.callout b{font-family:var(--sans);}
+.callout.intuition{border-color:var(--accent-3); background:var(--remember-bg);}
+.callout.tip{border-color:var(--accent); background:var(--tip-bg);}
+.callout.mistake{border-color:var(--mistake); background:var(--mistake-bg);}
+.callout.hard{border-color:var(--accent-2); background:var(--hard-bg);}
+.callout.remember{border-color:#7c5cbf; background:var(--remember-bg);}
+.callout.important{border-color:var(--accent-2); background:var(--hard-bg);}
+
+/* ===== KEY POINTS ===== */
+ul.keypoints{margin:10px 0; padding-left:20px;}
+ul.keypoints li{margin-bottom:6px;}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto; margin:14px 0;}
+table{border-collapse:collapse; width:100%; min-width:340px; font-family:var(--sans); font-size:14px;}
+table th, table td{border:1px solid var(--border); padding:8px 12px; text-align:center;}
+table th{background:var(--panel-2); font-weight:700;}
+table td:first-child, table th:first-child{text-align:left;}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{border:1px solid var(--border); border-radius:var(--radius); margin:14px 0; overflow:hidden; background:var(--panel);}
+.collapsible > .ctoggle{
+  width:100%; text-align:left; background:var(--panel-2); border:none; color:var(--text);
+  padding:11px 16px; font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.collapsible > .cbody{max-height:0; overflow:hidden; transition:max-height .25s ease; padding:0 16px;}
+.collapsible.open > .cbody{max-height:6000px; padding:14px 16px 18px;}
+.collapsible .arrow{transition:transform .2s;}
+.collapsible.open .arrow{transform:rotate(90deg);}
+
+/* ===== CODE BLOCK ===== */
+.codeblock{position:relative; background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); margin:14px 0;}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:14px;}
+.codeblock .copybtn{position:absolute; top:8px; right:8px; background:#2a3450; color:#fff; border:none; padding:4px 9px; font-size:11px; border-radius:3px; cursor:pointer; font-family:var(--sans);}
+
+/* ===== BACK TO TOP ===== */
+#backTop{position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; box-shadow:var(--shadow); display:none; z-index:90;}
+
+/* ===== COVER ===== */
+.cover{padding:70px 10px 40px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:10px;}
+.cover h1{font-size:clamp(26px,5vw,42px); margin:0 0 8px;}
+.cover .sub{font-family:var(--sans); font-size:16px; color:var(--accent-2); font-weight:700; margin-bottom:14px;}
+.cover .tags{font-family:var(--sans); font-size:13px; color:var(--text-dim);}
+.cover .unitpills{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.cover .unitpills span{font-family:var(--sans); font-size:12px; background:var(--panel-2); padding:6px 12px; border-radius:20px; border:1px solid var(--border);}
+
+/* diagram svg container */
+.diagram-wrap{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:10px; margin:14px 0; overflow-x:auto; text-align:center;}
+.diagram-wrap svg{max-width:100%; height:auto;}
+svg text{font-family:var(--mono); fill:var(--text);}
+svg .state-circle{fill:var(--panel); stroke:var(--text); stroke-width:2;}
+svg .final-circle{fill:var(--panel); stroke:var(--accent); stroke-width:2;}
+svg .trans-line{stroke:var(--text-dim); stroke-width:1.6; fill:none; marker-end:url(#arrow);}
+svg .start-line{stroke:var(--accent-2); stroke-width:1.8; fill:none; marker-end:url(#arrow2);}
+[data-theme="dark"] svg .state-circle{fill:#141b2e;}
+[data-theme="dark"] svg .final-circle{fill:#141b2e;}
+
+/* footer */
+footer{padding:30px 20px; text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* PRINT */
+@media print{
+  header, aside#sidebar, #searchResults, #backTop, #progressBar, .no-print{display:none !important;}
+  main{padding:0; max-width:100%;}
+  body{font-size:12pt; background:#fff; color:#000;}
+  .card{box-shadow:none; border:1px solid #999; break-inside:avoid;}
+  .collapsible > .cbody{max-height:none !important; padding:14px 16px 18px !important;}
+  section.topic{break-before:page; padding-top:10px; border-top:none;}
+  section.topic:first-child{break-before:auto;}
+  .formula{background:#eee; color:#000;}
+  table{break-inside:avoid;}
+  @page{size:A4; margin:16mm;}
+}
+
+.diagram{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:var(--radius);overflow:auto;white-space:pre;font-family:var(--mono);font-size:13.5px;margin:12px 0;}
+.card pre{background:var(--code-bg);color:var(--code-text);}
+.card p code,.card li code,.card td code{background:var(--panel-2);padding:1px 6px;border-radius:3px;font-size:.92em;color:var(--accent);}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;background:var(--panel-2);padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--accent);}
+.grid,.lrw .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+.grid>div{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+.grid>div h3{margin:0 0 6px;}
+.quiz{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.quiz button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:13px;}
+.answer{display:none;margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--tip-bg);}
+.muted{color:var(--text-dim);} .hint{color:var(--accent-2);font-family:var(--sans);font-size:14px;}
+.lrw .card h2{font-size:18px;margin:0 0 8px;color:var(--accent);}
+.lrw .step{border-left:4px solid var(--accent);background:var(--panel-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.lrw .step h3{margin:0 0 7px;font-size:15px;color:var(--accent);}
+.lrw .formula,.lrw .grammar,.lrw .trace{font-size:14px;text-align:left;white-space:pre-wrap;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:var(--radius);overflow:auto;font-family:var(--mono);font-weight:400;letter-spacing:0;margin:10px 0;}
+.lrw .small{color:var(--text-dim);font-size:13.5px;}
+.lrw table{display:table;} .lrw .callout.why{border-color:var(--accent-3);background:var(--remember-bg);}
+.lrw .card{margin:0;border:0;box-shadow:none;padding:0;background:transparent;}
+.lrw .grid>div{font-family:var(--sans);}
+.svgcap{font-family:var(--sans);font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+svg .box{fill:var(--panel-2);stroke:var(--border);stroke-width:1.5;}
+svg .boxa{fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.8;}
+svg .boxb{fill:var(--hard-bg);stroke:var(--accent-2);stroke-width:1.8;}
+svg .boxc{fill:var(--remember-bg);stroke:var(--accent-3);stroke-width:1.8;}
+svg .edge{stroke:var(--text-dim);stroke-width:1.6;fill:none;}
+svg .arr{stroke:var(--accent-2);stroke-width:2;fill:none;}
+svg .leaf{fill:var(--tip-bg);stroke:var(--accent);stroke-width:2;}
+svg .nt{fill:var(--panel);stroke:var(--text);stroke-width:1.8;}
+svg text{font-size:13px;} svg .t-s{font-size:11.5px;fill:var(--text-dim);} svg .t-b{font-weight:700;}
+.codeblock pre{color:var(--code-text);}
+
+.roadmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;margin:14px 0;}
+.roadmap .node{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;}
+.roadmap .arrow{color:var(--accent-2);font-weight:700;}
+.card .card{background:var(--panel-2);box-shadow:none;margin:14px 0;}
+.card h3{margin-top:14px;} .card>h3:first-child,.card .card>h3:first-child{margin-top:0;}
+.mono{font-family:var(--mono);} mark{background:#ffe37a;color:#1c1a17;padding:0 3px;}
+.callout b:first-child{margin-right:2px;}
+.stp{border-left:4px solid var(--accent);background:var(--panel-2);padding:8px 14px;margin:8px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px}
+/* ===== GIVEN / SOLUTION layout ===== */
+.given-box{border:1px solid var(--accent-3);border-left:5px solid var(--accent-3);background:var(--remember-bg);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-family:var(--sans);font-size:14.5px;}
+.given-box .gb-title,.sol-title{font-family:var(--sans);font-weight:800;font-size:13.5px;letter-spacing:.4px;}
+.given-box .gb-title{color:var(--accent-3);margin-bottom:8px;}
+.given-box p{margin:0 0 6px;} .given-box ul{margin:4px 0 0;padding-left:20px;} .given-box li{margin-bottom:4px;}
+.sol-title{background:var(--tip-bg);border-left:5px solid var(--accent);color:var(--accent);padding:8px 14px;margin:16px 0 8px;border-radius:0 3px 3px 0;}
+.stp .why{font-size:13.5px;color:var(--text-dim);margin-top:5px;}
+.ans-box{border:1px solid var(--accent);border-left:5px solid var(--accent);background:var(--tip-bg);padding:10px 14px;margin:12px 0;border-radius:0 3px 3px 0;font-family:var(--sans);font-size:14.5px;}
+@media print{.given-box,.ans-box,.stp{break-inside:avoid;}}
+</style></head><body><div id="progressBar"></div><header><div class="brand">AI Notes<small>Unit 3 · Probabilistic Reasoning</small></div><nav class="topnav"><a href="#cover">Home</a><a href="#unc">unc</a><a href="#inf">inf</a><a href="#mm">MM</a><a href="#hmm">HMM</a><a href="#bayes">BAYES</a><a href="#nb">NB</a><a href="#bbn">BBN</a><a href="#revision">Revision</a></nav><input type="text" id="searchBox" placeholder="Search topics..." oninput="doSearch(this.value)"><div id="searchResults"></div><button id="themeToggle" onclick="toggleTheme()">🌙</button></header><div class="wrap"><aside id="sidebar"><div class="unit-label">Start</div><a href="#cover">Cover</a><div class="unit-label">Topics</div><a href="#unc">1. Handling Uncertainty &amp; Its Sources</a><a href="#inf">2. Probabilistic Inference: Joint, Marginal, Conditional</a><a href="#mm">3. Markov Model</a><a href="#hmm">4. Hidden Markov Model (HMM)</a><a href="#bayes">5. Bayes' Rule</a><a href="#nb">6. Naïve Bayes and Its Limitations</a><a href="#bbn">7. Bayesian Belief Network (BBN)</a><a href="#revision">8. Revision Table</a></aside><main><section class="topic" id="cover"><div class="cover"><div class="sub">Definitions • Hinglish • Easy / Medium / Hard Examples • 6-Marks Ready</div><h1>ARTIFICIAL INTELLIGENCE</h1><div class="sub" style="color:var(--text-dim);font-weight:400;">Unit 3 · Probabilistic Reasoning</div><div class="unitpills"><span>Uncertainty</span><span>Joint &amp; Conditional</span><span>Markov / HMM</span><span>Bayes</span><span>BBN</span></div></div><div class="callout tip"><b>💡 How to use:</b> Har topic me pehle definition (6 marks), phir Hinglish, key points, aur Easy/Medium/Hard example.</div></section><section class="topic" id="unc"><div class="topic-head"><span class="icon">🎲</span><h2>1. Handling Uncertainty &amp; Its Sources</h2><span class="topic-num">Prob · Basics</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Uncertainty</b> is the situation in which an agent does not have complete or correct knowledge, so it cannot be sure about the result of an action or whether a statement is true. Main sources: <i>incomplete information</i> (the agent can see only part of the environment), <i>noisy/faulty sensors</i> (wrong readings), <i>ambiguity of language</i> (one sentence can have many meanings), <i>stochastic environment</i> (the result of an action is random) and <i>laziness/ignorance</i> (too many exceptions to list, or no complete theory available). AI handles uncertainty with <b>probability theory</b> combined with <b>utility theory</b> (together called decision theory).</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Uncertainty = agent ko pakka pata nahi ki sach kya hai ya kya hoga. Isko number (probability) me badal ke decide karte hain.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Sources:</b> adhoori info, noise, ambiguity, randomness, laziness, ignorance.</li><li><b>Decision theory</b> = Probability + Utility.</li><li><b>Probability</b> = degree of belief, 0 (impossible) se 1 (pakka).</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Duniya me hamesha poori aur sahi information nahi hoti. Isliye agent ko pakka pata nahi hota ki kya hoga. Is situation ko uncertainty kehte hain. Logic me sirf sahi ya galat hota hai, par asli zindagi me hum kehte hain 90% chance hai. Isliye AI me probability use karte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Sources:</b> adhoori info, sensor ka noise, language ki ambiguity, random environment, bahut zyada rules likhna (laziness).</li><li><b>Solution:</b> probability + utility (decision theory).</li><li><b>Rational agent</b> wo action leta hai jiska expected utility sabse zyada ho.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A doctor sees a patient with a toothache. How should the doctor reason?</p><ul><li>Possible causes: cavity, gum disease, or something else</li><li>The doctor cannot be 100% sure about the cause</li><li><b>Find:</b> How does the doctor handle this uncertainty?</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Understand the situation:</b> Toothache ka cause ek nahi hai: cavity, gum disease ya kuch aur ho sakta hai. Doctor ke paas poori information nahi hai, yahi uncertainty hai.</div>
+<div class="stp"><b>Step 2 &mdash; Doctor kaise sochta hai:</b> Doctor yeh nahi kehta ki &quot;pakka cavity hai&quot;. Wo sochta hai ki kaunsa cause kitna likely hai, yaani wo <b>probability</b> me sochta hai.<div class="why">&#128161; Jab sab kuch pakka na pata ho, tab probability se belief ko number me likhte hain.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The doctor is not certain, so he reasons with <b>probabilities</b> of each possible cause.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Explain why a logical rule fails for the toothache problem, and how probability solves it.</p><ul><li><b>Rule attempt 1:</b> Toothache &rarr; Cavity</li><li><b>Rule attempt 2:</b> Cavity &rarr; Toothache</li><li><b>Probability version:</b> P(Cavity | Toothache) = 0.6</li><li><b>Find:</b> Why logic fails and how probability helps</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Try rule 1:</b> Rule: Toothache &rarr; Cavity. Ye galat hai, kyunki toothache gum disease se bhi ho sakta hai.<div class="why">&#128161; Logic ka rule hamesha 100% sach hona chahiye, ek bhi exception ho to rule toot jaata hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Try rule 2 (ulta rule):</b> Rule: Cavity &rarr; Toothache. Ye bhi galat hai, kyunki har cavity me dard nahi hota.</div>
+<div class="stp"><b>Step 3 &mdash; Why we cannot fix the rule:</b> Har possible cause likhna impossible hai (<b>laziness</b>), aur kuch causes ka hume pata hi nahi (<b>ignorance</b>).</div>
+<div class="stp"><b>Step 4 &mdash; Use probability:</b> Likho P(Cavity | Toothache) = 0.6. Matlab toothache ho to 60% chance hai ki cavity hai. Rule ab sirf 60% sach hai, par kaam ka hai.<div class="why">&#128161; Probability exceptions ko number ke roop me handle kar leti hai.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Logic fails because of exceptions and incomplete knowledge. Probability gives a number for the uncertainty.</div>
+<p class="muted">Reference: main sources of uncertainty</p>
+<div class="table-wrap"><table><tr><th>Source of uncertainty</th><th>Example</th></tr><tr><td>Incomplete information</td><td>Wumpus world me poora map nahi dikhta</td></tr><tr><td>Noisy sensors</td><td>Robot ka distance sensor galat padhta hai</td></tr><tr><td>Ambiguity</td><td>&quot;I saw her duck&quot;: bata ya jhukna?</td></tr><tr><td>Random environment</td><td>Dice, mausam, market</td></tr><tr><td>Laziness / ignorance</td><td>Sab rules likhna impossible</td></tr></table></div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Decide whether to carry an umbrella by using expected utility.</p><ul><li><b>P(Rain)</b> = 0.3</li><li>Take umbrella: cost = &minus;1 (in every case)</li><li>No umbrella and it rains: &minus;10 (you get wet)</li><li>No umbrella and no rain: 0</li><li><b>Find:</b> The best action, and the rain probability above which taking the umbrella is better (break-even)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Know the formula:</b> Expected utility (EU) = sum of (probability &times; utility) of every outcome. Rational agent wo action chunta hai jiska EU sabse zyada ho.</div>
+<div class="stp"><b>Step 2 &mdash; EU of taking umbrella:</b> Umbrella lene par har haal me &minus;1 milta hai, to EU = &minus;1.</div>
+<div class="stp"><b>Step 3 &mdash; EU of not taking umbrella:</b> EU = 0.3 &times; (&minus;10) + 0.7 &times; 0 = &minus;3 + 0 = &minus;3.<div class="why">&#128161; Baarish hui (0.3) to &minus;10, nahi hui (0.7) to 0.</div></div>
+<div class="stp"><b>Step 4 &mdash; Compare:</b> &minus;1 &gt; &minus;3, to umbrella lena better hai.</div>
+<div class="stp"><b>Step 5 &mdash; Break-even point:</b> Maan lo rain ka chance p hai. No-umbrella ka EU = &minus;10p. Barabar karo: &minus;10p = &minus;1, to p = 0.1.<div class="why">&#128161; Break-even = wo point jahan dono actions barabar ho jaate hain.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Take the umbrella (EU &minus;1 &gt; &minus;3). If P(Rain) is more than 10%, taking the umbrella is better.</div>
+</div>
+</section><section class="topic" id="inf"><div class="topic-head"><span class="icon">🧮</span><h2>2. Probabilistic Inference: Joint, Marginal, Conditional</h2><span class="topic-num">Prob · Distributions</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Probabilistic inference</b> means finding the probability of the variables we want to know (query variables) after we have seen some evidence. It uses the <b>joint distribution</b> P(X<sub>1</sub>,&hellip;,X<sub>n</sub>) (the probability of every combination of values), the <b>marginal distribution</b> (found by adding up, i.e. summing out, the other variables) and the <b>conditional distribution</b> P(A|B) = P(A,B)/P(B), which is the probability of A when B is already known.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Joint = sab ek saath, Marginal = baaki ko jod ke ek ki probability, Conditional = kuch pata hone ke baad ki probability.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>P(A,B) = P(A|B)P(B) (product rule).</li><li>Marginalization: baaki variable ke saare values par sum.</li><li>Normalization: conditional me denominator se divide karna.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Probabilistic inference ka matlab hai jo cheezein pata hain unse unknown cheez ki probability nikalna. Teen cheezein: Joint (sab events ek saath), Marginal (baaki variables ko jod kar ek ki probability), Conditional (kuch pata hone ke baad probability).</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Marginal:</b> P(A) = &Sigma;<sub>b</sub> P(A,b).</li><li><b>Conditional:</b> P(A|B) = P(A,B) / P(B).</li><li><b>Product rule:</b> P(A,B) = P(A|B)&middot;P(B).</li><li><b>Independent</b> events: P(A,B) = P(A)&middot;P(B).</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A fair die is rolled. Find P(even) and P(even | number &gt; 3).</p><ul><li>Sample space: {1, 2, 3, 4, 5, 6}</li><li><b>Find:</b> P(even) and P(even | number &gt; 3)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; P(even):</b> Even numbers 2, 4, 6 hain, yaani 3 numbers out of 6. P(even) = 3/6 = 1/2.</div>
+<div class="stp"><b>Step 2 &mdash; Apply the condition:</b> &quot;Number &gt; 3&quot; diya hai, to ab sirf {4, 5, 6} possible hain. Sample space chhota ho gaya.<div class="why">&#128161; Conditional probability = given condition ke andar hi dekhna.</div></div>
+<div class="stp"><b>Step 3 &mdash; P(even | &gt; 3):</b> Is chhote set me even numbers 4 aur 6 hain, 3 me se 2. To P = 2/3.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(even) = 1/2 and P(even | &gt; 3) = 2/3.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> The joint probability table of Weather and Traffic is given. Find the marginal and conditional probabilities.</p><ul><li><b>Find:</b> P(Rainy), P(Sunny), P(High), P(High | Rainy), P(High | Sunny)</li></ul></div>
+<div class="table-wrap"><table><tr><th>Weather \ Traffic</th><th>High</th><th>Low</th></tr>
+<tr><td>Sunny</td><td>0.15</td><td>0.45</td></tr>
+<tr><td>Rainy</td><td>0.30</td><td>0.10</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Check the table:</b> Saari joint probabilities ka sum = 0.15 + 0.45 + 0.30 + 0.10 = 1.00. Sahi hai.</div>
+<div class="stp"><b>Step 2 &mdash; Marginal P(Rainy), P(Sunny):</b> Marginal ke liye us row ki saari values jodo. P(Rainy) = 0.30 + 0.10 = 0.40. P(Sunny) = 0.15 + 0.45 = 0.60.<div class="why">&#128161; Marginal = doosre variable ko &quot;sum out&quot; kar dena.</div></div>
+<div class="stp"><b>Step 3 &mdash; Marginal P(High):</b> High wale column ki values jodo: 0.15 + 0.30 = 0.45.</div>
+<div class="stp"><b>Step 4 &mdash; Conditional P(High | Rainy):</b> Formula: P(A | B) = P(A, B) / P(B). P(High | Rainy) = 0.30 / 0.40 = 0.75.</div>
+<div class="stp"><b>Step 5 &mdash; Conditional P(High | Sunny):</b> P(High | Sunny) = 0.15 / 0.60 = 0.25.</div>
+<div class="stp"><b>Step 6 &mdash; Compare:</b> Baarish me heavy traffic ka chance 0.75 hai, dhoop me sirf 0.25. Yaani baarish me 3 guna zyada.</div>
+<p class="muted">Full table with marginals:</p>
+<div class="table-wrap"><table><tr><th>Weather \ Traffic</th><th>High</th><th>Low</th><th>Marginal</th></tr><tr><td>Sunny</td><td>0.15</td><td>0.45</td><td>0.60</td></tr><tr><td>Rainy</td><td>0.30</td><td>0.10</td><td>0.40</td></tr><tr><td><b>Marginal</b></td><td>0.45</td><td>0.55</td><td>1.00</td></tr></table></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(Rainy) = 0.40, P(Sunny) = 0.60, P(High) = 0.45, P(High | Rainy) = 0.75, P(High | Sunny) = 0.25.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> The joint distribution of Cavity, Toothache and Catch is given. Find P(Cavity | Toothache).</p><ul><li><b>Variables:</b> Cavity, Toothache, Catch (8 rows, total probability = 1)</li><li><b>Find:</b> P(Cavity | Toothache)</li></ul></div>
+<div class="table-wrap"><table><tr><th>Cavity</th><th>Toothache</th><th>Catch</th><th>P</th></tr><tr><td>yes</td><td>yes</td><td>yes</td><td>0.108</td></tr><tr><td>yes</td><td>yes</td><td>no</td><td>0.012</td></tr><tr><td>yes</td><td>no</td><td>yes</td><td>0.072</td></tr><tr><td>yes</td><td>no</td><td>no</td><td>0.008</td></tr><tr><td>no</td><td>yes</td><td>yes</td><td>0.016</td></tr><tr><td>no</td><td>yes</td><td>no</td><td>0.064</td></tr><tr><td>no</td><td>no</td><td>yes</td><td>0.144</td></tr><tr><td>no</td><td>no</td><td>no</td><td>0.576</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write the formula:</b> P(Cavity | Toothache) = P(Cavity &and; Toothache) / P(Toothache).</div>
+<div class="stp"><b>Step 2 &mdash; Find P(Toothache):</b> Toothache = yes wali saari rows jodo (Cavity ho ya na ho): 0.108 + 0.012 + 0.016 + 0.064 = 0.20.<div class="why">&#128161; Ye marginal probability hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Find P(Cavity &and; Toothache):</b> Jin rows me Cavity = yes aur Toothache = yes dono hain: 0.108 + 0.012 = 0.12.</div>
+<div class="stp"><b>Step 4 &mdash; Divide:</b> P(Cavity | Toothache) = 0.12 / 0.20 = <b>0.6</b>.</div>
+<div class="stp"><b>Step 5 &mdash; Check:</b> P(&not;Cavity | Toothache) = (0.016 + 0.064) / 0.20 = 0.08 / 0.20 = 0.4. Dono ka sum 1 hai, to answer sahi hai.<div class="why">&#128161; Is method ko enumeration kehte hain: matching rows jodo, phir normalize karo.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(Cavity | Toothache) = <b>0.6</b>.</div>
+</div>
+</section><section class="topic" id="mm"><div class="topic-head"><span class="icon">🔁</span><h2>3. Markov Model</h2><span class="topic-num">Prob · Sequences</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>Markov Model</b> (Markov chain) is a random model of a sequence of states in which the next state depends <b>only on the current state</b> and not on the earlier history (this is called the <i>Markov property</i>). It is defined by a set of states, an initial distribution and a <b>transition probability matrix</b> P in which every row adds up to 1.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Kal kya hoga ye sirf aaj par depend karta hai, parson ya pichle hafte par nahi. Ye hi Markov property hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>P(X<sub>t+1</sub>|X<sub>t</sub>) = transition probability.</li><li>n-step probability = P<sup>n</sup> (matrix power).</li><li>Long run me chain stationary distribution par aati hai.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Markov Model me agla state sirf abhi ke state par depend karta hai, pichle history par nahi. Isse Markov property kehte hain. Isme states aur ek transition matrix hota hai jo batata hai ek state se doosre me jaane ki probability kya hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Markov property:</b> P(X<sub>t+1</sub> | X<sub>1..t</sub>) = P(X<sub>t+1</sub> | X<sub>t</sub>).</li><li>Matrix ki har row ka sum 1 hota hai.</li><li><b>Stationary distribution:</b> lambe time baad ki fixed probabilities, &pi; = &pi;P.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In a weather Markov chain, today is Sunny. Find the chance that tomorrow is Sunny.</p><ul><li><b>Today:</b> Sunny</li><li><b>P(Sunny &rarr; Sunny)</b> = 0.8</li><li><b>Find:</b> P(tomorrow is Sunny)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Use the Markov property:</b> Kal ka weather sirf aaj ke weather par depend karta hai, purani history se matlab nahi.</div>
+<div class="stp"><b>Step 2 &mdash; Read the transition probability:</b> Aaj Sunny hai, to kal Sunny hone ka chance seedha P(Sunny &rarr; Sunny) = 0.8.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The chance that tomorrow is Sunny is <b>0.8</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Today is Sunny. Find the probability that the day after tomorrow is Rainy.</p><ul><li><b>Transitions:</b> Sunny &rarr; Sunny 0.8, Sunny &rarr; Rainy 0.2, Rainy &rarr; Sunny 0.4, Rainy &rarr; Rainy 0.6 (see diagram and matrix)</li><li><b>Start:</b> today is Sunny</li><li><b>Find:</b> P(Rainy after 2 days)</li></ul></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 480 150" style="width:100%;max-width:480px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="60" y="70" width="90" height="48" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="105.0" y="98.0" text-anchor="middle" style="font-size:13px">Sunny (S)</text><rect x="330" y="70" width="90" height="48" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="375.0" y="98.0" text-anchor="middle" style="font-size:13px">Rainy (R)</text><path d="M83,70 C65,20 145,20 127,70" style="fill:none;stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="105" y="32" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">0.8</text><path d="M353,70 C335,20 415,20 397,70" style="fill:none;stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="375" y="32" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">0.6</text><line x1="150" y1="86" x2="330" y2="86" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="240.0" y="80.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">0.2</text><line x1="330" y1="106" x2="150" y2="106" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="240.0" y="122.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">0.4</text></svg></div>
+<div class="table-wrap"><table><tr><th>Matrix P</th><th>To S</th><th>To R</th></tr><tr><td>From S</td><td>0.8</td><td>0.2</td></tr><tr><td>From R</td><td>0.4</td><td>0.6</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; List the possible paths:</b> Aaj S hai aur parson R chahiye. Beech wala din S ya R ho sakta hai, to 2 raaste hain: S&rarr;S&rarr;R aur S&rarr;R&rarr;R.</div>
+<div class="stp"><b>Step 2 &mdash; Path 1: S&rarr;S&rarr;R:</b> Raaste ke probabilities multiply karo: 0.8 &times; 0.2 = 0.16.<div class="why">&#128161; Ek path ki probability = uske har step ki probability ka product.</div></div>
+<div class="stp"><b>Step 3 &mdash; Path 2: S&rarr;R&rarr;R:</b> 0.2 &times; 0.6 = 0.12.</div>
+<div class="stp"><b>Step 4 &mdash; Add both paths:</b> Dono raaste alag-alag hain (ek saath nahi ho sakte), to add karo: 0.16 + 0.12 = <b>0.28</b>.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(Rainy after 2 days) = <b>0.28</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> For the same weather Markov chain, find the long-run (stationary) probability of Sunny and Rainy.</p><ul><li><b>Transitions:</b> S &rarr; S 0.8, S &rarr; R 0.2, R &rarr; S 0.4, R &rarr; R 0.6</li><li><b>Find:</b> Stationary distribution (&pi;<sub>S</sub>, &pi;<sub>R</sub>)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Meaning of stationary:</b> Bahut lambe time baad Sunny/Rainy ka hissa fix ho jaata hai aur badalna band ho jaata hai. Isse &pi; = &pi;P likhte hain.</div>
+<div class="stp"><b>Step 2 &mdash; Write the equation:</b> &pi;<sub>S</sub> = 0.8&pi;<sub>S</sub> + 0.4&pi;<sub>R</sub> (Sunny ya to Sunny se aaya, ya Rainy se).</div>
+<div class="stp"><b>Step 3 &mdash; Simplify:</b> 0.2&pi;<sub>S</sub> = 0.4&pi;<sub>R</sub>, to &pi;<sub>S</sub> = 2&pi;<sub>R</sub>.</div>
+<div class="stp"><b>Step 4 &mdash; Use total = 1:</b> &pi;<sub>S</sub> + &pi;<sub>R</sub> = 1, to 2&pi;<sub>R</sub> + &pi;<sub>R</sub> = 1, yaani 3&pi;<sub>R</sub> = 1. To &pi;<sub>R</sub> = 1/3 aur &pi;<sub>S</sub> = 2/3.<div class="why">&#128161; Probabilities ka total hamesha 1 hota hai.</div></div>
+<div class="stp"><b>Step 5 &mdash; Check:</b> &pi;<sub>R</sub> = 0.2&pi;<sub>S</sub> + 0.6&pi;<sub>R</sub> = 0.2&times;(2/3) + 0.6&times;(1/3) = 0.133 + 0.2 = 0.333. Sahi hai.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> In the long run, <b>2/3</b> of the days are Sunny and <b>1/3</b> are Rainy.</div>
+</div>
+</section><section class="topic" id="hmm"><div class="topic-head"><span class="icon">🕵️</span><h2>4. Hidden Markov Model (HMM)</h2><span class="topic-num">Prob · Sequences</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>Hidden Markov Model</b> is a Markov model in which the states are <b>hidden</b> (we cannot see them directly); instead, each state gives an observation according to an <i>emission probability</i>. It is described by (&pi;, A, B): initial state distribution &pi;, transition matrix A and emission matrix B. Three standard problems: <i>evaluation</i> (solved by the Forward algorithm), <i>decoding</i> (Viterbi algorithm) and <i>learning</i> (Baum-Welch algorithm).</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Asli state chhupa hai (mausam), sirf uska asar dikhta hai (dost ne kya kiya). Observations se hidden state guess karte hain.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li><b>Hidden:</b> Rainy/Sunny. <b>Observed:</b> Walk/Shop/Clean.</li><li>Forward = sab paths ka <b>sum</b>, Viterbi = best path ka <b>max</b>.</li><li>Markov + observation independence assumption.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> HMM me asli state chhupa hota hai (hidden), hum sirf uska observation dekh sakte hain. Jaise tumhara dost andar kamre me hai, tum sirf dekhte ho ki wo umbrella leke gaya ya nahi, us se mausam guess karte ho. Isme 3 cheezein hoti hain: start probability, transition probability aur emission probability.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Parameters:</b> &pi; (start), A (transition), B (emission).</li><li><b>3 problems:</b> Evaluation (Forward algo), Decoding (Viterbi), Learning (Baum-Welch).</li><li><b>Use:</b> speech recognition, POS tagging, gene sequences.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In an HMM you cannot see the weather, but you can see whether your friend carries an umbrella. What does an umbrella tell you?</p><ul><li><b>Hidden state:</b> weather (Rainy or Sunny)</li><li><b>Observation:</b> friend carries an umbrella</li><li><b>Emission probability:</b> P(umbrella | Rainy) = 0.9</li><li><b>Find:</b> What the observation suggests</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Identify hidden and observed:</b> Weather chhupa hua hai (hidden state). Umbrella dikhta hai (observation).<div class="why">&#128161; HMM me state nahi dikhti, sirf uska asar (observation) dikhta hai.</div></div>
+<div class="stp"><b>Step 2 &mdash; Use the emission probability:</b> P(umbrella | Rainy) = 0.9 matlab baarish ho to 90% chance hai ki dost umbrella lega.</div>
+<div class="stp"><b>Step 3 &mdash; Conclude:</b> Umbrella dikha, to baarish hone ka chance badh gaya.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Seeing the umbrella suggests that it is probably <b>Rainy</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Using the HMM below, find the probability of the observation sequence Walk, Shop (Forward algorithm).</p><ul><li><b>Hidden states:</b> Rainy, Sunny</li><li><b>Observations:</b> Walk, Shop, Clean</li><li><b>Observed sequence:</b> Walk, Shop</li><li>Parameters are in the table (&pi;, A, B)</li><li><b>Find:</b> P(Walk, Shop)</li></ul></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 560 230" style="width:100%;max-width:560px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="30" y="30" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="90.0" y="48.5" text-anchor="middle" style="font-size:12px">Hidden state</text><text x="90.0" y="63.5" text-anchor="middle" style="font-size:12px">Day 1</text><rect x="220" y="30" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="280.0" y="48.5" text-anchor="middle" style="font-size:12px">Hidden state</text><text x="280.0" y="63.5" text-anchor="middle" style="font-size:12px">Day 2</text><rect x="410" y="30" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="470.0" y="48.5" text-anchor="middle" style="font-size:12px">Hidden state</text><text x="470.0" y="63.5" text-anchor="middle" style="font-size:12px">Day 3</text><rect x="30" y="150" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="90.0" y="176.0" text-anchor="middle" style="font-size:12px">Walk</text><rect x="220" y="150" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="280.0" y="176.0" text-anchor="middle" style="font-size:12px">Shop</text><rect x="410" y="150" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="470.0" y="176.0" text-anchor="middle" style="font-size:12px">Clean</text><line x1="150" y1="52" x2="220" y2="52" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="185.0" y="46.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">A (transition)</text><line x1="340" y1="52" x2="410" y2="52" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="375.0" y="46.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">A (transition)</text><line x1="90" y1="74" x2="90" y2="150" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="130.0" y="112.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">B (emission)</text><line x1="280" y1="74" x2="280" y2="150" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="320.0" y="112.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">B (emission)</text><line x1="470" y1="74" x2="470" y2="150" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="510.0" y="112.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">B (emission)</text><text x="280" y="22" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">Chhupa hua (Rainy / Sunny)</text><text x="280" y="216" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">Dikhne wala observation</text></svg></div>
+<div class="table-wrap"><table><tr><th>Parameter</th><th>Values</th></tr><tr><td>Start (&pi;)</td><td>Rainy 0.6, Sunny 0.4</td></tr><tr><td>Transition (A)</td><td>R&rarr;R 0.7, R&rarr;S 0.3, S&rarr;R 0.4, S&rarr;S 0.6</td></tr><tr><td>Emission (B), Rainy</td><td>Walk 0.1, Shop 0.4, Clean 0.5</td></tr><tr><td>Emission (B), Sunny</td><td>Walk 0.6, Shop 0.3, Clean 0.1</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Idea of Forward algorithm:</b> &alpha;<sub>t</sub>(state) = probability ki ab tak ki observations dikhin aur din t par hum us state me hain.</div>
+<div class="stp"><b>Step 2 &mdash; Day 1 (Walk):</b> &alpha;<sub>1</sub>(R) = &pi;(R) &times; B(R, Walk) = 0.6 &times; 0.1 = 0.06. &alpha;<sub>1</sub>(S) = 0.4 &times; 0.6 = 0.24.<div class="why">&#128161; Start probability &times; emission probability.</div></div>
+<div class="stp"><b>Step 3 &mdash; Day 2, state Rainy (Shop):</b> Pichle dono states se aane wale raaste jodo: 0.06&times;0.7 + 0.24&times;0.4 = 0.042 + 0.096 = 0.138. Phir Rainy me Shop ki probability se multiply: 0.138 &times; 0.4 = <b>0.0552</b>.<div class="why">&#128161; Sum isliye kyunki Day 1 ka state R ya S dono ho sakta tha.</div></div>
+<div class="stp"><b>Step 4 &mdash; Day 2, state Sunny (Shop):</b> 0.06&times;0.3 + 0.24&times;0.6 = 0.018 + 0.144 = 0.162. Phir 0.162 &times; 0.3 = <b>0.0486</b>.</div>
+<div class="stp"><b>Step 5 &mdash; Add the last-day values:</b> Aakhri din state R ya S dono ho sakti hai, to add karo: 0.0552 + 0.0486 = 0.1038.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(Walk, Shop) = <b>0.1038</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> For the same HMM, find the most likely hidden weather sequence for the observations Walk, Shop, Clean (Viterbi algorithm).</p><ul><li><b>Start (&pi;):</b> Rainy 0.6, Sunny 0.4</li><li><b>Transition (A):</b> R&rarr;R 0.7, R&rarr;S 0.3, S&rarr;R 0.4, S&rarr;S 0.6</li><li><b>Emission (B), Rainy:</b> Walk 0.1, Shop 0.4, Clean 0.5</li><li><b>Emission (B), Sunny:</b> Walk 0.6, Shop 0.3, Clean 0.1</li><li><b>Observed:</b> Walk, Shop, Clean</li><li><b>Find:</b> Most likely sequence of hidden states</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Idea of Viterbi:</b> Forward algorithm me hum <b>sum</b> lete the. Viterbi me <b>max</b> lete hain aur yaad rakhte hain ki best raasta kahan se aaya.</div>
+<div class="stp"><b>Step 2 &mdash; Day 1 (Walk):</b> &delta;(R) = 0.6 &times; 0.1 = 0.06. &delta;(S) = 0.4 &times; 0.6 = 0.24.</div>
+<div class="stp"><b>Step 3 &mdash; Day 2, Rainy (Shop):</b> max(0.06&times;0.7, 0.24&times;0.4) = max(0.042, 0.096) = 0.096. Phir 0.096 &times; 0.4 = 0.0384. Best raasta Sunny se aaya.</div>
+<div class="stp"><b>Step 4 &mdash; Day 2, Sunny (Shop):</b> max(0.06&times;0.3, 0.24&times;0.6) = max(0.018, 0.144) = 0.144. Phir 0.144 &times; 0.3 = 0.0432. Best raasta Sunny se aaya.</div>
+<div class="stp"><b>Step 5 &mdash; Day 3, Rainy (Clean):</b> max(0.0384&times;0.7, 0.0432&times;0.4) = max(0.02688, 0.01728) = 0.02688. Phir 0.02688 &times; 0.5 = 0.01344. Best raasta Rainy se aaya.</div>
+<div class="stp"><b>Step 6 &mdash; Day 3, Sunny (Clean):</b> max(0.0384&times;0.3, 0.0432&times;0.6) = max(0.01152, 0.02592) = 0.02592. Phir 0.02592 &times; 0.1 = 0.002592. Best raasta Sunny se aaya.</div>
+<div class="stp"><b>Step 7 &mdash; Backtrack:</b> Day 3 me Rainy ki value (0.01344) badi hai, to end Rainy. Wo Day 2 ke Rainy se aaya, aur Day 2 ka Rainy Day 1 ke Sunny se aaya.<div class="why">&#128161; Backtrack = peeche chalke best path ko jodna.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> Most likely hidden sequence: <b>Sunny &rarr; Rainy &rarr; Rainy</b>.</div>
+</div>
+</section><section class="topic" id="bayes"><div class="topic-head"><span class="icon">🧩</span><h2>5. Bayes' Rule</h2><span class="topic-num">Prob · Inference</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Bayes' rule</b> gives the probability of a hypothesis H after we have seen the evidence E (this is called the posterior probability): <b>P(H|E) = P(E|H)&middot;P(H) / P(E)</b>, where P(H) is the prior (belief before the evidence), P(E|H) is the likelihood and P(E) is the evidence (a normalizing constant, found by total probability). It lets an agent update its belief when new evidence arrives and reason from effect to cause.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Pehle ki belief (prior) + naya saboot (evidence) = nayi belief (posterior).</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>Posterior &prop; Likelihood &times; Prior.</li><li>Cause se effect ki probability pata ho, to effect se cause nikal sakte hain.</li><li>Rare event ka prior chhota ho to positive test ke baad bhi posterior chhota rehta hai.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Bayes rule batata hai ki naya evidence milne par purani belief ko kaise update karein. Prior (pehle ki belief) ko likelihood se multiply karke posterior (nayi belief) milti hai. Medical test jaise problems me bahut use hota hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Posterior = Likelihood &times; Prior / Evidence.</b></li><li><b>Evidence:</b> P(E) = P(E|H)P(H) + P(E|&not;H)P(&not;H).</li><li><b>Dhyan do:</b> P(A|B) aur P(B|A) alag hote hain, ye sabse common galti hai.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Use Bayes' rule to find P(Cavity | Toothache).</p><ul><li>P(Cavity) = 0.1</li><li>P(Toothache | Cavity) = 0.8</li><li>P(Toothache) = 0.2</li><li><b>Find:</b> P(Cavity | Toothache)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write Bayes' rule:</b> P(H | E) = P(E | H) &times; P(H) / P(E). Yahan H = Cavity aur E = Toothache.</div>
+<div class="stp"><b>Step 2 &mdash; Put the values:</b> P(Cavity | Toothache) = 0.8 &times; 0.1 / 0.2 = 0.08 / 0.2 = 0.4.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(Cavity | Toothache) = <b>0.4</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> A medical test for a disease is positive. Find the probability that the person really has the disease.</p><ul><li><b>P(D) = 0.01</b> (prior: 1% people have the disease)</li><li><b>P(+ | D) = 0.9</b> (test is positive if the person has the disease)</li><li><b>P(+ | &not;D) = 0.05</b> (false positive: test is positive for a healthy person)</li><li><b>Find:</b> P(D | +)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Write Bayes' rule:</b> P(D | +) = P(+ | D) &times; P(D) / P(+).</div>
+<div class="stp"><b>Step 2 &mdash; Find P(+) (evidence):</b> Positive test do tarah se aa sakta hai: bimar se ya healthy se. P(+) = 0.9&times;0.01 + 0.05&times;0.99 = 0.009 + 0.0495 = 0.0585.<div class="why">&#128161; Isko total probability kehte hain.</div></div>
+<div class="stp"><b>Step 3 &mdash; Put in Bayes' rule:</b> P(D | +) = 0.009 / 0.0585 &asymp; 0.154.</div>
+<div class="stp"><b>Step 4 &mdash; Understand the result:</b> Positive test ke baad bhi bimari ka chance sirf 15.4% hai, kyunki bimari bahut rare hai aur zyada tar positives false positives hote hain.</div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 620 270" style="width:100%;max-width:620px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="110" width="90" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="55.0" y="136.0" text-anchor="middle" style="font-size:13px">Start</text><rect x="190" y="40" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="255.0" y="58.5" text-anchor="middle" style="font-size:12px">Disease D</text><text x="255.0" y="73.5" text-anchor="middle" style="font-size:12px">0.01</text><rect x="190" y="180" width="130" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent);stroke-width:1.6"/><text x="255.0" y="198.5" text-anchor="middle" style="font-size:12px">No disease</text><text x="255.0" y="213.5" text-anchor="middle" style="font-size:12px">0.99</text><line x1="100" y1="122" x2="190" y2="66" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="137.0" y="90.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">0.01</text><line x1="100" y1="142" x2="190" y2="200" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="137.0" y="185.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">0.99</text><rect x="420" y="10" width="190" height="36" rx="6" style="fill:var(--mistake-bg);stroke:var(--mistake);stroke-width:1.6"/><text x="515.0" y="32.0" text-anchor="middle" style="font-size:12px">D, + : 0.01&times;0.9 = 0.009</text><rect x="420" y="60" width="190" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="515.0" y="82.0" text-anchor="middle" style="font-size:12px">D, &minus; : 0.01&times;0.1 = 0.001</text><rect x="420" y="150" width="190" height="36" rx="6" style="fill:var(--tip-bg);stroke:var(--accent);stroke-width:1.6"/><text x="515.0" y="172.0" text-anchor="middle" style="font-size:12px">not D, + : 0.99&times;0.05 = 0.0495</text><rect x="420" y="200" width="190" height="36" rx="6" style="fill:var(--panel-2);stroke:var(--border);stroke-width:1.6"/><text x="515.0" y="222.0" text-anchor="middle" style="font-size:12px">not D, &minus; : 0.99&times;0.95 = 0.9405</text><line x1="320" y1="56" x2="420" y2="28" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="370.0" y="38.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">+ 0.9</text><line x1="320" y1="68" x2="420" y2="78" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="370.0" y="85.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">&minus; 0.1</text><line x1="320" y1="196" x2="420" y2="168" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="370.0" y="178.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">+ 0.05</text><line x1="320" y1="208" x2="420" y2="218" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="370.0" y="225.0" text-anchor="middle" style="font-size:11px;fill:var(--text-dim)">&minus; 0.95</text><text x="310" y="262" text-anchor="middle" style="font-size:12px;fill:var(--text);font-weight:700">P(D|+) = 0.009 / (0.009 + 0.0495) = 0.154</text></svg></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(D | +) &asymp; <b>0.154</b> (15.4%).</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> The same person takes the same test again and it is positive again. Find the updated probability of the disease.</p><ul><li>Same test: P(+ | D) = 0.9, P(+ | &not;D) = 0.05</li><li>Probability after the first positive test: 0.1538 (from the previous example)</li><li><b>Find:</b> P(D | two positive tests)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Idea of sequential updating:</b> Pehle test ke baad ka posterior ab <b>naya prior</b> ban jaata hai.</div>
+<div class="stp"><b>Step 2 &mdash; New prior:</b> P(D) = 0.1538, to P(&not;D) = 1 &minus; 0.1538 = 0.8462.</div>
+<div class="stp"><b>Step 3 &mdash; Find P(+):</b> P(+) = 0.9&times;0.1538 + 0.05&times;0.8462 = 0.1385 + 0.0423 = 0.1808.</div>
+<div class="stp"><b>Step 4 &mdash; Apply Bayes' rule:</b> P(D | ++) = 0.1385 / 0.1808 &asymp; 0.766.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> After two positive tests the chance rises from 15% to about <b>77%</b>. This is Bayesian updating.</div>
+</div>
+</section><section class="topic" id="nb"><div class="topic-head"><span class="icon">📧</span><h2>6. Naïve Bayes and Its Limitations</h2><span class="topic-num">Prob · Classifier</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p><b>Naïve Bayes</b> is a probability-based classifier that uses Bayes' rule and assumes that all features are <b>conditionally independent given the class</b> (each feature acts on its own once the class is known). It predicts the class C that gives the maximum value of <b>P(C)&middot;&Pi;P(x<sub>i</sub>|C)</b>. <b>Limitations:</b> the independence assumption is rarely true in real data, the zero-frequency problem (a value never seen in training gets probability 0; fixed by Laplace smoothing), continuous features need an assumed distribution, and the output probabilities are not very reliable.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Naive Bayes har feature ko alag alag dekhta hai, jaise wo ek doosre se related hi na ho. Isliye simple aur fast hai, par kabhi kabhi galat.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>Class chuno jiska P(C)&times;&Pi;P(x<sub>i</sub>|C) sabse bada ho.</li><li>Laplace smoothing: count me +1 jodo.</li><li>Correlated features (jaise &quot;New&quot; aur &quot;York&quot;) isko confuse karte hain.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Naive Bayes ek classifier hai jo Bayes rule use karta hai aur maan leta hai ki saare features class diye hone par ek doosre se independent hain. Ye assumption &quot;naive&quot; hai, isliye naam Naive Bayes. Isse calculation bahut aasan ho jata hai.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Formula:</b> P(C|x<sub>1..n</sub>) &prop; P(C) &middot; &Pi; P(x<sub>i</sub>|C).</li><li><b>Fast</b> hai aur kam data me bhi chalta hai (spam filter, text classification).</li><li><b>Limitations:</b> independence assumption galat hota hai, zero-frequency problem, continuous features ke liye Gaussian assumption, probability estimates kamzor.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Classify an email containing the word &quot;free&quot; as spam or ham (not spam).</p><ul><li>P(spam) = 0.4, so P(ham) = 0.6</li><li>P(free | spam) = 0.5</li><li>P(free | ham) = 0.1</li><li><b>Find:</b> P(spam | free)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Spam score:</b> P(spam) &times; P(free | spam) = 0.4 &times; 0.5 = 0.2.</div>
+<div class="stp"><b>Step 2 &mdash; Ham score:</b> P(ham) &times; P(free | ham) = 0.6 &times; 0.1 = 0.06.</div>
+<div class="stp"><b>Step 3 &mdash; Normalize:</b> Total = 0.2 + 0.06 = 0.26. P(spam | free) = 0.2 / 0.26 &asymp; 0.77.<div class="why">&#128161; Normalize = har score ko total se divide karna, taaki dono ka sum 1 ho.</div></div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(spam | free) &asymp; <b>0.77</b>, so the email is classified as <b>spam</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Use Naïve Bayes to decide whether to play, when the day is Sunny and the wind is Strong.</p><ul><li><b>Data:</b> 10 days, Play = Yes on 6 days, Play = No on 4 days</li><li>Counts are shown in the table</li><li><b>Find:</b> Will they play (Yes or No)?</li></ul></div>
+<div class="table-wrap"><table><tr><th>Item</th><th>Yes (6 days)</th><th>No (4 days)</th></tr>
+<tr><td>Sunny</td><td>2</td><td>3</td></tr>
+<tr><td>Strong wind</td><td>2</td><td>3</td></tr>
+<tr><td>Total days</td><td>6</td><td>4</td></tr>
+</table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Priors:</b> P(Yes) = 6/10 = 0.6 aur P(No) = 4/10 = 0.4.</div>
+<div class="stp"><b>Step 2 &mdash; Likelihoods:</b> P(Sunny | Yes) = 2/6, P(Strong | Yes) = 2/6. P(Sunny | No) = 3/4, P(Strong | No) = 3/4.<div class="why">&#128161; Naïve Bayes maanta hai ki Sunny aur Strong ek doosre se independent hain (class diya ho to).</div></div>
+<div class="stp"><b>Step 3 &mdash; Score for Yes:</b> 0.6 &times; (1/3) &times; (1/3) = 0.0667.</div>
+<div class="stp"><b>Step 4 &mdash; Score for No:</b> 0.4 &times; (3/4) &times; (3/4) = 0.4 &times; 0.5625 = 0.225.</div>
+<div class="stp"><b>Step 5 &mdash; Normalize:</b> Total = 0.0667 + 0.225 = 0.2917. P(Yes) = 0.0667/0.2917 = 0.229. P(No) = 0.225/0.2917 = 0.771.</div>
+<div class="stp"><b>Step 6 &mdash; Decide:</b> Jiski probability zyada ho wahi class: No (0.771 &gt; 0.229).</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> <b>No</b>, they will not play (P(No) &asymp; 0.771).</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> Classify an email that contains both &quot;free&quot; and &quot;meeting&quot; using Naïve Bayes. Show the zero-frequency problem and fix it with Laplace smoothing.</p><ul><li><b>Data:</b> 10 emails, Spam = 6, Ham = 4</li><li>Word &quot;free&quot;: appears in 4 spam emails and 1 ham email</li><li>Word &quot;meeting&quot;: appears in 0 spam emails and 3 ham emails</li><li><b>Find:</b> Spam or ham, without smoothing and with Laplace smoothing</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Without smoothing: Spam score:</b> 0.6 &times; (4/6) &times; (0/6) = <b>0</b>. Spam me &quot;meeting&quot; kabhi nahi aaya, to ek zero poore product ko zero bana deta hai.<div class="why">&#128161; Isi ko zero-frequency problem kehte hain.</div></div>
+<div class="stp"><b>Step 2 &mdash; Without smoothing: Ham score:</b> 0.4 &times; (1/4) &times; (3/4) = 0.075. Spam 0 hai, to Ham 100% aata hai, jo bharosemand nahi hai.</div>
+<div class="stp"><b>Step 3 &mdash; Laplace smoothing rule:</b> Har count me +1 jodo aur denominator me +2 jodo (kyunki har word ke 2 outcomes hain: present ya absent).</div>
+<div class="stp"><b>Step 4 &mdash; Spam score with smoothing:</b> P(free | S) = (4+1)/(6+2) = 5/8 = 0.625. P(meeting | S) = (0+1)/(6+2) = 1/8 = 0.125. Score = 0.6 &times; 0.625 &times; 0.125 = 0.0469.</div>
+<div class="stp"><b>Step 5 &mdash; Ham score with smoothing:</b> P(free | H) = (1+1)/(4+2) = 2/6 = 0.333. P(meeting | H) = (3+1)/(4+2) = 4/6 = 0.667. Score = 0.4 &times; 0.333 &times; 0.667 = 0.0889.</div>
+<div class="stp"><b>Step 6 &mdash; Normalize:</b> Total = 0.0469 + 0.0889 = 0.1358. Spam = 0.0469/0.1358 = 0.345. Ham = 0.0889/0.1358 = 0.655.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> The email is <b>Ham</b> (0.655). Smoothing removes the zero and gives meaningful probabilities.</div>
+</div>
+</section><section class="topic" id="bbn"><div class="topic-head"><span class="icon">🕸️</span><h2>7. Bayesian Belief Network (BBN)</h2><span class="topic-num">Prob · Graphical</span></div><div class="card" style=""><h3>Definition (6-marks answer)</h3><p>A <b>Bayesian Belief Network</b> is a directed acyclic graph (DAG) (arrows have a direction and there are no loops) in which each node is a random variable and each edge shows a direct (usually cause-and-effect) influence. Every node X<sub>i</sub> has a <b>Conditional Probability Table (CPT)</b> P(X<sub>i</sub>|Parents(X<sub>i</sub>)). The network stores the full joint distribution in a compact way: <b>P(X<sub>1</sub>,&hellip;,X<sub>n</sub>) = &Pi; P(X<sub>i</sub>|Parents(X<sub>i</sub>))</b>.</p><div class="callout intuition"><b>🗣️ Hinglish:</b> Graph me arrows batate hain kaun kisko affect karta hai. Har node ki chhoti table se poori probability nikal jaati hai.</div></div><div class="card" style=""><h3>Key Points</h3><ul class="keypoints"><li>Nodes = variables, edges = dependence, CPT = numbers.</li><li>Root node ke paas sirf prior probability hoti hai.</li><li>Inference: enumeration ya variable elimination.</li></ul></div><div class="card" style="border-left:4px solid var(--accent-3)"><h3>👨‍🏫 Teacher ki tarah samjho <span class="lang-tag">Hinglish</span></h3><p><b>Definition ka matlab:</b> Bayesian Belief Network ek directed graph (DAG) hai jisme har node ek random variable hai aur arrow batata hai ki kaun kis par asar daalta hai. Har node ke saath ek CPT (conditional probability table) hoti hai. Isse bade joint distribution ko chhote chhote tukdon me tod kar likh sakte hain.</p><p><b>Key points:</b></p><ul class="keypoints"><li><b>Joint:</b> P(X<sub>1</sub>..X<sub>n</sub>) = &Pi; P(X<sub>i</sub> | Parents(X<sub>i</sub>)).</li><li><b>Parents</b> wale node ki hi CPT me zarurat hoti hai, isliye table chhoti.</li><li><b>Conditional independence:</b> node apne parents diye hone par non-descendants se independent hota hai.</li></ul></div><div class="card" style=""><h3>Easy Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In the Bayesian network Rain &rarr; WetGrass, find the probability that the grass is wet.</p><ul><li>P(R) = 0.2</li><li>P(W | R) = 0.9</li><li>P(W | &not;R) = 0.1</li><li><b>Find:</b> P(W)</li></ul></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Two ways the grass can be wet:</b> Ya to baarish hui aur grass wet hui, ya baarish nahi hui phir bhi grass wet hui (jaise sprinkler se).</div>
+<div class="stp"><b>Step 2 &mdash; Use total probability:</b> P(W) = P(R)&middot;P(W | R) + P(&not;R)&middot;P(W | &not;R). Yahan P(&not;R) = 1 &minus; 0.2 = 0.8.</div>
+<div class="stp"><b>Step 3 &mdash; Calculate:</b> P(W) = 0.2 &times; 0.9 + 0.8 &times; 0.1 = 0.18 + 0.08 = 0.26.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(W) = <b>0.26</b>.</div>
+</div>
+<div class="card" style=""><h3>Medium Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In the Bayesian belief network Burglary &rarr; Alarm &rarr; JohnCalls, find the probability that John calls.</p><ul><li><b>Network:</b> B &rarr; A &rarr; J (see diagram)</li><li>The CPTs are given in the table</li><li><b>Find:</b> P(J)</li></ul></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 600 150" style="width:100%;max-width:600px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="10" y="40" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="70.0" y="66.0" text-anchor="middle" style="font-size:12px">Burglary (B)</text><rect x="240" y="40" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="300.0" y="66.0" text-anchor="middle" style="font-size:12px">Alarm (A)</text><rect x="470" y="40" width="120" height="44" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="530.0" y="66.0" text-anchor="middle" style="font-size:12px">JohnCalls (J)</text><line x1="130" y1="62" x2="240" y2="62" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="360" y1="62" x2="470" y2="62" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="70" y="108" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">P(B) = 0.001</text><text x="300" y="108" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">P(A|B) = 0.94</text><text x="300" y="126" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">P(A|&not;B) = 0.01</text><text x="530" y="108" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">P(J|A) = 0.9</text><text x="530" y="126" text-anchor="middle" style="font-size:12px;fill:var(--text-dim);">P(J|&not;A) = 0.05</text></svg></div>
+<div class="table-wrap"><table><tr><th>Node</th><th>CPT</th></tr><tr><td>B</td><td>P(B) = 0.001</td></tr><tr><td>A</td><td>P(A|B) = 0.94, P(A|&not;B) = 0.01</td></tr><tr><td>J</td><td>P(J|A) = 0.9, P(J|&not;A) = 0.05</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Plan:</b> J sirf A par depend karta hai, aur A, B par. Isliye pehle P(A) nikalo, phir P(J).</div>
+<div class="stp"><b>Step 2 &mdash; Find P(A):</b> P(A) = P(B)&middot;P(A | B) + P(&not;B)&middot;P(A | &not;B) = 0.001&times;0.94 + 0.999&times;0.01 = 0.00094 + 0.00999 = 0.01093.</div>
+<div class="stp"><b>Step 3 &mdash; Find P(&not;A):</b> P(&not;A) = 1 &minus; 0.01093 = 0.98907.</div>
+<div class="stp"><b>Step 4 &mdash; Find P(J):</b> P(J) = P(A)&middot;P(J | A) + P(&not;A)&middot;P(J | &not;A) = 0.01093&times;0.9 + 0.98907&times;0.05 = 0.009837 + 0.049454 = 0.059291.</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(J) &asymp; <b>0.0593</b>.</div>
+</div>
+<div class="card" style=""><h3>Hard Example</h3>
+<div class="given-box"><div class="gb-title">&#128204; GIVEN</div><p><b>Question:</b> In the alarm network, find the probability that John and Mary both call and the alarm rings, but there is no burglary and no earthquake.</p><ul><li><b>Network:</b> B, E &rarr; A &rarr; J, M (see diagram)</li><li>P(B) = 0.001, P(E) = 0.002</li><li>P(A | &not;B, &not;E) = 0.001 (full CPT in the table)</li><li>P(J | A) = 0.9, P(M | A) = 0.7</li><li><b>Find:</b> P(J, M, A, &not;B, &not;E)</li></ul></div>
+<div class="diagram-wrap" style="margin:10px 0;overflow-x:auto"><svg viewBox="0 0 620 300" style="width:100%;max-width:620px;height:auto;font-family:var(--sans);font-size:13px;fill:var(--text)" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-dim)"/></marker></defs><rect x="100" y="26" width="140" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="170.0" y="50.0" text-anchor="middle" style="font-size:12px">Burglary (B)</text><rect x="380" y="26" width="140" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--mistake);stroke-width:1.6"/><text x="450.0" y="50.0" text-anchor="middle" style="font-size:12px">Earthquake (E)</text><rect x="240" y="110" width="140" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-2);stroke-width:1.6"/><text x="310.0" y="134.0" text-anchor="middle" style="font-size:12px">Alarm (A)</text><rect x="100" y="210" width="140" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="170.0" y="234.0" text-anchor="middle" style="font-size:12px">JohnCalls (J)</text><rect x="380" y="210" width="140" height="40" rx="6" style="fill:var(--panel-2);stroke:var(--accent-3);stroke-width:1.6"/><text x="450.0" y="234.0" text-anchor="middle" style="font-size:12px">MaryCalls (M)</text><line x1="170" y1="66" x2="290" y2="110" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="450" y1="66" x2="330" y2="110" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="280" y1="150" x2="190" y2="210" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><line x1="340" y1="150" x2="430" y2="210" style="stroke:var(--text-dim);stroke-width:1.6" marker-end="url(#ar)"/><text x="170" y="16" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">P(B) = 0.001</text><text x="450" y="16" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">P(E) = 0.002</text><text x="170" y="268" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">P(J|A) = 0.9 ; P(J|&not;A) = 0.05</text><text x="450" y="268" text-anchor="middle" style="font-size:11px;fill:var(--text-dim);">P(M|A) = 0.7 ; P(M|&not;A) = 0.01</text></svg></div>
+<div class="table-wrap"><table><tr><th>B</th><th>E</th><th>P(Alarm | B, E)</th></tr><tr><td>yes</td><td>yes</td><td>0.95</td></tr><tr><td>yes</td><td>no</td><td>0.94</td></tr><tr><td>no</td><td>yes</td><td>0.29</td></tr><tr><td>no</td><td>no</td><td>0.001</td></tr></table></div>
+<div class="table-wrap"><table><tr><th>Node</th><th>CPT</th></tr><tr><td>B</td><td>P(B) = 0.001</td></tr><tr><td>E</td><td>P(E) = 0.002</td></tr><tr><td>J</td><td>P(J|A) = 0.9, P(J|&not;A) = 0.05</td></tr><tr><td>M</td><td>P(M|A) = 0.7, P(M|&not;A) = 0.01</td></tr></table></div>
+<div class="sol-title">&#128221; SOLUTION (Step by step, kya hua aur kyun)</div>
+<div class="stp"><b>Step 1 &mdash; Joint probability formula:</b> In a Bayesian network, joint probability = product of P(node | its parents) for every node.</div>
+<div class="stp"><b>Step 2 &mdash; Write it for this event:</b> P(J, M, A, &not;B, &not;E) = P(J | A) &middot; P(M | A) &middot; P(A | &not;B, &not;E) &middot; P(&not;B) &middot; P(&not;E).<div class="why">&#128161; B aur E ke koi parents nahi, to unki apni probability use hoti hai.</div></div>
+<div class="stp"><b>Step 3 &mdash; Find P(&not;B) and P(&not;E):</b> P(&not;B) = 1 &minus; 0.001 = 0.999 aur P(&not;E) = 1 &minus; 0.002 = 0.998.</div>
+<div class="stp"><b>Step 4 &mdash; Multiply the calls:</b> P(J | A) &times; P(M | A) = 0.9 &times; 0.7 = 0.63.</div>
+<div class="stp"><b>Step 5 &mdash; Multiply with the alarm probability:</b> 0.63 &times; 0.001 = 0.00063.</div>
+<div class="stp"><b>Step 6 &mdash; Multiply with P(&not;B) and P(&not;E):</b> 0.00063 &times; 0.999 &times; 0.998 &asymp; 0.00063 (0.000628).</div>
+<div class="ans-box"><b>&#9989; Final Answer:</b> P(J, M, A, &not;B, &not;E) &asymp; <b>0.00063</b> (only 0.063%). A full joint table would need 2<sup>5</sup> = 32 entries, but the network needs only small CPTs.</div>
+</div>
+</section><section class="topic" id="revision"><div class="topic-head"><span class="icon">📋</span><h2>8. Revision Table</h2></div><div class="card" style=""><h3>Quick Revision</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Core idea</th><th>Remember</th></tr><tr><td>Uncertainty</td><td>Incomplete / noisy / random info</td><td>Probability + Utility</td></tr><tr><td>Joint / Marginal / Conditional</td><td>All combos / sum out / given evidence</td><td>P(A|B)=P(A,B)/P(B)</td></tr><tr><td>Markov Model</td><td>Next state depends only on current</td><td>Transition matrix, &pi;=&pi;P</td></tr><tr><td>HMM</td><td>Hidden states, visible observations</td><td>Forward = sum, Viterbi = max</td></tr><tr><td>Bayes' Rule</td><td>Update belief with evidence</td><td>Posterior = Likelihood&times;Prior/Evidence</td></tr><tr><td>Naïve Bayes</td><td>Features independent given class</td><td>Laplace smoothing; correlated features hurt</td></tr><tr><td>BBN</td><td>DAG + CPTs</td><td>Joint = &Pi; P(X|Parents)</td></tr></table></div></div></section></main></div><button id="backTop" onclick="window.scrollTo({top:0})">↑</button><footer>AI Unit 3 · Probabilistic Reasoning</footer><script>
+// ---- Theme toggle ----
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem('ai3-theme', t); }catch(e){}
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+}
+(function initTheme(){
+  var saved = 'light';
+  try{ saved = localStorage.getItem('ai3-theme') || 'light'; }catch(e){}
+  applyTheme(saved);
+})();
+
+// ---- Collapsible sections ----
+function toggleC(btn){
+  var box = btn.parentElement;
+  box.classList.toggle('open');
+}
+
+// ---- Copy code blocks ----
+function copyBlock(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  var text = el.innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn = el.parentElement.querySelector('.copybtn');
+  if(btn){
+    var old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  }
+}
+
+// ---- Progress bar ----
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progressBar');
+  if(bar) bar.style.width = (scrolled||0) + '%';
+
+  var backBtn = document.getElementById('backTop');
+  if(backBtn) backBtn.style.display = h.scrollTop > 500 ? 'block' : 'none';
+
+  updateActiveSidebar();
+});
+
+// ---- Sidebar active-link highlight ----
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section.topic[id]'));
+var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+function updateActiveSidebar(){
+  var y = window.scrollY + 120;
+  var current = null;
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].offsetTop <= y) current = sections[i].id;
+  }
+  sidebarLinks.forEach(function(a){
+    var href = a.getAttribute('href').replace('#','');
+    a.classList.toggle('active', href === current);
+  });
+}
+
+// ---- Search ----
+var searchIndex = sections.map(function(sec){
+  var h2 = sec.querySelector('h2');
+  return {
+    id: sec.id,
+    title: h2 ? h2.textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  };
+});
+function doSearch(q){
+  var box = document.getElementById('searchResults');
+  q = q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  var matches = searchIndex.filter(function(item){ return item.text.indexOf(q) !== -1; }).slice(0,10);
+  if(matches.length === 0){
+    box.innerHTML = '<a href="#" style="color:var(--text-dim);cursor:default;">No results</a>';
+  } else {
+    box.innerHTML = matches.map(function(m){
+      return '<a href="#'+m.id+'" onclick="document.getElementById(\'searchResults\').style.display=\'none\'; document.getElementById(\'searchBox\').value=\'\';">'+m.title+'</a>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#searchResults') && e.target.id !== 'searchBox'){
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+updateActiveSidebar();
+
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+</script></body></html>

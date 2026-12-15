@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression &amp; Fundamentals — Complete ML Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F6F1; --bg-alt:#FFFFFF; --bg-sunken:#EFEEE7;
+    --text:#1E241F; --text-soft:#5B6B60; --border:#DEDCD2;
+    --accent:#2F6F5E; --accent-soft:#E4EFEA;
+    --accent2:#B4530A; --accent2-soft:#FBEAD9;
+    --danger:#9C3D3D; --danger-soft:#F7E7E5;
+    --info:#3E5C9A; --info-soft:#E7ECF7;
+    --code-bg:#EDEAE0;
+    --shadow: 0 1px 2px rgba(30,36,31,0.06), 0 4px 14px rgba(30,36,31,0.05);
+    --radius: 10px; --maxw: 920px;
+  }
+  html.dark{
+    --bg:#12181A; --bg-alt:#19211F; --bg-sunken:#0E1413;
+    --text:#E8EDE8; --text-soft:#98A69C; --border:#2A342F;
+    --accent:#5FCBA8; --accent-soft:#1B3830;
+    --accent2:#F2A65A; --accent2-soft:#33261A;
+    --danger:#E38585; --danger-soft:#3A2222;
+    --info:#8FA9E0; --info-soft:#1E2740;
+    --code-bg:#1C2523;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', system-ui, sans-serif; font-size:16px; line-height:1.6; transition:background .2s ease, color .2s ease;}
+  h1,h2,h3,h4{font-family:'Literata', Georgia, serif; font-weight:600; line-height:1.25; margin:0 0 .5em 0; letter-spacing:-0.01em;}
+  h1{font-size:1.9rem;} h2{font-size:1.45rem; color:var(--accent);} h3{font-size:1.1rem;}
+  h4{font-size:.98rem; font-family:'IBM Plex Sans',sans-serif; font-weight:600;}
+  p{margin:.5em 0;} a{color:var(--accent);} ::selection{background:var(--accent-soft);}
+  svg text{font-family:'IBM Plex Sans',sans-serif;}
+
+  #progressbar{position:fixed; top:0; left:0; height:3px; width:0%; background:var(--accent); z-index:1000; transition:width .1s linear;}
+
+  header.topnav{position:sticky; top:0; z-index:900; background:var(--bg-alt); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:1rem; padding:.6rem 1rem;}
+  header.topnav .brand{font-family:'Literata',serif; font-weight:700; font-size:1.02rem; white-space:nowrap; display:flex; align-items:baseline; gap:.4rem;}
+  header.topnav .brand small{font-family:'IBM Plex Sans',sans-serif; font-weight:400; color:var(--text-soft); font-size:.7rem;}
+  nav.toplinks{display:flex; gap:1rem; font-size:.86rem; flex:1;}
+  nav.toplinks a{color:var(--text-soft); text-decoration:none; padding:.25rem 0; border-bottom:2px solid transparent;}
+  nav.toplinks a:hover{color:var(--text); border-color:var(--border);}
+  #searchbox{width:190px; max-width:30vw; padding:.4rem .6rem; border-radius:8px; border:1px solid var(--border); background:var(--bg-sunken); color:var(--text); font-size:.85rem;}
+  #searchbox:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  #darkToggle, #menuToggle{border:1px solid var(--border); background:var(--bg-sunken); color:var(--text); border-radius:8px; padding:.4rem .55rem; cursor:pointer; font-size:.9rem; line-height:1;}
+  #darkToggle:hover, #menuToggle:hover{border-color:var(--accent);}
+  #menuToggle{display:none;}
+  #searchResults{position:absolute; top:52px; right:1rem; width:320px; max-width:88vw; background:var(--bg-alt); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); max-height:60vh; overflow:auto; display:none; z-index:950;}
+  #searchResults.show{display:block;}
+  #searchResults a{display:block; padding:.55rem .8rem; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); font-size:.85rem;}
+  #searchResults a:last-child{border-bottom:none;}
+  #searchResults a:hover{background:var(--accent-soft);}
+  #searchResults .sr-empty{padding:.7rem .8rem; color:var(--text-soft); font-size:.85rem;}
+
+  .shell{display:flex; max-width:1320px; margin:0 auto;}
+  aside.sidebar{position:sticky; top:53px; align-self:flex-start; height:calc(100vh - 53px); overflow-y:auto; width:250px; flex-shrink:0; padding:1.2rem .9rem 2rem; border-right:1px solid var(--border);}
+  aside.sidebar .sb-title{font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); margin:1rem 0 .4rem; padding-left:.6rem;}
+  aside.sidebar .sb-title:first-child{margin-top:0;}
+  aside.sidebar a{display:block; padding:.36rem .6rem; border-radius:8px; font-size:.85rem; color:var(--text-soft); text-decoration:none; margin-bottom:2px; border-left:2px solid transparent;}
+  aside.sidebar a:hover{background:var(--bg-sunken); color:var(--text);}
+  aside.sidebar a.active{background:var(--accent-soft); color:var(--accent); border-left-color:var(--accent); font-weight:600;}
+
+  main{flex:1; min-width:0; padding:1.8rem 2.2rem 6rem; max-width:var(--maxw);}
+  main > .lead{color:var(--text-soft); font-size:1.0rem; margin-bottom:1.6rem;}
+
+  section.topic{margin-bottom:2.6rem; scroll-margin-top:70px;}
+  section.topic > .topic-head{display:flex; align-items:center; justify-content:space-between; gap:1rem; cursor:pointer; padding-bottom:.35rem; border-bottom:1px solid var(--border);}
+  section.topic > .topic-head h2{margin:0;}
+  section.topic > .topic-head .toggle-icon{color:var(--text-soft); font-size:.85rem; flex-shrink:0; transition:transform .18s ease; border:1px solid var(--border); border-radius:6px; width:26px; height:26px; display:flex; align-items:center; justify-content:center;}
+  section.topic.collapsed > .topic-head .toggle-icon{transform:rotate(-90deg);}
+  section.topic > .topic-body{margin-top:1rem;}
+  section.topic.collapsed > .topic-body{display:none;}
+
+  .card{background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.15rem; margin:.9rem 0; box-shadow:var(--shadow);}
+  .eng-def{background:var(--bg-alt); border-left:3px solid var(--text-soft); padding:.7rem 1rem; border-radius:0 8px 8px 0; margin:.8rem 0; font-size:.96rem;}
+  .eng-def .tag{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft); display:block; margin-bottom:.25rem;}
+  .samjho{background:var(--accent-soft); border-left:3px solid var(--accent); padding:.75rem 1rem; border-radius:0 8px 8px 0; margin:.6rem 0 1rem;}
+  .samjho .tag{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); display:block; margin-bottom:.25rem; font-weight:600;}
+  .why-box{background:var(--info-soft); border-left:3px solid var(--info); padding:.7rem 1rem; border-radius:0 8px 8px 0; margin:.7rem 0;}
+  .why-box .tag{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--info); font-weight:600; display:block; margin-bottom:.25rem;}
+  .subtopics{background:var(--bg-sunken); border-radius:8px; padding:.7rem 1rem; margin:.7rem 0; font-size:.9rem;}
+  .subtopics .tag{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft); font-weight:600; display:block; margin-bottom:.35rem;}
+  .subtopics ul{margin:0; padding-left:1.1rem; columns:2; column-gap:1.4rem;}
+  .subtopics li{break-inside:avoid; margin-bottom:.2rem;}
+  @media (max-width:640px){.subtopics ul{columns:1;}}
+  .formula-box{background:var(--code-bg); border:1px dashed var(--border); border-radius:8px; padding:.9rem 1.1rem; margin:.8rem 0; font-family:'IBM Plex Mono', monospace; font-size:1.02rem; text-align:center;}
+  .formula-box .fb-label{display:block; font-family:'IBM Plex Sans',sans-serif; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft); margin-bottom:.4rem; text-align:left;}
+  .symbols{margin:.6rem 0; padding-left:0; list-style:none;}
+  .symbols li{padding:.25rem 0; border-bottom:1px dotted var(--border); font-size:.9rem;}
+  .symbols li:last-child{border-bottom:none;}
+  .symbols code{background:var(--code-bg); padding:.05rem .35rem; border-radius:4px; font-family:'IBM Plex Mono',monospace;}
+  .example-box{background:var(--accent2-soft); border-left:3px solid var(--accent2); padding:.75rem 1rem; border-radius:0 8px 8px 0; margin:.8rem 0;}
+  .example-box .tag{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--accent2); font-weight:600; display:block; margin-bottom:.25rem;}
+  .numerical-card{border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin:1rem 0;}
+  .numerical-card .nc-head{background:var(--accent); color:#fff; padding:.6rem 1rem; font-weight:600; font-size:.9rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem;}
+  html.dark .numerical-card .nc-head{color:#0d1512;}
+  .numerical-card .nc-body{padding:1rem 1.1rem; background:var(--bg-alt);}
+  .badge{font-size:.65rem; text-transform:uppercase; letter-spacing:.04em; background:rgba(255,255,255,.25); padding:.15rem .5rem; border-radius:20px;}
+  .advanced-badge{display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; background:var(--danger-soft); color:var(--danger); border:1px solid var(--danger); padding:.15rem .55rem; border-radius:20px; margin-bottom:.5rem;}
+  .step{margin:.7rem 0; padding-left:.9rem; border-left:2px solid var(--border);}
+  .step .step-title{font-weight:600; font-size:.9rem;}
+  .step .step-why{color:var(--text-soft); font-size:.83rem; margin:.15rem 0;}
+  .final-answer{background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px; padding:.7rem 1rem; font-weight:600; margin-top:.8rem;}
+  table{border-collapse:collapse; width:100%; margin:.9rem 0; font-size:.88rem;}
+  table caption{text-align:left; font-size:.76rem; color:var(--text-soft); margin-bottom:.3rem;}
+  th, td{border:1px solid var(--border); padding:.42rem .55rem; text-align:center;}
+  th{background:var(--bg-sunken); font-weight:600; font-size:.8rem;}
+  tr:nth-child(even) td{background:var(--bg-sunken);}
+  .adv-lim{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:.8rem 0;}
+  .adv-lim > div{padding:.7rem .9rem; border-radius:8px; border:1px solid var(--border);}
+  .adv-lim .adv{border-left:3px solid var(--accent);}
+  .adv-lim .lim{border-left:3px solid var(--danger);}
+  .adv-lim h4{margin-bottom:.3rem; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em;}
+  .exam-tip{background:var(--accent2-soft); border:1px solid var(--accent2); border-radius:8px; padding:.7rem 1rem; margin:.8rem 0; font-size:.9rem;}
+  .exam-tip::before{content:"Exam Tip — "; font-weight:700; color:var(--accent2);}
+  .mistakes{background:var(--danger-soft); border:1px solid var(--danger); border-radius:8px; padding:.7rem 1rem; margin:.8rem 0; font-size:.9rem;}
+  .mistakes .tag{font-weight:700; color:var(--danger); display:block; margin-bottom:.3rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em;}
+  .mistakes ul{margin:0; padding-left:1.2rem;}
+  .trick{font-family:'IBM Plex Mono',monospace; background:var(--code-bg); padding:.15rem .4rem; border-radius:4px;}
+  .diagram{background:var(--bg-alt); border:1px solid var(--border); border-radius:8px; padding:.7rem; margin:.9rem 0; text-align:center;}
+  .diagram figcaption{font-size:.78rem; color:var(--text-soft); margin-top:.4rem;}
+  .diagram-row{display:flex; gap:.8rem; flex-wrap:wrap;}
+  .diagram-row .diagram{flex:1; min-width:210px;}
+  @media (max-width:640px){.adv-lim{grid-template-columns:1fr;}}
+
+  #backToTop{position:fixed; bottom:1.4rem; right:1.4rem; z-index:800; width:42px; height:42px; border-radius:50%; background:var(--accent); color:#fff; border:none; cursor:pointer; box-shadow:var(--shadow); font-size:1.1rem; display:none; align-items:center; justify-content:center;}
+  html.dark #backToTop{color:#0d1512;}
+  #backToTop.show{display:flex;}
+
+  @media (max-width:920px){
+    nav.toplinks{display:none;} #menuToggle{display:inline-block;}
+    aside.sidebar{position:fixed; top:53px; left:0; height:calc(100vh - 53px); width:78vw; max-width:300px; background:var(--bg-alt); z-index:950; transform:translateX(-100%); transition:transform .2s ease; box-shadow:var(--shadow);}
+    aside.sidebar.open{transform:translateX(0);}
+    main{padding:1.4rem 1.1rem 6rem;}
+    #searchbox{width:110px;}
+  }
+
+  @media print{
+    header.topnav, aside.sidebar, #backToTop, #progressbar, #searchResults, #menuToggle{display:none !important;}
+    html, html.dark{--bg:#fff; --bg-alt:#fff; --bg-sunken:#f2f2f2; --text:#000; --text-soft:#333; --border:#999; --accent:#000; --accent-soft:#eee; --accent2:#000; --accent2-soft:#eee; --danger:#000; --danger-soft:#eee; --info:#000; --info-soft:#eee; --code-bg:#f0f0f0; --shadow:none;}
+    body{font-size:11.3pt;}
+    .shell{display:block; max-width:100%;}
+    main{max-width:100%; padding:0;}
+    section.topic{page-break-inside:avoid; break-inside:avoid;}
+    section.topic.collapsed > .topic-body{display:block !important;}
+    .toggle-icon{display:none;}
+    a{color:#000; text-decoration:underline;}
+    @page{margin:14mm; size:A4;}
+  }
+</style>
+</head>
+<body>
+
+<div id="progressbar"></div>
+
+<header class="topnav">
+  <button id="menuToggle" aria-label="Toggle menu">☰</button>
+  <div class="brand">Regression Notes <small>ML · Unit 1 · Complete</small></div>
+  <nav class="toplinks">
+    <a href="#fundamentals">Home</a>
+    <a href="#linear">Topics</a>
+    <a href="#numericals">Numericals</a>
+    <a href="#formulas">Formula Sheet</a>
+    <a href="#exam">Exam Prep</a>
+  </nav>
+  <div style="position:relative;">
+    <input id="searchbox" type="text" placeholder="Search notes…" autocomplete="off">
+    <div id="searchResults"></div>
+  </div>
+  <button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-title">Foundations</div>
+    <a href="#fundamentals" data-nav>Regression Fundamentals</a>
+    <div class="sb-title">Linear Regression</div>
+    <a href="#linear" data-nav>Linear Regression</a>
+    <a href="#leastsquares" data-nav>Least Squares</a>
+    <a href="#costfunction" data-nav>Cost Function</a>
+    <a href="#gradientdescent" data-nav>Gradient Descent</a>
+    <a href="#assumptions" data-nav>Assumptions</a>
+    <a href="#rsquared" data-nav>R²</a>
+    <div class="sb-title">Other Regressions</div>
+    <a href="#multiple" data-nav>Multiple Regression</a>
+    <a href="#polynomial" data-nav>Polynomial Regression</a>
+    <a href="#overfitting" data-nav>Overfitting / Underfitting</a>
+    <div class="sb-title">Performance Measures</div>
+    <a href="#errors" data-nav>Regression Error</a>
+    <a href="#mae" data-nav>MAE</a>
+    <a href="#mse" data-nav>MSE</a>
+    <a href="#rmse" data-nav>RMSE</a>
+    <div class="sb-title">Review</div>
+    <a href="#comparison" data-nav>Comparisons</a>
+    <a href="#numericals" data-nav>Hard Numericals</a>
+    <a href="#subtopicmap" data-nav>Subtopics Map</a>
+    <a href="#formulas" data-nav>Formula Sheet</a>
+    <a href="#mistakes" data-nav>Common Mistakes</a>
+    <a href="#exam" data-nav>Exam Questions</a>
+    <a href="#revision" data-nav>1-Day Revision</a>
+  </aside>
+
+  <main>
+    <p class="lead">Complete, exam-ready notes on Regression &amp; Regression Performance Measures — every syllabus heading expanded into its real subtopics (Least Squares, Cost Function, Gradient Descent, R², assumptions, overfitting/underfitting) and taught the way a teacher explains it, in English + Hinglish, with fully solved numericals.</p>
+
+    <!-- ============ 1. FUNDAMENTALS ============ -->
+    <section class="topic" id="fundamentals">
+      <div class="topic-head"><h2>1. Regression — Fundamentals</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        Regression is a <strong>supervised learning</strong> technique used to predict a <strong>continuous numeric value</strong> based on one or more input variables, by learning the relationship between inputs and output from labelled training data.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Simple words mein — Supervised Learning matlab model ko training ke time <strong>correct answers already diye jaate hain</strong> (labelled data), aur model unse seekhta hai. Regression is Supervised Learning ka wo type hai jisme output ek <strong>number</strong> hota hai (marks, price, temperature) — category nahi.</div>
+
+        <div class="subtopics"><span class="tag">Important Subtopics Covered Here</span>
+        <ul>
+          <li>Supervised Learning</li><li>Target/Dependent variable</li>
+          <li>Independent/Input variable</li><li>Prediction</li>
+          <li>Actual vs Predicted value</li><li>Error / Residual</li>
+          <li>Regression vs Classification</li><li>Continuous output</li>
+          <li>Regression line</li><li>Best-fit concept</li>
+        </ul></div>
+
+        <div class="card">
+          <h3>Regression vs Classification</h3>
+          <table>
+            <tr><th>Point</th><th>Regression</th><th>Classification</th></tr>
+            <tr><td>Output type</td><td>Continuous number</td><td>Category / class label</td></tr>
+            <tr><td>Example</td><td>Predict marks (0–100)</td><td>Predict pass/fail</td></tr>
+            <tr><td>Evaluation</td><td>MAE, MSE, RMSE, R²</td><td>Accuracy, F1-score</td></tr>
+          </table>
+        </div>
+
+        <h3>Key Terms — Study Hours → Exam Marks Example</h3>
+        <ul class="symbols">
+          <li><strong>Independent / Input variable (X)</strong> — jo diya hua hai. Example: <em>Study Hours</em>.</li>
+          <li><strong>Dependent / Target variable (Y)</strong> — jo predict karna hai. Example: <em>Exam Marks</em>.</li>
+          <li><strong>Prediction (ŷ)</strong> — model ka estimate for Y.</li>
+          <li><strong>Actual value (y)</strong> — real/true value jo data mein diya hai.</li>
+          <li><strong>Regression line</strong> — X aur Y ke beech best relationship dikhane wali line.</li>
+          <li><strong>Residual / Error</strong> — Actual − Predicted. Batata hai model kitna galat tha.</li>
+        </ul>
+
+        <div class="samjho"><span class="tag">Samjho — Best Fit Line</span>
+        Best Fit Line wo straight line hai jo saare data points ke <em>sabse paas</em> se guzarti hai — total error minimum karte hue.</div>
+
+        <div class="diagram">
+          <svg viewBox="0 0 300 200" width="100%" style="max-width:420px;">
+            <line x1="20" y1="180" x2="280" y2="180" stroke="currentColor" stroke-opacity="0.4"/>
+            <line x1="20" y1="180" x2="20" y2="15" stroke="currentColor" stroke-opacity="0.4"/>
+            <circle cx="60" cy="128" r="4" fill="#B4530A"/>
+            <circle cx="100" cy="76" r="4" fill="#B4530A"/>
+            <circle cx="140" cy="50" r="4" fill="#B4530A"/>
+            <circle cx="180" cy="76" r="4" fill="#B4530A"/>
+            <circle cx="220" cy="50" r="4" fill="#B4530A"/>
+            <line x1="20" y1="123" x2="260" y2="29" stroke="#2F6F5E" stroke-width="2"/>
+            <line x1="60" y1="128" x2="60" y2="107" stroke="#9C3D3D" stroke-dasharray="3,2"/>
+            <line x1="100" y1="76" x2="100" y2="92" stroke="#9C3D3D" stroke-dasharray="3,2"/>
+            <line x1="180" y1="76" x2="180" y2="60" stroke="#9C3D3D" stroke-dasharray="3,2"/>
+            <line x1="220" y1="50" x2="220" y2="45" stroke="#9C3D3D" stroke-dasharray="3,2"/>
+            <text x="150" y="196" text-anchor="middle" font-size="10" fill="currentColor">Hours Studied (X)</text>
+            <text x="10" y="15" font-size="10" fill="currentColor">Marks (Y)</text>
+          </svg>
+          <figcaption>Scatter points, best-fit regression line (green), residuals shown as dashed red segments.</figcaption>
+        </div>
+
+        <div class="exam-tip">Regression = number predict karna. Residual = Actual − Predicted. Ye do lines exam mein sabse zyada pooche jaate hain.</div>
+      </div>
+    </section>
+
+    <!-- ============ 2. LINEAR REGRESSION ============ -->
+    <section class="topic" id="linear">
+      <div class="topic-head"><h2>2. Linear Regression</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        Simple Linear Regression models the relationship between one independent variable (X) and one dependent variable (Y) using a straight line, ŷ = b₀ + b₁x.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        X aur Y ke beech ek <strong>straight-line relationship</strong> hoti hai. X badhne par Y ek fixed rate se badhta/ghatta hai — ye rate <strong>slope (b₁)</strong> hai. <strong>Intercept (b₀)</strong> batata hai line x=0 par kaha se start hoti hai.</div>
+
+        <div class="subtopics"><span class="tag">Important Subtopics Covered Here</span>
+        <ul>
+          <li>Simple Linear Regression</li><li>Linear relationship</li>
+          <li>Regression equation</li><li>Slope &amp; Intercept</li>
+          <li>Best-fit line</li><li>Prediction</li>
+          <li>Residual</li><li>Coefficient interpretation</li>
+        </ul></div>
+
+        <div class="why-box"><span class="tag">Why do we need it?</span>
+        Jab humein ek known input se ek continuous output predict karna ho, aur relationship roughly straight-line jaisa ho, tab Linear Regression sabse simple aur interpretable model hai.</div>
+
+        <div class="formula-box"><span class="fb-label">Prediction</span>ŷ = b₀ + b₁x</div>
+        <ul class="symbols">
+          <li><code>ŷ</code> — predicted value of Y</li>
+          <li><code>b₀</code> — intercept (x=0 par ŷ ki value)</li>
+          <li><code>b₁</code> — slope (x badhne par ŷ kitna badhta hai)</li>
+          <li><code>x</code> — input/independent variable</li>
+        </ul>
+
+        <h3>Slope &amp; Intercept</h3>
+        <div class="formula-box"><span class="fb-label">Slope</span>b₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²</div>
+        <div class="formula-box"><span class="fb-label">Intercept</span>b₀ = ȳ − b₁x̄</div>
+        <ul class="symbols">
+          <li><code>x̄, ȳ</code> — mean of X and mean of Y</li>
+          <li><code>xᵢ, yᵢ</code> — individual data points</li>
+          <li><code>Σ</code> — summation (sab values add karo)</li>
+        </ul>
+        <div class="samjho"><span class="tag">Formula Samjho</span>
+        Mean isliye chahiye kyunki hum har point ka <strong>deviation</strong> (kitna mean se door hai) nikaalte hain. b₁ ka numerator batata hai X aur Y saath mein kitna badalte hain; denominator batata hai sirf X akela kitna spread hai. Ye ratio hi minimum-error slope deta hai.</div>
+
+        <h3>Coefficient Interpretation</h3>
+        <div class="example-box"><span class="tag">Example</span>
+        Agar ŷ = 10 + 5x, to <strong>10 = intercept</strong>, <strong>5 = slope</strong>. Matlab: "X mein 1 unit increase hone par predicted Y approximately 5 units increase hota hai."</div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Simple aur fast to compute</li><li>Easy to interpret coefficients</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Sirf linear relationship ke liye kaam karta hai</li><li>Outliers se badly affect hota hai</li></ul></div>
+        </div>
+
+        <div class="exam-tip">b₀ = intercept, b₁ = slope. Coefficient interpretation ("1 unit badhne par ŷ kitna badhta hai") exam mein directly poocha jaata hai.</div>
+      </div>
+    </section>
+
+    <!-- ============ LEAST SQUARES ============ -->
+    <section class="topic" id="leastsquares">
+      <div class="topic-head"><h2>2a. Least Squares Method</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        The Least Squares Method finds the regression line by choosing b₀ and b₁ such that the sum of squared residuals (errors) is minimized.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        <strong>"Aisi line choose karni hai jisse total squared error minimum ho."</strong> Bahut saari possible lines ban sakti hain jo data ke beech se guzre — Least Squares un sabme se <em>best</em> line chunta hai.</div>
+
+        <div class="why-box"><span class="tag">Why do we need it?</span>
+        Bina ek clear rule ke, "best fit line" subjective ho jaati. Least Squares ek mathematical, repeatable tarika deta hai best line dhoondhne ka.</div>
+
+        <div class="card">
+          <h4>How the best-fit line is selected</h4>
+          <ul>
+            <li>Har data point ke liye <strong>residual</strong> nikalo (Actual − Predicted).</li>
+            <li>Residual ko <strong>square</strong> karo — taaki negative aur positive errors cancel na ho.</li>
+            <li>Sabhi squared residuals ko <strong>add</strong> karo.</li>
+            <li>Wo b₀, b₁ choose karo jisse ye sum <strong>sabse kam (minimum)</strong> ho.</li>
+          </ul>
+        </div>
+
+        <div class="samjho"><span class="tag">Why square residuals?</span>
+        Agar hum sirf residual (bina square kiye) add karein, to positive aur negative errors ek dusre ko cancel kar dete hain, aur total galat tarike se chhota dikhega. Squaring har error ko positive bana deta hai aur bade errors ko zyada weight bhi deta hai.</div>
+
+        <div class="diagram">
+          <svg viewBox="0 0 300 170" width="100%" style="max-width:400px;">
+            <line x1="20" y1="150" x2="280" y2="150" stroke="currentColor" stroke-opacity="0.4"/>
+            <line x1="150" y1="150" x2="230" y2="30" stroke="#B4530A" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="150" y1="150" x2="70" y2="30" stroke="#B4530A" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="20" y1="123" x2="260" y2="29" stroke="#2F6F5E" stroke-width="2.5"/>
+            <text x="150" y="163" text-anchor="middle" font-size="9" fill="currentColor">Many possible lines vs the one Least-Squares line (green) that minimizes total squared error</text>
+          </svg>
+          <figcaption>Least Squares picks the single best line out of many candidates.</figcaption>
+        </div>
+
+        <div class="exam-tip">Least Squares Method ka core idea: "Sum of squared residuals ko minimize karna." Yehi line derive karne ka formal justification hai.</div>
+      </div>
+    </section>
+
+    <!-- ============ COST FUNCTION ============ -->
+    <section class="topic" id="costfunction">
+      <div class="topic-head"><h2>2b. Cost / Loss Function</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        A Cost Function measures how far a regression model's predictions are from actual values, averaged over the whole training dataset; it is minimized to find the best-fit parameters.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Cost Function batata hai: "Is particular b₀, b₁ ke saath model kitna galat hai?" Jitna zyada cost, utna zyada galat model. Goal hamesha hota hai <strong>cost ko minimize</strong> karna.</div>
+
+        <div class="why-box"><span class="tag">Why do we need a cost function?</span>
+        Model ko train karte time humein ek <strong>single number</strong> chahiye jo overall performance bataye, taaki hum coefficients ko adjust kar sakein aur dekh sakein ki improvement ho raha hai ya nahi.</div>
+
+        <div class="card">
+          <h4>Loss vs Cost</h4>
+          <ul>
+            <li><strong>Loss</strong> — ek single data point ka error (jaise ek student ke liye).</li>
+            <li><strong>Cost</strong> — pure dataset ke sabhi losses ka average.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box"><span class="fb-label">Cost Function (MSE as cost)</span>J(b₀,b₁) = (1/n) Σ(yᵢ − ŷᵢ)²</div>
+        <ul class="symbols">
+          <li><code>J(b₀,b₁)</code> — cost, current b₀ &amp; b₁ ke liye</li>
+          <li><code>n</code> — total data points</li>
+          <li><code>yᵢ − ŷᵢ</code> — prediction error for point i</li>
+        </ul>
+
+        <div class="samjho"><span class="tag">Samjho — Smaller cost → better fit</span>
+        Jaise-jaise b₀, b₁ better values lete hain, predictions actual ke zyada paas aati hain, aur J ki value kam hoti jaati hai. Sabse kam J wahi best-fit line deta hai — yehi Least Squares ka goal bhi tha, MSE cost function ke roop mein.</div>
+
+        <div class="diagram">
+          <svg viewBox="0 0 300 170" width="100%" style="max-width:380px;">
+            <path d="M30,150 Q150,10 270,150" fill="none" stroke="#2F6F5E" stroke-width="2.5"/>
+            <circle cx="150" cy="72" r="5" fill="#B4530A"/>
+            <text x="150" y="60" text-anchor="middle" font-size="9" fill="currentColor">Minimum cost</text>
+            <text x="150" y="163" text-anchor="middle" font-size="9" fill="currentColor">Different values of b₁ (or b₀) →</text>
+            <text x="15" y="80" font-size="9" fill="currentColor" transform="rotate(-90 15 80)">Cost J</text>
+          </svg>
+          <figcaption>Cost curve: as coefficients change, cost forms a bowl shape with one minimum.</figcaption>
+        </div>
+
+        <div class="exam-tip">Cost Function ≠ Prediction Equation. Prediction equation output deta hai (ŷ); Cost Function batata hai wo output kitna galat hai.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>Cost Function ko prediction equation samajh lena — dono alag purpose serve karte hain.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ GRADIENT DESCENT ============ -->
+    <section class="topic" id="gradientdescent">
+      <div class="topic-head"><h2>2c. Gradient Descent — Basic Level</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        Gradient Descent is an iterative optimization algorithm that updates model parameters step-by-step in the direction that reduces the cost function, until it reaches (near) the minimum cost.</div>
+
+        <div class="samjho"><span class="tag">Samjho — Hill/Valley Analogy</span>
+        Socho tum ek <strong>pahaadi (hill)</strong> par khade ho aur fog ki wajah se neeche valley nahi dikh rahi. Tum har step par sirf itna check karte ho ki "sabse steep neeche jaane wala direction kaunsa hai" aur usi taraf chhota step lete ho. Aise karte-karte tum valley (minimum cost) tak pahunch jaate ho.</div>
+
+        <div class="why-box"><span class="tag">Why is it used?</span>
+        Least Squares ka direct formula sirf simple/multiple linear regression mein aasan hai. Complex models mein direct formula nikalna mushkil hota hai — Gradient Descent har jagah kaam karta hai, step-by-step cost kam karke.</div>
+
+        <div class="subtopics"><span class="tag">Key Ideas</span>
+        <ul>
+          <li>Cost function ka relationship gradient descent se</li>
+          <li>Learning rate (step size)</li>
+          <li>Direction of movement (steepest decrease)</li>
+          <li>Minimum cost (goal)</li>
+          <li>Iterations (baar-baar repeat karna)</li>
+        </ul></div>
+
+        <div class="formula-box"><span class="fb-label">Update Rule</span>θ := θ − α × gradient</div>
+        <ul class="symbols">
+          <li><code>θ</code> — parameter being updated (jaise b₀ ya b₁)</li>
+          <li><code>α</code> (learning rate) — step ka size; chhota α = slow but safe, bada α = fast but overshoot ka risk</li>
+          <li><code>gradient</code> — cost function ka slope us point par (batata hai kis direction mein cost badh raha hai)</li>
+        </ul>
+
+        <div class="diagram">
+          <svg viewBox="0 0 300 170" width="100%" style="max-width:380px;">
+            <path d="M30,150 Q150,10 270,150" fill="none" stroke="#2F6F5E" stroke-width="2.5"/>
+            <circle cx="90" cy="95" r="5" fill="#9C3D3D"/>
+            <circle cx="120" cy="60" r="4" fill="#B4530A"/>
+            <circle cx="145" cy="35" r="4" fill="#B4530A"/>
+            <circle cx="150" cy="20" r="5" fill="#2F6F5E"/>
+            <text x="90" y="112" text-anchor="middle" font-size="8" fill="currentColor">Start (θ₀)</text>
+            <text x="150" y="16" text-anchor="middle" font-size="8" fill="currentColor">Minimum</text>
+            <text x="150" y="163" text-anchor="middle" font-size="9" fill="currentColor">Each step moves θ closer to the minimum cost</text>
+          </svg>
+          <figcaption>Gradient Descent: ball rolls down the cost curve toward the minimum, one step at a time.</figcaption>
+        </div>
+
+        <div class="numerical-card">
+          <div class="nc-head">Simple Example — One Update Step</div>
+          <div class="nc-body">
+            <div class="step"><div class="step-title">Given</div>Current b₁ = 0.4, gradient (cost ka slope at this point) = −2, learning rate α = 0.1</div>
+            <div class="step"><div class="step-title">Apply update rule</div><div class="step-why">Formula: θ := θ − α × gradient</div>
+            b₁(new) = 0.4 − (0.1 × −2) = 0.4 + 0.2 = <strong>0.6</strong></div>
+            <div class="final-answer">After one gradient-descent step, b₁ moves from 0.4 → 0.6 (interestingly, this matches the optimal b₁ we calculated using Least Squares in the Linear Regression numerical below — gradient descent is just a step-by-step way of reaching the same best-fit answer).</div>
+          </div>
+        </div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Complex/large models ke liye bhi scale karta hai</li><li>Simple, general-purpose idea</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Learning rate galat choose karne par slow ya unstable ho sakta hai</li><li>Bahut si iterations lag sakti hain</li></ul></div>
+        </div>
+
+        <div class="exam-tip">Gradient Descent Regression ka alag model nahi hai — ye sirf coefficients dhoondhne ka ek <em>iterative technique</em> hai (Least Squares ka alternative way).</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>Gradient Descent ko Regression ka separate model samajh lena.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ ASSUMPTIONS ============ -->
+    <section class="topic" id="assumptions">
+      <div class="topic-head"><h2>2d. Regression Assumptions</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Linear Regression tabhi reliable results deta hai jab kuch basic assumptions sahi hoti hain. Exam ke level par bas inka naam aur ek-line matlab yaad rakhna kaafi hai.</div>
+
+        <div class="card">
+          <table>
+            <tr><th>Assumption</th><th>Simple Meaning</th></tr>
+            <tr><td>Linearity</td><td>X aur Y ka relationship approximately straight-line jaisa hona chahiye</td></tr>
+            <tr><td>Independence</td><td>Observations ek dusre se independent hone chahiye (ek ka error dusre ko affect na kare)</td></tr>
+            <tr><td>Homoscedasticity (constant variance)</td><td>Errors ka spread sabhi X values par roughly same hona chahiye</td></tr>
+            <tr><td>Normality of residuals</td><td>Residuals approximately normal distribution follow karte hon</td></tr>
+            <tr><td>No severe multicollinearity</td><td>(Multiple Regression mein) input variables aapas mein bahut zyada correlated na hon</td></tr>
+          </table>
+        </div>
+
+        <div class="exam-tip">Assumptions ke naam yaad rakho: Linearity, Independence, Homoscedasticity, Normality, No multicollinearity — short-form: "LIHN-M".</div>
+      </div>
+    </section>
+
+    <!-- ============ R SQUARED ============ -->
+    <section class="topic" id="rsquared">
+      <div class="topic-head"><h2>2e. R² — Coefficient of Determination</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        R² measures the proportion of variance in the dependent variable that is explained by the regression model, indicating how well the model fits the data.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        R² batata hai model ne data ka <strong>kitna % pattern</strong> samjha hai. R²=1 ka matlab perfect fit; R²=0 ka matlab model ne kuch bhi useful nahi seekha (sirf mean predict kar raha hai).</div>
+
+        <div class="formula-box"><span class="fb-label">Formula</span>R² = 1 − SSres / SStot</div>
+        <ul class="symbols">
+          <li><code>SSres</code> — Sum of Squared Residuals = Σ(yᵢ−ŷᵢ)² (model ka actual error)</li>
+          <li><code>SStot</code> — Total Sum of Squares = Σ(yᵢ−ȳ)² (agar hum sirf mean predict karte to error)</li>
+        </ul>
+        <div class="samjho"><span class="tag">Formula Samjho</span>
+        SStot batata hai "bina model ke" total variation kitna hai (baseline). SSres batata hai model use karne ke baad bhi kitna error bacha. Unka ratio subtract karke, hum dekhte hain model ne kitna variation explain kar diya.</div>
+
+        <div class="numerical-card">
+          <div class="nc-head">Simple Numerical — R² (same Linear Regression dataset)</div>
+          <div class="nc-body">
+            <table>
+              <tr><th>X</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+              <tr><th>Actual y</th><td>2</td><td>4</td><td>5</td><td>4</td><td>5</td></tr>
+              <tr><th>Predicted ŷ (from ŷ=2.2+0.6x)</th><td>2.8</td><td>3.4</td><td>4.0</td><td>4.6</td><td>5.2</td></tr>
+            </table>
+            <div class="step"><div class="step-title">Step 1 — SSres = Σ(y−ŷ)²</div>
+            (2−2.8)²+(4−3.4)²+(5−4)²+(4−4.6)²+(5−5.2)² = 0.64+0.36+1.00+0.36+0.04 = <strong>2.40</strong></div>
+            <div class="step"><div class="step-title">Step 2 — Mean of Y (ȳ) = 4 (already known)</div></div>
+            <div class="step"><div class="step-title">Step 3 — SStot = Σ(y−ȳ)²</div>
+            (2−4)²+(4−4)²+(5−4)²+(4−4)²+(5−4)² = 4+0+1+0+1 = <strong>6</strong></div>
+            <div class="step"><div class="step-title">Step 4 — R² = 1 − SSres/SStot</div>
+            R² = 1 − 2.40/6 = 1 − 0.4 = <strong>0.6</strong></div>
+            <div class="final-answer">R² = 0.6 → model explains 60% of the variation in marks; the remaining 40% is unexplained.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>R² vs MAE / MSE / RMSE</h4>
+          <ul>
+            <li>MAE, MSE, RMSE — <strong>error metrics</strong> (kitna galat hai, actual unit ya squared unit mein).</li>
+            <li>R² — <strong>fit-quality metric</strong> (0 se 1 tak, model ne kitna variation explain kiya).</li>
+            <li>Dono complementary hain — error metrics magnitude batate hain, R² proportion/quality batata hai.</li>
+          </ul>
+        </div>
+
+        <div class="exam-tip">R² ka range: 0 se 1 (kabhi-kabhi negative bhi ho sakta hai agar model bahut bura ho). Higher R² = better fit.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>R² ko error metric samajh lena — ye actually goodness-of-fit measure hai, error nahi.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ 3. MULTIPLE REGRESSION ============ -->
+    <section class="topic" id="multiple">
+      <div class="topic-head"><h2>3. Multiple Linear Regression</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        Multiple Linear Regression predicts one dependent variable (Y) using two or more independent variables (X₁, X₂, ... Xₙ), assuming each input has a linear effect on the output.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Simple Linear Regression mein <strong>ek input → ek output</strong>. Multiple Regression mein <strong>multiple inputs → ek output</strong>. Example: <code>Marks = f(Study Hours, Attendance, Previous Marks)</code>.</div>
+
+        <div class="subtopics"><span class="tag">Important Subtopics</span>
+        <ul>
+          <li>Multiple independent variables</li><li>Target variable</li>
+          <li>Coefficients &amp; intercept</li><li>Prediction</li>
+          <li>Regression hyperplane</li><li>Coefficient interpretation</li>
+          <li>Multicollinearity (intro)</li><li>Cost function (same MSE idea)</li>
+        </ul></div>
+
+        <div class="formula-box"><span class="fb-label">Prediction</span>ŷ = b₀ + b₁x₁ + b₂x₂ + ... + bₙxₙ</div>
+        <ul class="symbols">
+          <li><code>ŷ</code> — predicted output</li>
+          <li><code>b₀</code> — intercept</li>
+          <li><code>b₁...bₙ</code> — coefficient/weight for each input</li>
+          <li><code>x₁...xₙ</code> — independent variables</li>
+        </ul>
+
+        <div class="samjho"><span class="tag">Coefficient meaning</span>
+        <strong>b₁ = effect of X₁ while keeping other variables constant.</strong> Example: agar b₁(Study Hours)=4, to matlab "attendance aur previous marks same rehte hue, 1 extra study hour se Final Marks ~4 units badhte hain."</div>
+
+        <h4>Regression Hyperplane — basic concept</h4>
+        <p>Do inputs ke saath, Simple Regression ki "line" ab ek flat <strong>surface (plane)</strong> ban jaati hai jo 3D space mein best-fit hoti hai. Do se zyada inputs ke saath ise <strong>hyperplane</strong> kehte hain — concept same rehta hai, sirf dimensions badh jaate hain.</p>
+
+        <h4>Multicollinearity — basic introduction</h4>
+        <p>Jab do ya zyada input variables <strong>aapas mein strongly correlated</strong> hote hain (jaise Attendance aur Classes-Attended), tab model coefficients ko sahi se alag-alag interpret karna mushkil ho jaata hai. Isse model instability ho sakti hai.</p>
+
+        <div class="numerical-card">
+          <div class="nc-head">Numerical — Predicting Final Score</div>
+          <div class="nc-body">
+            <p>Given fitted equation: ŷ = 5 + 4x₁ + 0.3x₂ + 0.2x₃, jaha x₁=Study Hours, x₂=Attendance%, x₃=Previous Marks.</p>
+            <div class="step"><div class="step-title">Student data: x₁=6, x₂=85, x₃=70</div>
+            ŷ = 5 + 4(6) + 0.3(85) + 0.2(70)<br>
+            ŷ = 5 + 24 + 25.5 + 14 = <strong>68.5</strong></div>
+            <div class="final-answer">Predicted Final Score = 68.5</div>
+            <div class="advanced-badge">Advanced / Optional</div>
+            <p style="font-size:.85rem; color:var(--text-soft);">Coefficients (b₀, b₁, b₂, b₃) khud se solve karna (jab given na ho) matrix algebra — <em>(XᵀX)⁻¹XᵀY</em> — require karta hai. Ye B.Tech exam ke basic level se aage ka topic hai, isliye yaha sirf naam ke liye mention kiya gaya hai.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simple vs Multiple Linear Regression</h3>
+          <table>
+            <tr><th>Point</th><th>Simple Linear Regression</th><th>Multiple Linear Regression</th></tr>
+            <tr><td>Inputs</td><td>One (X)</td><td>Two or more (X₁, X₂...)</td></tr>
+            <tr><td>Equation</td><td>ŷ = b₀ + b₁x</td><td>ŷ = b₀ + b₁x₁ + ... + bₙxₙ</td></tr>
+            <tr><td>Shape</td><td>Straight line (2D)</td><td>Hyperplane (multi-dimensional)</td></tr>
+          </table>
+        </div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Multiple factors ek saath consider hote hain</li><li>Zyada realistic prediction</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Zyada data chahiye</li><li>Multicollinearity se coefficients unreliable ho sakte hain</li></ul></div>
+        </div>
+
+        <div class="exam-tip">Multiple Regression mein output hamesha <strong>ek hi</strong> hota hai — "multiple" sirf inputs ko refer karta hai.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>Multiple Regression ko multiple outputs wala model samajh lena.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ 4. POLYNOMIAL REGRESSION ============ -->
+    <section class="topic" id="polynomial">
+      <div class="topic-head"><h2>4. Polynomial Regression</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        Polynomial Regression models a non-linear, curved relationship between X and Y by adding higher-degree terms (x², x³, ...) of the independent variable.</div>
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Kabhi X aur Y ka relationship <strong>curved</strong> hota hai — straight line achha fit nahi karti. Polynomial Regression x ke higher powers add karke curve ko fit karta hai.</div>
+
+        <div class="subtopics"><span class="tag">Important Subtopics</span>
+        <ul>
+          <li>Why Linear Regression may fail</li><li>Curved relationship</li>
+          <li>Polynomial features</li><li>Degree of polynomial (2, 3...)</li>
+          <li>Underfitting / Overfitting</li><li>Choosing polynomial degree</li>
+        </ul></div>
+
+        <div class="why-box"><span class="tag">Why Linear Regression may fail</span>
+        Agar actual data ek curve follow karta hai (jaise pehle tezi se badhna, phir slow hona), to ek straight line consistently under/over-predict karegi — error high rahega. Polynomial terms curve ko capture karte hain.</div>
+
+        <div class="formula-box"><span class="fb-label">Prediction</span>ŷ = b₀ + b₁x + b₂x² + ... + bₙxⁿ</div>
+        <ul class="symbols">
+          <li><code>n</code> — degree of polynomial (highest power of x)</li>
+          <li><code>x², x³...</code> — x ki higher powers, curve capture karne ke liye</li>
+          <li><code>b₀, b₁, b₂...</code> — coefficients</li>
+        </ul>
+
+        <h4>Polynomial Transformation</h4>
+        <div class="samjho"><span class="tag">Samjho</span>
+        Original input sirf <code>X</code> tha. Transform karke naye features bana lo: <code>X, X², X³...</code>. Ab equation in naye features ke against <strong>linear</strong> hi hai (coefficients ke respect mein) — isliye same Linear Regression technique (Least Squares) yaha bhi reuse ho sakti hai, sirf input columns badal jaate hain.</div>
+
+        <div class="example-box"><span class="tag">Simple Example</span>
+        Speed vs Fuel Efficiency: kam speed par bhi efficiency kam, medium speed par best, high speed par firse kam — ye curve hai, straight line fit nahi hogi.</div>
+
+        <div class="numerical-card">
+          <div class="nc-head">Hard Numerical — Degree 2 Polynomial</div>
+          <div class="nc-body">
+            <p>Equation: ŷ = 2 + 3x + 1x², given x = 4</p>
+            <div class="step"><div class="step-title">Step 1 — Calculate x²</div>x² = 4×4 = <strong>16</strong></div>
+            <div class="step"><div class="step-title">Step 2 — Substitute values</div>ŷ = 2 + 3(4) + 1(16)</div>
+            <div class="step"><div class="step-title">Step 3 — Calculate each term</div>3(4) = 12 &nbsp;|&nbsp; 1(16) = 16</div>
+            <div class="step"><div class="step-title">Step 4 — Final prediction</div>ŷ = 2 + 12 + 16 = <strong>30</strong></div>
+            <div class="final-answer">Predicted ŷ = 30</div>
+          </div>
+        </div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Curved/non-linear patterns capture kar sakta hai</li><li>Linear techniques hi reuse ho jaate hain</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>High degree par overfitting ka risk</li><li>Interpret karna mushkil ho jaata hai</li></ul></div>
+        </div>
+
+        <div class="exam-tip">"Degree" hamesha highest power of x hoti hai. Degree 1 = Linear, Degree 2 = Quadratic, Degree 3 = Cubic curve.</div>
+        <div class="mistakes"><span class="tag">Common Mistakes</span><ul><li>Polynomial Regression ko classification samajh lena</li><li>Polynomial degree ko galat identify karna</li><li>High degree ko automatically "better" samajh lena</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ OVERFITTING / UNDERFITTING ============ -->
+    <section class="topic" id="overfitting">
+      <div class="topic-head"><h2>4a. Overfitting vs Underfitting</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Polynomial degree choose karte time balance chahiye — <strong>bahut kam degree</strong> pattern ko poora capture nahi karta (underfit), <strong>bahut zyada degree</strong> training data ko "yaad" kar leta hai including noise (overfit), aur naye data par badly perform karta hai.</div>
+
+        <div class="card">
+          <table>
+            <tr><th>Degree</th><th>Fit Type</th><th>Behaviour</th></tr>
+            <tr><td>Low (e.g. degree 1 on curved data)</td><td>Underfitting</td><td>Training aur test dono par high error — pattern hi nahi pakda</td></tr>
+            <tr><td>Suitable (matches true pattern)</td><td>Good Fit</td><td>Training aur test dono par low, balanced error</td></tr>
+            <tr><td>Very high</td><td>Overfitting</td><td>Training error bahut kam, par test error high — sirf training data yaad kiya</td></tr>
+          </table>
+        </div>
+
+        <div class="diagram-row">
+          <div class="diagram">
+            <svg viewBox="0 0 150 110" width="100%">
+              <circle cx="30" cy="70" r="3" fill="#B4530A"/><circle cx="55" cy="50" r="3" fill="#B4530A"/>
+              <circle cx="80" cy="55" r="3" fill="#B4530A"/><circle cx="105" cy="35" r="3" fill="#B4530A"/>
+              <circle cx="125" cy="45" r="3" fill="#B4530A"/>
+              <line x1="20" y1="65" x2="130" y2="35" stroke="#2F6F5E" stroke-width="2"/>
+              <text x="75" y="100" text-anchor="middle" font-size="9" fill="currentColor">Underfit (too simple)</text>
+            </svg>
+          </div>
+          <div class="diagram">
+            <svg viewBox="0 0 150 110" width="100%">
+              <circle cx="30" cy="70" r="3" fill="#B4530A"/><circle cx="55" cy="50" r="3" fill="#B4530A"/>
+              <circle cx="80" cy="55" r="3" fill="#B4530A"/><circle cx="105" cy="35" r="3" fill="#B4530A"/>
+              <circle cx="125" cy="45" r="3" fill="#B4530A"/>
+              <path d="M20,66 Q50,45 80,55 T130,42" fill="none" stroke="#2F6F5E" stroke-width="2"/>
+              <text x="75" y="100" text-anchor="middle" font-size="9" fill="currentColor">Good fit (balanced)</text>
+            </svg>
+          </div>
+          <div class="diagram">
+            <svg viewBox="0 0 150 110" width="100%">
+              <circle cx="30" cy="70" r="3" fill="#B4530A"/><circle cx="55" cy="50" r="3" fill="#B4530A"/>
+              <circle cx="80" cy="55" r="3" fill="#B4530A"/><circle cx="105" cy="35" r="3" fill="#B4530A"/>
+              <circle cx="125" cy="45" r="3" fill="#B4530A"/>
+              <path d="M20,68 C35,72 40,35 55,50 C65,62 75,38 80,55 C90,70 100,20 105,35 C112,55 118,30 125,45" fill="none" stroke="#9C3D3D" stroke-width="2"/>
+              <text x="75" y="100" text-anchor="middle" font-size="9" fill="currentColor">Overfit (too wiggly)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="exam-tip">"Suitable degree" wo hai jaha training aur test error dono kam ho aur close ho — bahut zyada gap overfitting ka sign hai.</div>
+      </div>
+    </section>
+
+    <!-- ============ 5. REGRESSION ERROR ============ -->
+    <section class="topic" id="errors">
+      <div class="topic-head"><h2>5. Regression Error</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="samjho"><span class="tag">Samjho</span>
+        Model prediction kar raha hai, lekin prediction <strong>kitni accurate hai</strong> ye kaise pata chalega? Isi ke liye error concepts aur performance measures use hote hain.</div>
+
+        <div class="formula-box"><span class="fb-label">Basic Idea</span>Error = Actual − Predicted</div>
+
+        <ul class="symbols">
+          <li><strong>Positive error</strong> — Actual &gt; Predicted (model ne under-predict kiya)</li>
+          <li><strong>Negative error</strong> — Actual &lt; Predicted (model ne over-predict kiya)</li>
+          <li><strong>Absolute error</strong> — |Error|, sign ignore karke sirf magnitude</li>
+          <li><strong>Squared error</strong> — Error², bade errors ko zyada weight</li>
+          <li><strong>Residual</strong> — same as error, regression context mein ye naam use hota hai</li>
+        </ul>
+
+        <table>
+          <caption>Small example dataset</caption>
+          <tr><th>Actual (y)</th><td>10</td><td>20</td><td>30</td></tr>
+          <tr><th>Predicted (ŷ)</th><td>12</td><td>18</td><td>33</td></tr>
+          <tr><th>Error</th><td>−2</td><td>2</td><td>−3</td></tr>
+        </table>
+        <p>Ab in errors ko summarize karne ke liye <strong>MAE</strong>, <strong>MSE</strong>, aur <strong>RMSE</strong> use karte hain.</p>
+      </div>
+    </section>
+
+    <!-- ============ 6. MAE ============ -->
+    <section class="topic" id="mae">
+      <div class="topic-head"><h2>6. Mean Absolute Error (MAE)</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        MAE is the average of the absolute differences between actual and predicted values.</div>
+        <div class="samjho"><span class="tag">Samjho</span>
+        Har error ka sirf <strong>magnitude</strong> lo, sign ignore karo, phir average nikalo.</div>
+
+        <div class="formula-box"><span class="fb-label">Formula</span>MAE = (1/n) Σ |yᵢ − ŷᵢ|</div>
+        <ul class="symbols">
+          <li><code>n</code> — total data points</li><li><code>yᵢ</code> — actual</li>
+          <li><code>ŷᵢ</code> — predicted</li><li><code>| |</code> — absolute value</li>
+        </ul>
+
+        <div class="numerical-card">
+          <div class="nc-head">Hard Numerical — MAE</div>
+          <div class="nc-body">
+            <table>
+              <tr><th>Actual</th><th>Predicted</th><th>Error</th><th>|Error|</th></tr>
+              <tr><td>10</td><td>12</td><td>−2</td><td>2</td></tr>
+              <tr><td>20</td><td>18</td><td>2</td><td>2</td></tr>
+              <tr><td>30</td><td>33</td><td>−3</td><td>3</td></tr>
+              <tr><td>40</td><td>37</td><td>3</td><td>3</td></tr>
+              <tr><td>50</td><td>54</td><td>−4</td><td>4</td></tr>
+              <tr><th>Σ</th><th>—</th><th>—</th><th>14</th></tr>
+            </table>
+            <div class="step"><div class="step-title">Step 1 — Error nikalo</div>−2, 2, −3, 3, −4</div>
+            <div class="step"><div class="step-title">Step 2 — Absolute lo</div>2, 2, 3, 3, 4</div>
+            <div class="step"><div class="step-title">Step 3 — Sum</div>14</div>
+            <div class="step"><div class="step-title">Step 4 — Divide by n</div>MAE = 14/5 = <strong>2.8</strong></div>
+            <div class="final-answer">MAE = 2.8</div>
+          </div>
+        </div>
+
+        <div class="samjho"><span class="tag">Why absolute value?</span>
+        Bina absolute value ke, +2 aur −2 jaise errors cancel ho jaayenge, total galat tarike se kam dikhega.</div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Samajhna aasan</li><li>Same unit as target</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Bade/chhote errors ko equally treat karta hai (outliers ka kam effect)</li></ul></div>
+        </div>
+
+        <div class="exam-tip">MAE mein "Absolute" — sign ignore hota hai, sabko equal weight milta hai.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>Absolute value lena bhool jaana</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ 7. MSE ============ -->
+    <section class="topic" id="mse">
+      <div class="topic-head"><h2>7. Mean Squared Error (MSE)</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        MSE is the average of the squared differences between actual and predicted values, penalizing large errors heavily.</div>
+        <div class="samjho"><span class="tag">Samjho</span>
+        Error ko square karke average nikalte hain — negative signs khatam, aur bade errors ka effect badh jaata hai.</div>
+
+        <div class="formula-box"><span class="fb-label">Formula</span>MSE = (1/n) Σ(yᵢ − ŷᵢ)²</div>
+
+        <div class="numerical-card">
+          <div class="nc-head">Hard Numerical — MSE (same dataset as MAE)</div>
+          <div class="nc-body">
+            <table>
+              <tr><th>Actual</th><th>Predicted</th><th>Error</th><th>Error²</th></tr>
+              <tr><td>10</td><td>12</td><td>−2</td><td>4</td></tr>
+              <tr><td>20</td><td>18</td><td>2</td><td>4</td></tr>
+              <tr><td>30</td><td>33</td><td>−3</td><td>9</td></tr>
+              <tr><td>40</td><td>37</td><td>3</td><td>9</td></tr>
+              <tr><td>50</td><td>54</td><td>−4</td><td>16</td></tr>
+              <tr><th>Σ</th><th>—</th><th>—</th><th>42</th></tr>
+            </table>
+            <div class="step"><div class="step-title">Step 1 — Error</div>−2, 2, −3, 3, −4</div>
+            <div class="step"><div class="step-title">Step 2 — Square</div>4, 4, 9, 9, 16</div>
+            <div class="step"><div class="step-title">Step 3 — Sum</div>42</div>
+            <div class="step"><div class="step-title">Step 4 — Divide by n</div>MSE = 42/5 = <strong>8.4</strong></div>
+            <div class="final-answer">MSE = 8.4</div>
+          </div>
+        </div>
+
+        <div class="samjho"><span class="tag">Why squaring? / Large-error penalty</span>
+        Squaring negative signs hata deta hai, aur bade errors ko disproportionately bada bana deta hai (error 4 ka square 16, error 2 ka square sirf 4). Isliye MSE bade mistakes ko heavily punish karta hai.</div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Bade errors ko strongly penalize</li><li>Optimization (Gradient Descent) mein useful — differentiable</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Unit squared hoti hai — interpret karna mushkil</li><li>Outliers se bahut affect hota hai</li></ul></div>
+        </div>
+
+        <div class="exam-tip">MSE mein "Square" — bhoole bina error ko square karna hai.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>Square karna bhool jaana</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ 8. RMSE ============ -->
+    <section class="topic" id="rmse">
+      <div class="topic-head"><h2>8. Root Mean Squared Error (RMSE)</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="eng-def"><span class="tag">Definition</span>
+        RMSE is the square root of MSE, expressing average prediction error in the same unit as the target variable.</div>
+        <div class="samjho"><span class="tag">Samjho</span>
+        RMSE basically MSE ka square root hai — unit wapas original scale mein aa jaati hai.</div>
+
+        <div class="formula-box"><span class="fb-label">Formula</span>RMSE = √MSE &nbsp;=&nbsp; √[(1/n) Σ(yᵢ − ŷᵢ)²]</div>
+
+        <div class="numerical-card">
+          <div class="nc-head">Hard Numerical — RMSE (same dataset)</div>
+          <div class="nc-body">
+            <div class="step"><div class="step-title">Step 1 — MSE (from above)</div>8.4</div>
+            <div class="step"><div class="step-title">Step 2 — Square root</div>RMSE = √8.4 ≈ <strong>2.90</strong></div>
+            <div class="final-answer">RMSE ≈ 2.90</div>
+          </div>
+        </div>
+
+        <div class="samjho"><span class="tag">Interpretation</span>
+        RMSE ≈ 2.90 ka matlab average prediction actual value se ~2.90 units door hai — same unit mein jisme Y measure hoti hai, isliye MSE se zyada easily interpretable.</div>
+
+        <div class="adv-lim">
+          <div class="adv"><h4>Advantages</h4><ul><li>Same unit as target</li><li>Bade errors ko still zyada weight deta hai</li></ul></div>
+          <div class="lim"><h4>Limitations</h4><ul><li>Outliers se sensitive (MSE se derive hota hai)</li></ul></div>
+        </div>
+
+        <div class="exam-tip">RMSE trick: "Square + Root" — pehle MSE, phir uska root.</div>
+        <div class="mistakes"><span class="tag">Common Mistake</span><ul><li>RMSE ko MSE ke barabar likh dena (root lagana bhool jaana)</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ 9. COMPARISON ============ -->
+    <section class="topic" id="comparison">
+      <div class="topic-head"><h2>9. Comparisons</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <h3>MAE vs MSE vs RMSE</h3>
+        <table>
+          <tr><th>Feature</th><th>MAE</th><th>MSE</th><th>RMSE</th></tr>
+          <tr><td>Formula</td><td>(1/n)Σ|yᵢ−ŷᵢ|</td><td>(1/n)Σ(yᵢ−ŷᵢ)²</td><td>√MSE</td></tr>
+          <tr><td>Uses absolute value</td><td>✓</td><td>✗</td><td>✗</td></tr>
+          <tr><td>Squares error</td><td>✗</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Penalizes large errors</td><td>Less</td><td>More</td><td>More</td></tr>
+          <tr><td>Outlier sensitivity</td><td>Lower</td><td>High</td><td>High</td></tr>
+          <tr><td>Same unit as target</td><td>✓</td><td>✗</td><td>✓</td></tr>
+          <tr><td>Easy interpretation</td><td>✓</td><td>Moderate</td><td>✓</td></tr>
+        </table>
+        <p><strong>MAE</strong> — "Har error ko equally treat karta hai." &nbsp; <strong>MSE</strong> — "Bade errors ko heavily punish karta hai." &nbsp; <strong>RMSE</strong> — "MSE ka square root, same unit mein output."</p>
+
+        <h3>Outlier Effect Numerical</h3>
+        <p>Ek normal-error dataset mein ek bahut bada error (outlier) add karte hain: <strong>Actual = 60, Predicted = 100</strong> (error = −40), original 5-point dataset ke saath (n=6).</p>
+        <table>
+          <tr><th>Metric</th><th>Before Outlier (n=5)</th><th>After Outlier (n=6)</th><th>Change</th></tr>
+          <tr><td>MAE</td><td>2.8</td><td>(14+40)/6 = 9.0</td><td>≈3.2× increase</td></tr>
+          <tr><td>MSE</td><td>8.4</td><td>(42+1600)/6 = 273.67</td><td>≈32.6× increase</td></tr>
+          <tr><td>RMSE</td><td>2.90</td><td>√273.67 ≈ 16.54</td><td>≈5.7× increase</td></tr>
+        </table>
+        <div class="samjho"><span class="tag">Why MSE/RMSE react strongly</span>
+        Outlier ka error (−40) square hone par 1600 ban jaata hai — jo baaki sab squared errors ke sum (42) se bhi bahut zyada hai. MAE mein ye sirf apni magnitude (40) ke barabar hi add hota hai, isliye kam badhta hai.</div>
+        <p><strong>MAE → comparatively less sensitive.</strong> <strong>MSE → highly sensitive.</strong> <strong>RMSE → highly sensitive.</strong></p>
+
+        <h3>Complete Regression Comparison</h3>
+        <table>
+          <tr><th>Feature</th><th>Linear</th><th>Multiple Linear</th><th>Polynomial</th></tr>
+          <tr><td>Inputs</td><td>One</td><td>Two or more</td><td>One or more (transformed)</td></tr>
+          <tr><td>Relationship</td><td>Linear</td><td>Multiple linear features</td><td>Non-linear/curved</td></tr>
+          <tr><td>Equation</td><td>ŷ=b₀+b₁x</td><td>ŷ=b₀+b₁x₁+...+bₙxₙ</td><td>y=b₀+b₁x+b₂x²+...</td></tr>
+          <tr><td>Shape</td><td>Straight line</td><td>Hyperplane</td><td>Curve</td></tr>
+          <tr><td>Main Use</td><td>Single-factor prediction</td><td>Multi-factor prediction</td><td>Curved-pattern prediction</td></tr>
+          <tr><td>Risk</td><td>Underfits curved data</td><td>Multicollinearity</td><td>Overfitting at high degree</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ HARD NUMERICALS (MASTER) ============ -->
+    <section class="topic" id="numericals">
+      <div class="topic-head"><h2>10. Master Regression Numerical</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+        <p>Comprehensive exam-style numerical combining MAE, MSE, RMSE, and outlier interpretation.</p>
+        <div class="numerical-card">
+          <div class="nc-head">Given Data</div>
+          <div class="nc-body">
+            <table>
+              <tr><th>Actual (y)</th><td>12</td><td>18</td><td>22</td><td>27</td><td>33</td></tr>
+              <tr><th>Predicted (ŷ)</th><td>14</td><td>17</td><td>25</td><td>26</td><td>60</td></tr>
+            </table>
+
+            <div class="step"><div class="step-title">Step 1 — Error (Actual − Predicted)</div>−2, 1, −3, 1, −27</div>
+            <div class="step"><div class="step-title">Step 2 — Absolute error (for MAE)</div>2, 1, 3, 1, 27 → Sum=34 → MAE = 34/5 = <strong>6.8</strong></div>
+            <div class="step"><div class="step-title">Step 3 — Squared error (for MSE)</div>4, 1, 9, 1, 729 → Sum=744 → MSE = 744/5 = <strong>148.8</strong></div>
+            <div class="step"><div class="step-title">Step 4 — RMSE</div>RMSE = √148.8 ≈ <strong>12.20</strong></div>
+
+            <table>
+              <tr><th>Actual</th><th>Predicted</th><th>Error</th><th>|Error|</th><th>Error²</th></tr>
+              <tr><td>12</td><td>14</td><td>−2</td><td>2</td><td>4</td></tr>
+              <tr><td>18</td><td>17</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>22</td><td>25</td><td>−3</td><td>3</td><td>9</td></tr>
+              <tr><td>27</td><td>26</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>33</td><td>60</td><td>−27</td><td>27</td><td>729</td></tr>
+              <tr><th>Σ</th><th>—</th><th>—</th><th>34</th><th>744</th></tr>
+            </table>
+
+            <div class="step"><div class="step-title">Step 5 — Outlier interpretation</div>
+            Last point ka error (−27) baaki sab se bahut bada hai — ye outlier hai. Iska Error² = 729, jo total MSE sum (744) ka ~98% hai. Isliye MSE/RMSE is single point se sabse zyada affect hote hain.</div>
+
+            <div class="step"><div class="step-title">Step 6 — Preferred metric</div>
+            Agar outliers ko ignore karke general performance dekhni ho → <strong>MAE prefer karo</strong>. Agar bade mistakes ko strictly punish karna ho → <strong>MSE/RMSE prefer karo</strong>.</div>
+
+            <div class="final-answer">Final Answer: MAE = 6.8 | MSE = 148.8 | RMSE ≈ 12.20 | Outlier = point 5 (error −27), most affects MSE/RMSE.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SUBTOPIC MAP ============ -->
+    <section class="topic" id="subtopicmap">
+      <div class="topic-head"><h2>11. What to Study Inside Each Topic?</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+        <p>Use this checklist to confirm no important subtopic is missed.</p>
+        <div class="card"><h4>Linear Regression</h4>
+        <div class="subtopics"><ul>
+          <li>Regression basics</li><li>Simple Linear Regression</li><li>Slope</li><li>Intercept</li>
+          <li>Least Squares</li><li>Cost Function</li><li>Gradient Descent</li><li>Residual</li>
+          <li>Assumptions</li><li>R²</li><li>Prediction</li>
+        </ul></div></div>
+        <div class="card"><h4>Multiple Regression</h4>
+        <div class="subtopics"><ul>
+          <li>Multiple inputs</li><li>Equation</li><li>Coefficients</li>
+          <li>Hyperplane</li><li>Multicollinearity</li><li>Prediction</li>
+        </ul></div></div>
+        <div class="card"><h4>Polynomial Regression</h4>
+        <div class="subtopics"><ul>
+          <li>Polynomial features</li><li>Degree</li><li>Curved relationship</li>
+          <li>Underfitting</li><li>Overfitting</li>
+        </ul></div></div>
+        <div class="card"><h4>Performance Measures</h4>
+        <div class="subtopics"><ul>
+          <li>Error</li><li>MAE</li><li>MSE</li><li>RMSE</li><li>Outlier effect</li>
+        </ul></div></div>
+      </div>
+    </section>
+
+    <!-- ============ FORMULA SHEET ============ -->
+    <section class="topic" id="formulas">
+      <div class="topic-head"><h2>12. Quick Formula Revision Sheet</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+        <h4>Linear Regression</h4>
+        <div class="formula-box">ŷ = b₀ + b₁x</div>
+        <div class="formula-box">b₁ = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²</div>
+        <div class="formula-box">b₀ = ȳ − b₁x̄</div>
+        <h4>Multiple Regression</h4>
+        <div class="formula-box">ŷ = b₀ + b₁x₁ + ... + bₙxₙ</div>
+        <h4>Polynomial Regression</h4>
+        <div class="formula-box">ŷ = b₀ + b₁x + b₂x² + ... + bₙxⁿ</div>
+        <h4>Cost Function</h4>
+        <div class="formula-box">J(b₀,b₁) = (1/n) Σ(yᵢ − ŷᵢ)²</div>
+        <h4>Gradient Descent</h4>
+        <div class="formula-box">θ := θ − α × gradient</div>
+        <h4>R²</h4>
+        <div class="formula-box">R² = 1 − SSres / SStot</div>
+        <h4>MAE</h4>
+        <div class="formula-box">MAE = (1/n) Σ |yᵢ − ŷᵢ|</div>
+        <h4>MSE</h4>
+        <div class="formula-box">MSE = (1/n) Σ (yᵢ − ŷᵢ)²</div>
+        <h4>RMSE</h4>
+        <div class="formula-box">RMSE = √MSE</div>
+      </div>
+    </section>
+
+    <!-- ============ COMMON MISTAKES ============ -->
+    <section class="topic" id="mistakes">
+      <div class="topic-head"><h2>13. Common Exam Mistakes</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+        <div class="mistakes"><span class="tag">Watch Out For</span>
+        <ul>
+          <li>Actual aur Predicted value interchange kar dena</li>
+          <li>Error ka sign galat lena</li>
+          <li>MAE mein absolute value bhoolna</li>
+          <li>MSE mein square karna bhoolna</li>
+          <li>RMSE mein square root lagana bhoolna</li>
+          <li>Slope aur intercept confuse kar dena</li>
+          <li>Cost Function ko prediction equation samajh lena</li>
+          <li>Gradient Descent ko Regression ka separate model samajh lena</li>
+          <li>Multiple Regression ko multiple outputs samajh lena</li>
+          <li>Polynomial degree ko incorrectly identify karna</li>
+          <li>High polynomial degree ko automatically better samajh lena</li>
+          <li>R² ko error metric samajh lena</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <!-- ============ EXAM QUESTIONS ============ -->
+    <section class="topic" id="exam">
+      <div class="topic-head"><h2>14. Important Exam Questions</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <h3>2-Mark Questions</h3>
+        <ul>
+          <li>Define Regression. How is it different from Classification?</li>
+          <li>What is a residual/error in regression?</li>
+          <li>Define Cost Function.</li>
+          <li>What is the role of the learning rate in Gradient Descent?</li>
+          <li>Define MAE, MSE, and RMSE.</li>
+          <li>What is R²? What does R² = 1 mean?</li>
+        </ul>
+
+        <h3>5-Mark Questions</h3>
+        <ul>
+          <li>Explain Linear Regression with its formula, and derive b₀ and b₁.</li>
+          <li>Explain the Least Squares Method and why residuals are squared.</li>
+          <li>Explain the Cost Function and its relationship with Gradient Descent.</li>
+          <li>Differentiate between Simple and Multiple Linear Regression with an example.</li>
+          <li>Explain overfitting and underfitting with respect to Polynomial Regression.</li>
+          <li>Compare MAE, MSE, and RMSE with formulas and interpretation.</li>
+        </ul>
+
+        <h3>10-Mark Questions</h3>
+        <ul>
+          <li>Given a dataset of X and Y values, calculate the regression equation using the Least Squares Method, predict Y for a new X, and calculate R².</li>
+          <li>Explain Gradient Descent with a numerical example of one parameter update.</li>
+          <li>Given coefficients of a Multiple Regression model and new input values, calculate the predicted output.</li>
+          <li>Given a Polynomial Regression equation of degree 2, calculate the predicted value for a given x.</li>
+          <li>Given actual and predicted values, calculate MAE, MSE, and RMSE step-by-step and compare them.</li>
+          <li>Given a dataset with one outlier, calculate MAE, MSE, RMSE and explain which metric is most affected and why.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ ONE-DAY REVISION ============ -->
+    <section class="topic" id="revision">
+      <div class="topic-head"><h2>15. One-Day Revision</h2><span class="toggle-icon">▾</span></div>
+      <div class="topic-body">
+
+        <div class="card"><h3>Must Know</h3>
+        <ul>
+          <li>Regression definition, X/Y/ŷ/residual</li>
+          <li>Linear Regression equation and slope/intercept meaning</li>
+          <li>Least Squares idea (minimize squared residuals)</li>
+          <li>Cost Function and its relation to Gradient Descent</li>
+          <li>Multiple &amp; Polynomial Regression equations</li>
+          <li>R² meaning and range</li>
+          <li>MAE, MSE, RMSE formulas</li>
+        </ul></div>
+
+        <div class="card"><h3>Must Memorize</h3>
+        <ul>
+          <li>b₁ = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)² &nbsp;|&nbsp; b₀ = ȳ − b₁x̄</li>
+          <li>J = (1/n)Σ(yᵢ−ŷᵢ)² &nbsp;|&nbsp; θ := θ − α×gradient</li>
+          <li>R² = 1 − SSres/SStot</li>
+          <li>MAE / MSE / RMSE formulas</li>
+        </ul></div>
+
+        <div class="card"><h3>Must Practice</h3>
+        <ul>
+          <li>Linear Regression numerical (slope, intercept, prediction, R²)</li>
+          <li>One Gradient Descent update-step numerical</li>
+          <li>Multiple &amp; Polynomial Regression prediction numericals</li>
+          <li>MAE/MSE/RMSE numerical + outlier effect</li>
+        </ul></div>
+
+        <div class="card"><h3>Common Traps</h3>
+        <ul>
+          <li>Confusing b₀/b₁, Cost Function/prediction equation, MSE/RMSE</li>
+          <li>Forgetting absolute value (MAE) or square root (RMSE)</li>
+          <li>Assuming high polynomial degree = always better</li>
+        </ul></div>
+
+        <div class="card"><h3>Last-Minute Formula Revision</h3>
+        <p><span class="trick">MAE → Absolute</span></p>
+        <p><span class="trick">MSE → Square</span></p>
+        <p><span class="trick">RMSE → Square + Root</span></p>
+        <p><span class="trick">Linear → Straight line</span></p>
+        <p><span class="trick">Polynomial → Curve</span></p>
+        <p><span class="trick">Multiple → Multiple X</span></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button id="backToTop" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  var darkToggle = document.getElementById('darkToggle');
+  darkToggle.addEventListener('click', function(){
+    document.documentElement.classList.toggle('dark');
+    darkToggle.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+  });
+
+  var menuToggle = document.getElementById('menuToggle');
+  var sidebar = document.getElementById('sidebar');
+  menuToggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  sidebar.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ sidebar.classList.remove('open'); });
+  });
+
+  document.querySelectorAll('section.topic > .topic-head').forEach(function(head){
+    head.addEventListener('click', function(){ head.parentElement.classList.toggle('collapsed'); });
+  });
+
+  var bar = document.getElementById('progressbar');
+  function updateProgress(){
+    var h = document.documentElement;
+    var scrollTop = h.scrollTop || document.body.scrollTop;
+    var scrollHeight = (h.scrollHeight || document.body.scrollHeight) - h.clientHeight;
+    var pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress);
+  updateProgress();
+
+  var backBtn = document.getElementById('backToTop');
+  window.addEventListener('scroll', function(){ backBtn.classList.toggle('show', window.scrollY > 500); });
+  backBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('aside a[data-nav]'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function updateActive(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    for(var i=0;i<sections.length;i++){
+      if(sections[i] && sections[i].offsetTop <= pos){ current = sections[i]; }
+    }
+    navLinks.forEach(function(a){ a.classList.remove('active'); });
+    var idx = sections.indexOf(current);
+    if(idx >= 0) navLinks[idx].classList.add('active');
+  }
+  window.addEventListener('scroll', updateActive);
+  updateActive();
+
+  var searchbox = document.getElementById('searchbox');
+  var resultsBox = document.getElementById('searchResults');
+  var topics = Array.prototype.slice.call(document.querySelectorAll('section.topic'));
+
+  function doSearch(q){
+    q = q.trim().toLowerCase();
+    resultsBox.innerHTML = '';
+    if(!q){ resultsBox.classList.remove('show'); return; }
+    var matches = [];
+    topics.forEach(function(sec){
+      var title = sec.querySelector('h2').textContent;
+      var text = sec.textContent.toLowerCase();
+      if(text.indexOf(q) !== -1){ matches.push({id:sec.id, title:title}); }
+    });
+    if(matches.length === 0){
+      resultsBox.innerHTML = '<div class="sr-empty">No matching section found.</div>';
+    } else {
+      matches.forEach(function(m){
+        var a = document.createElement('a');
+        a.href = '#' + m.id;
+        a.textContent = m.title;
+        a.addEventListener('click', function(){
+          resultsBox.classList.remove('show');
+          searchbox.value = '';
+          var sec = document.getElementById(m.id);
+          if(sec.classList.contains('collapsed')) sec.classList.remove('collapsed');
+        });
+        resultsBox.appendChild(a);
+      });
+    }
+    resultsBox.classList.add('show');
+  }
+  searchbox.addEventListener('input', function(){ doSearch(searchbox.value); });
+  searchbox.addEventListener('focus', function(){ if(searchbox.value) resultsBox.classList.add('show'); });
+  document.addEventListener('click', function(e){
+    if(!resultsBox.contains(e.target) && e.target !== searchbox){ resultsBox.classList.remove('show'); }
+  });
+})();
+</script>
+</body>
+</html>

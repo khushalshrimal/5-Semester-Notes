@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Learning · Clustering &amp; Association Rules — Study Notes</title>
+<style>
+:root{
+  --paper:#faf6ee;
+  --paper-2:#f2ecdd;
+  --ink:#22271f;
+  --ink-soft:#4a5044;
+  --board:#1b3a2b;
+  --board-2:#234a37;
+  --chalk:#f3efe0;
+  --gold:#c98a2c;
+  --gold-soft:#f4e3c2;
+  --blue:#2f6690;
+  --blue-soft:#e7f0f6;
+  --line:#dcd3ba;
+  --card:#ffffff;
+  --danger:#a3402f;
+  --good:#2c7a4b;
+  --radius:10px;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: Consolas, "SF Mono", Menlo, monospace;
+}
+[data-theme="dark"]{
+  --paper:#12180f;
+  --paper-2:#182015;
+  --ink:#eee9d8;
+  --ink-soft:#c4c0ac;
+  --board:#0e1f16;
+  --board-2:#15281d;
+  --chalk:#f3efe0;
+  --gold:#e0a94b;
+  --gold-soft:#2b2416;
+  --blue:#7db3d6;
+  --blue-soft:#122431;
+  --line:#33402c;
+  --card:#182018;
+  --danger:#e28d7a;
+  --good:#79c79a;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  font-size:16px;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--ink); line-height:1.25;}
+h2{font-size:1.7rem; margin-top:0;}
+h3{font-size:1.25rem; color:var(--board-2);}
+[data-theme="dark"] h3{color:var(--gold);}
+p{max-width:74ch;}
+a{color:var(--blue);}
+code, .mono{font-family:var(--mono);}
+
+/* ---------- Progress bar ---------- */
+#progress{position:fixed; top:0; left:0; height:4px; background:var(--gold); width:0%; z-index:999; transition:width .1s linear;}
+
+/* ---------- Top bar (mobile) ---------- */
+#topbar{
+  display:none;
+  position:sticky; top:0; z-index:60;
+  background:var(--board); color:var(--chalk);
+  padding:.7rem 1rem; align-items:center; justify-content:space-between;
+}
+#topbar .brand{font-family:var(--serif); font-size:1.05rem;}
+#hamburger{background:none;border:2px solid var(--chalk);color:var(--chalk);border-radius:6px;padding:.35rem .6rem;font-size:1.1rem;cursor:pointer;}
+
+/* ---------- Layout ---------- */
+.wrap{display:flex; min-height:100vh;}
+#sidebar{
+  width:280px; flex-shrink:0;
+  background:var(--board); color:var(--chalk);
+  position:sticky; top:0; align-self:flex-start; height:100vh;
+  overflow-y:auto; padding:1.2rem 0 2rem;
+  border-right:4px solid var(--gold);
+}
+#sidebar .side-head{padding:0 1.1rem 1rem; border-bottom:1px solid rgba(243,239,224,.2); margin-bottom:.6rem;}
+#sidebar .side-head .tag{display:block; color:var(--gold); font-size:.75rem; letter-spacing:.03em; margin-bottom:.2rem;}
+#sidebar .side-head h1{color:var(--chalk); font-size:1.15rem; margin:0;}
+#search{
+  width:calc(100% - 2.2rem); margin:0 1.1rem .8rem; padding:.5rem .7rem;
+  border-radius:8px; border:1px solid rgba(243,239,224,.3);
+  background:rgba(255,255,255,.06); color:var(--chalk); font-size:.9rem;
+}
+#search::placeholder{color:#bcd0c4;}
+#sidebar nav ul{list-style:none; margin:0; padding:0;}
+#sidebar nav li a{
+  display:block; padding:.42rem 1.1rem; color:#d9ead9; text-decoration:none;
+  font-size:.88rem; border-left:3px solid transparent;
+}
+#sidebar nav li a:hover{background:rgba(255,255,255,.06); color:#fff;}
+#sidebar nav li a.active{border-left-color:var(--gold); background:rgba(255,255,255,.09); color:#fff; font-weight:600;}
+#sidebar nav li.group-label{padding:.9rem 1.1rem .25rem; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--gold); opacity:.9;}
+
+#darkToggle{
+  margin:1rem 1.1rem 0; padding:.5rem .7rem; width:calc(100% - 2.2rem);
+  border-radius:8px; border:1px solid rgba(243,239,224,.35); background:transparent; color:var(--chalk);
+  cursor:pointer; font-size:.85rem;
+}
+
+main{flex:1; min-width:0; padding:2.2rem 3rem 6rem; max-width:920px;}
+.hero{
+  background:linear-gradient(135deg,var(--board),var(--board-2));
+  color:var(--chalk); border-radius:14px; padding:2.4rem 2.2rem; margin-bottom:2.4rem;
+  border:1px solid var(--gold); position:relative; overflow:hidden;
+}
+.hero h1{color:#fff; font-size:2rem; margin:.2rem 0 .5rem;}
+.hero p{color:#d9ead9; max-width:60ch;}
+.hero .chalkline{color:var(--gold); font-family:var(--serif); font-style:italic; font-size:1rem;}
+
+section.topic{margin-bottom:3.2rem; padding-top:.4rem; scroll-margin-top:14px;}
+section.topic > h2{
+  border-bottom:3px solid var(--gold); padding-bottom:.5rem; margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.6rem; cursor:pointer;
+}
+section.topic > h2 .chev{font-size:1rem; color:var(--gold); transition:transform .2s;}
+section.topic.collapsed .chev{transform:rotate(-90deg);}
+section.topic .topic-body{display:block;}
+section.topic.collapsed .topic-body{display:none;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.definition{border-left:4px solid var(--board-2);}
+[data-theme="dark"] .definition{border-left-color:var(--gold);}
+.definition .label{font-weight:700; color:var(--board-2); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+[data-theme="dark"] .definition .label{color:var(--gold);}
+.samjho{background:var(--blue-soft); border:1px dashed var(--blue); border-radius:var(--radius); padding:1rem 1.2rem; margin:.6rem 0 1rem;}
+.samjho .label{font-weight:700; color:var(--blue); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;}
+.formula{
+  background:var(--gold-soft); border:1px solid var(--gold); border-radius:var(--radius);
+  padding:1rem 1.3rem; margin:1rem 0; font-family:var(--mono); font-size:1.05rem; text-align:center;
+  overflow-x:auto;
+}
+.formula .cap{display:block; font-family:var(--sans); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); margin-bottom:.4rem; text-align:left;}
+.example{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem; margin:1rem 0;}
+.example .label{font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft);}
+.hardnum{border:2px solid var(--danger); border-radius:var(--radius); padding:1.1rem 1.2rem; margin:1.1rem 0; background:var(--card);}
+.hardnum .label{font-weight:700; color:var(--danger); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em;}
+.tip{background:var(--paper-2); border-left:4px solid var(--good); border-radius:8px; padding:.7rem 1rem; margin:1rem 0; font-size:.95rem;}
+.tip .label{font-weight:700; color:var(--good); font-size:.75rem; text-transform:uppercase; margin-right:.4rem;}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.93rem;}
+th,td{border:1px solid var(--line); padding:.5rem .6rem; text-align:left; vertical-align:top;}
+th{background:var(--board); color:var(--chalk); font-family:var(--serif);}
+tr:nth-child(even) td{background:var(--paper-2);}
+
+ul, ol{padding-left:1.3rem;}
+li{margin-bottom:.3rem;}
+
+.adv-lim{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0;}
+.adv-lim .box{border-radius:var(--radius); padding:.9rem 1rem; border:1px solid var(--line);}
+.adv-lim .adv{border-left:4px solid var(--good);}
+.adv-lim .lim{border-left:4px solid var(--danger);}
+.adv-lim h4{margin:.1rem 0 .5rem; font-size:.9rem; text-transform:uppercase; letter-spacing:.03em;}
+@media(max-width:640px){.adv-lim{grid-template-columns:1fr;}}
+
+svg.diagram{width:100%; height:auto; display:block; margin:1rem 0;}
+.diagram-wrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem; margin:1.2rem 0;}
+.diagram-cap{text-align:center; font-size:.85rem; color:var(--ink-soft); margin-top:.4rem; font-style:italic;}
+
+#backTop{
+  position:fixed; bottom:1.6rem; right:1.6rem; background:var(--board); color:var(--chalk);
+  border:2px solid var(--gold); border-radius:50%; width:46px; height:46px; font-size:1.2rem;
+  cursor:pointer; display:none; align-items:center; justify-content:center; z-index:70;
+}
+
+mark.hit{background:var(--gold-soft); outline:1px solid var(--gold); border-radius:3px;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+
+.step-list li{margin-bottom:.55rem;}
+
+.badge{display:inline-block; background:var(--board); color:var(--chalk); font-size:.7rem; padding:.15rem .5rem; border-radius:20px; margin-left:.4rem; vertical-align:middle;}
+
+footer.notesfoot{margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--ink-soft); font-size:.85rem;}
+
+/* overlay for mobile sidebar */
+#overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:55;}
+
+@media(max-width:920px){
+  #topbar{display:flex;}
+  .wrap{flex-direction:column;}
+  #sidebar{
+    position:fixed; left:0; top:0; height:100vh; z-index:65; transform:translateX(-100%);
+    transition:transform .25s ease; width:82%; max-width:320px;
+  }
+  #sidebar.open{transform:translateX(0);}
+  #overlay.show{display:block;}
+  main{padding:1.4rem 1.1rem 5rem; max-width:100%;}
+  .hero{padding:1.6rem 1.2rem;}
+  .adv-lim{grid-template-columns:1fr;}
+  table{font-size:.82rem;}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  #sidebar,#topbar,#search,#darkToggle,#backTop,#progress,#overlay,.no-print{display:none !important;}
+  body{background:#fff; color:#000; font-size:11.5pt;}
+  main{padding:0; max-width:100%;}
+  @page{size:A4; margin:16mm 14mm;}
+  .hero{background:#1b3a2b !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  section.topic{page-break-inside:avoid; break-inside:avoid;}
+  .hardnum, .card, table, .diagram-wrap{page-break-inside:avoid; break-inside:avoid;}
+  a{color:#000; text-decoration:none;}
+  th{background:#1b3a2b !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .formula{background:#f4e3c2 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .samjho{background:#e7f0f6 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="topbar">
+  <span class="brand">📘 Unsupervised Learning</span>
+  <button id="hamburger" aria-label="Menu">☰</button>
+</div>
+<div id="overlay"></div>
+
+<div class="wrap">
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="tag">B.Tech · Machine Learning</span>
+      <h1>Unsupervised Learning</h1>
+    </div>
+    <input type="text" id="search" placeholder="Search notes...">
+    <nav>
+      <ul id="navlist"><li class="group-label">Basics</li><li><a href="#intro">1. Unsupervised &amp; Clustering</a></li><li class="group-label">Partitioning</li><li><a href="#kmeans">2. K-Means</a></li><li><a href="#kmedoids">3. K-Medoids (PAM)</a></li><li class="group-label">Hierarchical &amp; Density</li><li><a href="#hier">4. Hierarchical</a></li><li><a href="#dbscan">5. DBSCAN</a></li><li class="group-label">Probabilistic</li><li><a href="#gmm">6. GMM</a></li><li class="group-label">Association Rules</li><li><a href="#apriori">7. Apriori</a></li><li><a href="#fpgrowth">8. FP-Growth</a></li><li class="group-label">Performance Measures</li><li><a href="#elbow">9. Elbow Method</a></li><li><a href="#silhouette">10. Silhouette Score</a></li><li class="group-label">Practice &amp; Revision</li><li><a href="#comparisons">Comparison Tables</a></li><li><a href="#mistakes">Common Mistakes</a></li><li><a href="#examq">Exam Questions</a></li><li><a href="#revision">Revision Sheet</a></li></ul>
+    </nav>
+    <button id="darkToggle">🌓 Toggle Dark / Light</button>
+  </aside>
+
+  <main id="main">
+
+    <div class="hero">
+      <span class="chalkline">"Beta, labels ke bina bhi data apni kahani khud sunata hai..."</span>
+      <h1>Unsupervised Learning<br>Clustering &amp; Association Rules</h1>
+      <p>English definitions exam ke liye, Hinglish &quot;Samjho&quot; boxes samajhne ke liye. Har topic mein 1 Medium example aur 1 Hard numerical step-by-step, diagrams, comparison tables aur one-day revision sheet.</p>
+    </div>
+
+<section class="topic" id="intro">
+<h2><span class="chev">▾</span> 1. Unsupervised Learning &amp; Clustering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Unsupervised learning finds hidden patterns or groups in data that has <strong>no labels</strong> (no target output). <strong>Clustering</strong> is the task of grouping data points so that points in the same group (cluster) are more similar to each other than to points in other groups.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Supervised learning mein humein pehle se answer (label) pata hota hai, jaise &quot;ye mail spam hai ya nahi&quot;. Unsupervised mein koi label nahi hota, machine khud dekhti hai ki kaun se points ek jaise hain aur unhe group kar deti hai. Jaise ek bade mela mein bina naam pooche log apne-aap groups mein khade ho jaate hain.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 360 150"><ellipse cx="95" cy="75" rx="62" ry="48" fill="none" stroke="var(--blue)" stroke-dasharray="5 4" stroke-width="2"/><ellipse cx="260" cy="70" rx="68" ry="50" fill="none" stroke="var(--gold)" stroke-dasharray="5 4" stroke-width="2"/><circle cx="70" cy="60" r="6" fill="var(--blue)"/><circle cx="95" cy="90" r="6" fill="var(--blue)"/><circle cx="115" cy="55" r="6" fill="var(--blue)"/><circle cx="80" cy="95" r="6" fill="var(--blue)"/><circle cx="110" cy="80" r="6" fill="var(--blue)"/><circle cx="65" cy="80" r="6" fill="var(--blue)"/><circle cx="240" cy="45" r="6" fill="var(--gold)"/><circle cx="270" cy="80" r="6" fill="var(--gold)"/><circle cx="285" cy="50" r="6" fill="var(--gold)"/><circle cx="250" cy="90" r="6" fill="var(--gold)"/><circle cx="300" cy="75" r="6" fill="var(--gold)"/><circle cx="255" cy="65" r="6" fill="var(--gold)"/><text x="95" y="140" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Cluster 1</text><text x="260" y="140" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Cluster 2</text></svg><div class="diagram-cap">Bina labels ke, similar points ek cluster mein aa jaate hain</div></div>
+<h3>Clustering ki types (is unit mein)</h3>
+<table><tr><th>Type</th><th>Algorithm</th><th>Main idea</th></tr><tr><td>Partitioning</td><td>K-Means, K-Medoids</td><td>Data ko k fixed groups mein baantna</td></tr><tr><td>Hierarchical</td><td>Agglomerative / Divisive</td><td>Clusters ka tree (dendrogram) banana</td></tr><tr><td>Density-based</td><td>DBSCAN</td><td>Dense regions = clusters, sparse points = noise</td></tr><tr><td>Model-based (soft)</td><td>GMM</td><td>Har point ka har cluster mein probability se belong karna</td></tr></table>
+<h3>Association Rule Mining</h3>
+<p>Ye bhi unsupervised hai, par groups nahi, <strong>rules</strong> dhundhta hai: jaise &quot;jo bread kharidta hai wo butter bhi kharidta hai&quot;. Algorithms: Apriori aur FP-Growth. Performance ke liye Elbow aur Silhouette use hote hain.</p>
+</div>
+</section>
+
+<section class="topic" id="kmeans">
+<h2><span class="chev">▾</span> 2. K-Means Clustering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>K-Means is a partitioning algorithm that divides n data points into k clusters, where each point belongs to the cluster with the nearest <strong>centroid</strong> (mean). It minimizes the within-cluster sum of squared distances (WCSS).</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Pehle k centre (centroid) daalo. Har point ko sabse paas wale centre ka bana do. Phir har group ka average nikaalo, wahi naya centre. Ye tab tak dohrao jab tak centres hilna band na kar dein. Jaise k school ke naye bacche ko sabse nazdeek wale bus stop par bhej diya jaaye, aur stop ki jagah sabke beech mein adjust hoti rahe.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 360 140"><circle cx="60" cy="60" r="6" fill="var(--blue)"/><circle cx="90" cy="95" r="6" fill="var(--blue)"/><circle cx="55" cy="100" r="6" fill="var(--blue)"/><circle cx="100" cy="55" r="6" fill="var(--blue)"/><circle cx="75" cy="75" r="6" fill="var(--blue)"/><circle cx="250" cy="40" r="6" fill="var(--gold)"/><circle cx="275" cy="80" r="6" fill="var(--gold)"/><circle cx="235" cy="90" r="6" fill="var(--gold)"/><circle cx="285" cy="55" r="6" fill="var(--gold)"/><circle cx="260" cy="65" r="6" fill="var(--gold)"/><text x="76" y="84" font-size="22" font-weight="700" text-anchor="middle" fill="var(--ink)">✕</text><text x="261" y="73" font-size="22" font-weight="700" text-anchor="middle" fill="var(--ink)">✕</text><text x="76" y="128" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Centroid 1</text><text x="261" y="128" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Centroid 2</text></svg><div class="diagram-cap">✕ = centroid (cluster ka average point)</div></div>
+<h3>Algorithm</h3>
+<ol class="step-list"><li>k choose karo aur k initial centroids select karo (random).</li><li>Assignment: har point ko nearest centroid ke cluster mein daalo (distance se).</li><li>Update: har cluster ka mean nikaalo, wo naya centroid.</li><li>Step 2-3 repeat karo jab tak assignments change na hon (convergence).</li></ol>
+<div class="formula"><span class="cap">Euclidean distance &amp; WCSS</span>d(x,c) = √Σ(xᵢ − cᵢ)²   |   WCSS = Σₖ Σ_{x∈Cₖ} ‖x − μₖ‖²</div>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data (1D):</strong> 2, 4, 10, 12, 3, 11. k = 2, initial centroids c₁ = 2, c₂ = 4. Tie ho to c₁ ko do.</p><p><strong>Iteration 1 (assign):</strong></p><table><tr><th>Point</th><th>|x−2|</th><th>|x−4|</th><th>Cluster</th></tr><tr><td>2</td><td>0</td><td>2</td><td>C1</td></tr><tr><td>4</td><td>2</td><td>0</td><td>C2</td></tr><tr><td>10</td><td>8</td><td>6</td><td>C2</td></tr><tr><td>12</td><td>10</td><td>8</td><td>C2</td></tr><tr><td>3</td><td>1</td><td>1 (tie)</td><td>C1</td></tr><tr><td>11</td><td>9</td><td>7</td><td>C2</td></tr></table>
+<p>C1 = {2, 3} → mean = 5/2 = <strong>2.5</strong>. C2 = {4, 10, 12, 11} → mean = 37/4 = <strong>9.25</strong>.</p><p><strong>Iteration 2:</strong> centroids 2.5 aur 9.25. Point 4: |4−2.5| = 1.5 aur |4−9.25| = 5.25 → C1. Point 10: 7.5 vs 0.75 → C2. Baaki 2,3 → C1; 12,11 → C2.</p><p>C1 = {2, 3, 4} → mean = <strong>3</strong>. C2 = {10, 11, 12} → mean = <strong>11</strong>.</p><p><strong>Iteration 3:</strong> centroids 3 aur 11 par koi point cluster nahi badalta → <strong>converged</strong>.</p><p><strong>Final:</strong> C1 = {2, 3, 4}, C2 = {10, 11, 12}, centroids 3 aur 11.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Dataset (2D):</strong> A(1,1), B(1,0), C(0,2), D(2,4), E(3,5). k = 2, initial centroids c₁ = A(1,1), c₂ = D(2,4). Find final clusters and WCSS.</p><p><strong>Step 1 — Iteration 1: squared distance (d²) nikaalo</strong> (sqrt skip kar sakte hain, kyunki compare karna hai):</p><table><tr><th>Point</th><th>d² to c₁(1,1)</th><th>d² to c₂(2,4)</th><th>Cluster</th></tr><tr><td>A(1,1)</td><td>0</td><td>10</td><td>C1</td></tr><tr><td>B(1,0)</td><td>1</td><td>17</td><td>C1</td></tr><tr><td>C(0,2)</td><td>2</td><td>8</td><td>C1</td></tr><tr><td>D(2,4)</td><td>10</td><td>0</td><td>C2</td></tr><tr><td>E(3,5)</td><td>20</td><td>2</td><td>C2</td></tr></table>
+<p><strong>Step 2 — Naye centroids:</strong> C1 = {A,B,C}: x = (1+1+0)/3 = 0.67, y = (1+0+2)/3 = 1 → (0.67, 1). C2 = {D,E}: x = (2+3)/2 = 2.5, y = (4+5)/2 = 4.5 → (2.5, 4.5).</p><p><strong>Step 3 — Iteration 2:</strong></p><table><tr><th>Point</th><th>d² to (0.67,1)</th><th>d² to (2.5,4.5)</th><th>Cluster</th></tr><tr><td>A</td><td>0.11</td><td>14.5</td><td>C1</td></tr><tr><td>B</td><td>1.11</td><td>22.5</td><td>C1</td></tr><tr><td>C</td><td>1.45</td><td>12.5</td><td>C1</td></tr><tr><td>D</td><td>10.78</td><td>0.5</td><td>C2</td></tr><tr><td>E</td><td>21.44</td><td>0.5</td><td>C2</td></tr></table>
+<p>Koi point cluster change nahi karta → <strong>converged</strong> (2 iterations mein).</p><p><strong>Step 4 — WCSS:</strong> C1: A: 0.11, B: 1.11, C: 1.44 → 2.67. C2: D: 0.5, E: 0.5 → 1.0. <strong>WCSS = 2.67 + 1.0 ≈ 3.67</strong>.</p><p><strong>Final:</strong> C1 = {A, B, C}, C2 = {D, E}, WCSS ≈ 3.67.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Simple aur fast, large data par chalta hai</li><li>Easy to implement aur samajhna</li><li>Clusters compact aur spherical ho to achha result</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>k pehle se batana padta hai</li><li>Initial centroids ka result par asar (local minimum)</li><li>Outliers se centroid khisak jaata hai</li><li>Non-spherical shapes ke liye weak</li></ul>
+</div></div>
+<div class="tip"><span class="label">Tip</span>Exam mein table banao: har iteration ka distance table, phir naya centroid, phir &quot;no change → converged&quot; likho.</div>
+</div>
+</section>
+
+<section class="topic" id="kmedoids">
+<h2><span class="chev">▾</span> 3. K-Medoids (PAM)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>K-Medoids is a partitioning algorithm similar to K-Means, but each cluster is represented by a <strong>medoid</strong>, an actual data point that has the minimum total dissimilarity to all other points in its cluster. PAM (Partitioning Around Medoids) is the standard algorithm.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>K-Means mein centre ek average hota hai jo kisi asli point par hona zaroori nahi. K-Medoids mein centre hamesha ek <strong>asli data point</strong> hota hai. Isliye outlier ka asar kam hota hai: jaise average salary ek ameer aadmi se badh jaati hai, par median/asli beech wala banda utna nahi hilta.</p></div>
+<h3>PAM Algorithm</h3>
+<ol class="step-list"><li>k points ko initial medoids chuno.</li><li>Har point ko nearest medoid ke cluster mein daalo, total cost = sum of distances nikaalo.</li><li>Har medoid ko ek non-medoid point se swap karke naya cost nikaalo.</li><li>Agar swap se cost kam ho to swap accept karo, nahi to reject.</li><li>Jab koi swap cost kam na kare to ruk jao.</li></ol>
+<div class="formula"><span class="cap">Cost &amp; Swap rule</span>Cost = Σ distance(point, its medoid)   |   Swap accept ⇔ new cost &lt; old cost</div>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data (1D):</strong> 1, 2, 3, 10, 11. k = 2, initial medoids 1 aur 10. Distance = |x − y|.</p><p><strong>Initial cost:</strong> 1→M1: 0, 2→M1: 1, 3→M1: 2, 10→M2: 0, 11→M2: 1. <strong>Cost = 4</strong>.</p><table><tr><th>Swap</th><th>New medoids</th><th>Cost calculation</th><th>Cost</th><th>Accept?</th></tr><tr><td>1 ↔ 2</td><td>2, 10</td><td>1:1, 2:0, 3:1, 10:0, 11:1</td><td>3</td><td>Haan (3 &lt; 4)</td></tr><tr><td>10 ↔ 11</td><td>2, 11</td><td>1:1, 2:0, 3:1, 10:1, 11:0</td><td>3</td><td>Nahi (3 = 3)</td></tr><tr><td>2 ↔ 3</td><td>3, 10</td><td>1:2, 2:1, 3:0, 10:0, 11:1</td><td>4</td><td>Nahi (4 &gt; 3)</td></tr></table>
+<p><strong>Final:</strong> medoids 2 aur 10. Clusters {1, 2, 3} aur {10, 11}, cost = 3.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Dataset (2D, Manhattan distance |x₁−x₂|+|y₁−y₂|):</strong> A(1,2), B(2,2), C(2,3), D(8,7), E(9,8), F(8,8). k = 2, initial medoids A aur D.</p><p><strong>Step 1 — Initial cost (medoids A, D):</strong></p><table><tr><th>Point</th><th>to A</th><th>to D</th><th>Cluster</th><th>Dist</th></tr><tr><td>B(2,2)</td><td>1</td><td>11</td><td>A</td><td>1</td></tr><tr><td>C(2,3)</td><td>2</td><td>10</td><td>A</td><td>2</td></tr><tr><td>E(9,8)</td><td>14</td><td>2</td><td>D</td><td>2</td></tr><tr><td>F(8,8)</td><td>13</td><td>1</td><td>D</td><td>1</td></tr></table>
+<p>Cost = 1 + 2 + 2 + 1 = <strong>6</strong>.</p><p><strong>Step 2 — Swap A ↔ B</strong> (medoids B, D): A:1, C:1, E:2, F:1 → cost = <strong>5</strong> &lt; 6 → <strong>accept</strong>. (Swap A ↔ C gives 6, not better.)</p><p><strong>Step 3 — Swap D ↔ F</strong> (medoids B, F): A:1, C:1, D:1, E:1 → cost = <strong>4</strong> &lt; 5 → <strong>accept</strong>.</p><p><strong>Step 4 — Aur swaps check:</strong> D ↔ E (medoids B,E): cost = 5 (A1, C1, D2, F1) ✗. B ↔ A (medoids A,F): 5 ✗. B ↔ C (medoids C,F): 5 ✗. Koi swap 4 se kam nahi → ruk jao.</p><p><strong>Final:</strong> medoids B(2,2) aur F(8,8), clusters {A,B,C} aur {D,E,F}, cost = 4.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Outliers aur noise ke liye robust</li><li>Medoid ek asli point hota hai (interpretable)</li><li>Koi bhi distance measure use kar sakte hain</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>PAM bahut slow hota hai (O(k(n−k)²) per iteration)</li><li>k pehle se dena padta hai</li><li>Bade data par expensive</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="hier">
+<h2><span class="chev">▾</span> 4. Hierarchical Clustering</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Hierarchical clustering builds a hierarchy (tree) of clusters, shown as a <strong>dendrogram</strong>. <strong>Agglomerative</strong> (bottom-up) starts with each point as its own cluster and repeatedly merges the two closest clusters. <strong>Divisive</strong> (top-down) starts with one cluster and keeps splitting.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Shuru mein har point apna alag cluster hai. Har step mein sabse paas wale 2 clusters ko jod do, jab tak ek hi bada cluster na ban jaye. Ye jodne ka record ek ulte tree (dendrogram) ki tarah dikhta hai. Jahan chaho wahan tree ko kaat do (cut), utne clusters mil jayenge. Family tree ki tarah.</p></div>
+<h3>Linkage (do clusters ke beech distance)</h3>
+<table><tr><th>Linkage</th><th>Distance between clusters</th><th>Nature</th></tr><tr><td>Single</td><td>Sabse chhota distance (closest pair)</td><td>Chain banata hai (chaining effect)</td></tr><tr><td>Complete</td><td>Sabse bada distance (farthest pair)</td><td>Compact clusters</td></tr><tr><td>Average</td><td>Sabhi pairs ka average distance</td><td>Beech ka raasta</td></tr></table>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 400 200"><g stroke="var(--ink)" stroke-width="2" fill="none"><path d="M50 170V152H110V170"/><path d="M190 170V134H250V170"/><path d="M80 152V98H220V134"/><path d="M150 98V44H340V170"/></g><line x1="20" y1="80" x2="395" y2="80" stroke="var(--danger)" stroke-dasharray="5 4"/><text x="50" y="188" font-size="12" text-anchor="middle" fill="var(--ink-soft)">1</text><text x="110" y="188" font-size="12" text-anchor="middle" fill="var(--ink-soft)">2</text><text x="190" y="188" font-size="12" text-anchor="middle" fill="var(--ink-soft)">6</text><text x="250" y="188" font-size="12" text-anchor="middle" fill="var(--ink-soft)">8</text><text x="340" y="188" font-size="12" text-anchor="middle" fill="var(--ink-soft)">15</text><text x="358" y="74" font-size="11" text-anchor="end" fill="var(--ink-soft)">cut (h=5)</text><text x="5" y="156" font-size="10" text-anchor="start" fill="var(--ink-soft)">1</text><text x="5" y="138" font-size="10" text-anchor="start" fill="var(--ink-soft)">2</text><text x="5" y="102" font-size="10" text-anchor="start" fill="var(--ink-soft)">4</text><text x="5" y="48" font-size="10" text-anchor="start" fill="var(--ink-soft)">7</text></svg><div class="diagram-cap">Dendrogram: height = merge ka distance. Laal dotted line = cut, 2 clusters</div></div>
+<h3>Agglomerative Algorithm</h3>
+<ol class="step-list"><li>Har point ko ek cluster maano, distance matrix banao.</li><li>Sabse chhote distance wale 2 clusters ko merge karo.</li><li>Linkage ke rule se naya distance matrix banao.</li><li>Jab tak ek cluster na bache, step 2-3 repeat karo.</li><li>Dendrogram ko jahan chaho cut karke clusters lo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data (1D):</strong> 1, 2, 6, 8, 15. <strong>Single linkage</strong>.</p><table><tr><th>Step</th><th>Closest pair</th><th>Distance</th><th>Merge result</th></tr><tr><td>1</td><td>1 aur 2</td><td>1</td><td>{1,2}</td></tr><tr><td>2</td><td>6 aur 8</td><td>2</td><td>{6,8}</td></tr><tr><td>3</td><td>{1,2} aur {6,8}: min(|2−6|) = 4</td><td>4</td><td>{1,2,6,8}</td></tr><tr><td>4</td><td>{1,2,6,8} aur 15: min(|8−15|) = 7</td><td>7</td><td>{1,2,6,8,15}</td></tr></table>
+<p><strong>Dendrogram heights:</strong> 1, 2, 4, 7 (upar ka diagram). Height 5 par cut karne se <strong>2 clusters</strong>: {1,2,6,8} aur {15}. (15 outlier jaisa alag reh gaya.)</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Distance matrix</strong> (5 points). Complete linkage aur single linkage dono lagao.</p><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><td>A</td><td>0</td><td>2</td><td>6</td><td>10</td><td>9</td></tr><tr><td>B</td><td>2</td><td>0</td><td>5</td><td>9</td><td>8</td></tr><tr><td>C</td><td>6</td><td>5</td><td>0</td><td>4</td><td>5</td></tr><tr><td>D</td><td>10</td><td>9</td><td>4</td><td>0</td><td>3</td></tr><tr><td>E</td><td>9</td><td>8</td><td>5</td><td>3</td><td>0</td></tr></table>
+<p><strong>Complete linkage</strong> (cluster distance = max):</p><table><tr><th>Step</th><th>Merge</th><th>Height</th><th>Naya distance</th></tr><tr><td>1</td><td>A, B (min = 2)</td><td>2</td><td>AB–C = max(6,5) = 6; AB–D = 10; AB–E = 9</td></tr><tr><td>2</td><td>D, E (min = 3)</td><td>3</td><td>AB–DE = max(10,9) = 10; C–DE = max(4,5) = 5</td></tr><tr><td>3</td><td>C, DE (min = 5)</td><td>5</td><td>AB–CDE = max(6,10) = 10</td></tr><tr><td>4</td><td>AB, CDE</td><td>10</td><td>—</td></tr></table>
+<p><strong>Single linkage</strong> (cluster distance = min):</p><table><tr><th>Step</th><th>Merge</th><th>Height</th><th>Naya distance</th></tr><tr><td>1</td><td>A, B</td><td>2</td><td>AB–C = min(6,5) = 5; AB–D = 9; AB–E = 8</td></tr><tr><td>2</td><td>D, E</td><td>3</td><td>C–DE = min(4,5) = 4; AB–DE = 8</td></tr><tr><td>3</td><td>C, DE</td><td>4</td><td>AB–CDE = min(5,8) = 5</td></tr><tr><td>4</td><td>AB, CDE</td><td>5</td><td>—</td></tr></table>
+<p><strong>Result:</strong> Complete linkage heights 2, 3, 5, 10. Single linkage heights 2, 3, 4, 5. Dono mein pehle 2 merges same hain, par baad ke heights alag; complete zyada compact clusters banata hai.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>k pehle se batana zaroori nahi</li><li>Dendrogram se poori structure dikhti hai</li><li>Koi bhi distance/linkage choose kar sakte hain</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Slow: O(n²) memory aur O(n³) time (basic)</li><li>Ek baar merge hua to wapas nahi hota</li><li>Noise aur outliers se sensitive</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="dbscan">
+<h2><span class="chev">▾</span> 5. DBSCAN (Density-Based Clustering)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise) groups points that are densely packed together. It needs two parameters: <strong>eps (ε)</strong>, the neighbourhood radius, and <strong>MinPts</strong>, the minimum number of points required in the ε-neighbourhood (including the point itself) for a dense region.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Har point ke aas-paas ε radius ka ek gola socho. Agar us gole mein kam se kam MinPts points hain to wo point &quot;bheed wali jagah&quot; ka hai (<strong>core</strong>). Jo core ke gole mein hai par khud core nahi, wo <strong>border</strong>. Jo kisi ke gole mein nahi, wo akela <strong>noise</strong>. Core points jo ek dusre ke gole mein hain, unse cluster bante jaate hain. K batana nahi padta, aur koi bhi shape ban sakti hai.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 380 170"><circle cx="110" cy="85" r="60" fill="none" stroke="var(--blue)" stroke-dasharray="5 4" stroke-width="2"/><circle cx="110" cy="85" r="6" fill="var(--blue)"/><circle cx="85" cy="65" r="6" fill="var(--blue)"/><circle cx="135" cy="70" r="6" fill="var(--blue)"/><circle cx="95" cy="115" r="6" fill="var(--blue)"/><circle cx="130" cy="105" r="6" fill="var(--blue)"/><circle cx="190" cy="85" r="6" fill="var(--gold)"/><circle cx="330" cy="40" r="6" fill="var(--danger)"/><text x="110" y="168" font-size="12" text-anchor="middle" fill="var(--ink-soft)">Core point + eps circle</text><text x="190" y="108" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Border</text><text x="330" y="62" font-size="11" text-anchor="middle" fill="var(--ink-soft)">Noise</text><text x="110" y="14" font-size="11" text-anchor="middle" fill="var(--ink-soft)">eps</text></svg><div class="diagram-cap">Core (neela, eps circle ke andar bheed), Border (peela), Noise (laal)</div></div>
+<table><tr><th>Point type</th><th>Condition</th></tr><tr><td>Core</td><td>ε-neighbourhood mein ≥ MinPts points (khud ko milake)</td></tr><tr><td>Border</td><td>Core nahi hai, par kisi core ke ε-neighbourhood mein hai</td></tr><tr><td>Noise</td><td>Na core, na border</td></tr></table>
+<h3>Algorithm</h3>
+<ol class="step-list"><li>Har point ka ε-neighbourhood nikaalo aur core points pehchano.</li><li>Ek unvisited core point lo, naya cluster shuru karo.</li><li>Uske neighbourhood ke saare points us cluster mein daalo; jo core hon unke neighbours bhi add karte jao (expand).</li><li>Jab koi aur point add na ho, cluster complete. Agle unvisited core par jao.</li><li>Jo kisi cluster mein nahi aaye wo noise.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data (1D):</strong> 1, 2, 3, 5, 8, 9, 10, 25. ε = 2, MinPts = 3 (khud ko milake).</p><table><tr><th>Point</th><th>ε-neighbours (distance ≤ 2)</th><th>Count</th><th>Type</th></tr><tr><td>1</td><td>1, 2, 3</td><td>3</td><td>Core</td></tr><tr><td>2</td><td>1, 2, 3</td><td>3</td><td>Core</td></tr><tr><td>3</td><td>1, 2, 3, 5</td><td>4</td><td>Core</td></tr><tr><td>5</td><td>3, 5</td><td>2</td><td>Border (core 3 ke neighbour mein)</td></tr><tr><td>8</td><td>8, 9, 10</td><td>3</td><td>Core</td></tr><tr><td>9</td><td>8, 9, 10</td><td>3</td><td>Core</td></tr><tr><td>10</td><td>8, 9, 10</td><td>3</td><td>Core</td></tr><tr><td>25</td><td>25</td><td>1</td><td>Noise</td></tr></table>
+<p><strong>Clusters:</strong> Cluster 1 = {1, 2, 3, 5} (5 border). Cluster 2 = {8, 9, 10}. <strong>Noise</strong> = {25}.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Dataset (2D, Euclidean):</strong> P1(1,1), P2(1,2), P3(2,1), P4(2,2), P5(3,2), P6(8,8), P7(8,9), P8(9,8), P9(5,5). ε = 1.5, <strong>MinPts = 4</strong>. Phir MinPts = 3 karke dekho.</p><p><strong>Step 1 — Har point ke neighbours (distance ≤ 1.5):</strong></p><table><tr><th>Point</th><th>Neighbours (khud ke alawa)</th><th>Count (khud ko milake)</th></tr><tr><td>P1(1,1)</td><td>P2 (1), P3 (1), P4 (1.41)</td><td>4</td></tr><tr><td>P2(1,2)</td><td>P1, P4 (1), P3 (1.41)</td><td>4</td></tr><tr><td>P3(2,1)</td><td>P1, P4 (1), P2 (1.41), P5 (1.41)</td><td>5</td></tr><tr><td>P4(2,2)</td><td>P2, P3, P5 (1), P1 (1.41)</td><td>5</td></tr><tr><td>P5(3,2)</td><td>P4 (1), P3 (1.41)</td><td>3</td></tr><tr><td>P6(8,8)</td><td>P7 (1), P8 (1)</td><td>3</td></tr><tr><td>P7(8,9)</td><td>P6 (1), P8 (1.41)</td><td>3</td></tr><tr><td>P8(9,8)</td><td>P6 (1), P7 (1.41)</td><td>3</td></tr><tr><td>P9(5,5)</td><td>koi nahi</td><td>1</td></tr></table>
+<p><strong>Step 2 — MinPts = 4:</strong> Core = P1, P2, P3, P4 (count ≥ 4). P5 core nahi, par P4 ke neighbourhood mein hai → border. P6, P7, P8 ka count 3 &lt; 4, aur kisi core ke paas nahi → <strong>noise</strong>. P9 noise.</p><p><strong>Result (MinPts = 4):</strong> 1 cluster = {P1, P2, P3, P4, P5}; Noise = {P6, P7, P8, P9}.</p><p><strong>Step 3 — MinPts = 3:</strong> P5, P6, P7, P8 ka count 3 hai, ab ye sab core. Cluster 1 = {P1..P5}, Cluster 2 = {P6, P7, P8}. Sirf P9 noise.</p><p><strong>Seekh:</strong> MinPts badhane se chhote dense groups noise ban jaate hain; kam karne se naye clusters bante hain.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>k batana nahi padta</li><li>Arbitrary shape ke clusters dhundh leta hai</li><li>Noise/outliers apne-aap pehchan leta hai</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>ε aur MinPts choose karna mushkil</li><li>Alag-alag density wale clusters par weak</li><li>High dimension mein distance meaningless ho jaata hai</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="gmm">
+<h2><span class="chev">▾</span> 6. Gaussian Mixture Model (GMM)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>A Gaussian Mixture Model assumes the data is generated from a mixture of k Gaussian (normal) distributions, each with its own mean μₖ, variance σₖ² and mixing weight πₖ. It performs <strong>soft clustering</strong>: each point has a probability (responsibility) of belonging to every cluster. Parameters are learned with the <strong>EM (Expectation-Maximization)</strong> algorithm.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>K-Means kehta hai &quot;ye point 100% cluster 1 ka hai&quot; (hard). GMM kehta hai &quot;ye point 98% cluster 1 ka aur 2% cluster 2 ka hai&quot; (soft). Do ghanti ki curves (bell shape) overlap ho sakti hain, aur beech wale point ko dono mein hissa mil jaata hai. EM ek loop hai: pehle andaza lagao kaun kis curve ka hai, phir curves ko us hisaab se theek karo.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 380 150"><path d="M20 130C60 130 80 30 120 30S180 130 220 130" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M140 130C180 130 200 40 240 40S300 130 340 130" fill="none" stroke="var(--gold)" stroke-width="3"/><line x1="20" y1="130" x2="360" y2="130" stroke="var(--ink-soft)"/><text x="120" y="146" font-size="12" text-anchor="middle" fill="var(--ink-soft)">μ₁</text><text x="240" y="146" font-size="12" text-anchor="middle" fill="var(--ink-soft)">μ₂</text><text x="180" y="80" font-size="11" text-anchor="middle" fill="var(--ink-soft)">overlap</text></svg><div class="diagram-cap">Do Gaussian curves: beech mein overlap = soft membership</div></div>
+<div class="formula"><span class="cap">Mixture density</span>p(x) = Σₖ πₖ · N(x | μₖ, σₖ²),   Σ πₖ = 1</div>
+<div class="formula"><span class="cap">Gaussian (1D)</span>N(x | μ, σ²) = (1/√(2πσ²)) · exp( −(x−μ)² / (2σ²) )</div>
+<h3>EM Algorithm</h3>
+<ol class="step-list"><li><strong>Initialize</strong> πₖ, μₖ, σₖ² (random ya K-Means se).</li><li><strong>E-step:</strong> responsibility γᵢₖ = πₖ·N(xᵢ|μₖ,σₖ²) / Σⱼ πⱼ·N(xᵢ|μⱼ,σⱼ²).</li><li><strong>M-step:</strong> Nₖ = Σᵢ γᵢₖ; μₖ = Σ γᵢₖ xᵢ / Nₖ; σₖ² = Σ γᵢₖ (xᵢ−μₖ)² / Nₖ; πₖ = Nₖ / n.</li><li>Log-likelihood stable hone tak E aur M step repeat karo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Do components (1D):</strong> μ₁ = 0, μ₂ = 4, σ² = 1 dono, π₁ = π₂ = 0.5. Find responsibilities for x = 1 aur x = 2.</p><p>Constant 1/√(2π) aur π dono mein same hain, isliye cancel ho jaate hain. Sirf exp(−(x−μ)²/2) compare karo.</p><table><tr><th>x</th><th>exp for C1</th><th>exp for C2</th><th>γ₁</th><th>γ₂</th></tr><tr><td>1</td><td>exp(−0.5) = 0.6065</td><td>exp(−4.5) = 0.0111</td><td>0.6065/0.6176 = 0.982</td><td>0.018</td></tr><tr><td>2</td><td>exp(−2) = 0.1353</td><td>exp(−2) = 0.1353</td><td>0.5</td><td>0.5</td></tr></table>
+<p><strong>Meaning:</strong> x = 1 lagbhag poora C1 ka hai (98%). x = 2 bilkul beech mein hai, isliye 50-50. K-Means yahan hard decision leta, GMM probability deta hai.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Data:</strong> x = {1, 2, 4, 5}. Initial: μ₁ = 2, μ₂ = 4, σ₁² = σ₂² = 1, π₁ = π₂ = 0.5. Ek poora EM iteration karo.</p><p><strong>E-step:</strong></p><table><tr><th>x</th><th>N₁ ∝ exp(−(x−2)²/2)</th><th>N₂ ∝ exp(−(x−4)²/2)</th><th>γ₁</th><th>γ₂</th></tr><tr><td>1</td><td>0.6065</td><td>0.0111</td><td>0.982</td><td>0.018</td></tr><tr><td>2</td><td>1</td><td>0.1353</td><td>0.881</td><td>0.119</td></tr><tr><td>4</td><td>0.1353</td><td>1</td><td>0.119</td><td>0.881</td></tr><tr><td>5</td><td>0.0111</td><td>0.6065</td><td>0.018</td><td>0.982</td></tr></table>
+<p><strong>M-step:</strong></p><p>N₁ = 0.982 + 0.881 + 0.119 + 0.018 = <strong>2.0</strong>; N₂ = <strong>2.0</strong>. So π₁ = π₂ = 2/4 = <strong>0.5</strong>.</p><p>μ₁ = (0.982·1 + 0.881·2 + 0.119·4 + 0.018·5) / 2 = (0.982 + 1.762 + 0.476 + 0.090)/2 = 3.31/2 = <strong>1.655</strong>.</p><p>μ₂ = (0.018·1 + 0.119·2 + 0.881·4 + 0.982·5) / 2 = (0.018 + 0.238 + 3.524 + 4.910)/2 = 8.69/2 = <strong>4.345</strong>.</p><p>σ₁² = Σγ₁(x−1.655)² / 2 = (0.982·0.429 + 0.881·0.119 + 0.119·5.499 + 0.018·11.19)/2 = (0.421 + 0.105 + 0.654 + 0.201)/2 = 1.381/2 ≈ <strong>0.69</strong>. Symmetry se σ₂² ≈ <strong>0.69</strong>.</p><p><strong>Nateeja:</strong> μ₁ 2 → 1.655, μ₂ 4 → 4.345 (centres alag hue), σ² 1 → 0.69 (curves patli). Agla E-step in nayi values se hoga; likelihood badhta jaata hai.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Soft clustering (probabilities)</li><li>Elliptical, alag-alag size ke clusters</li><li>Density estimation bhi karta hai</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Local optimum par atak sakta hai (init par depend)</li><li>k pehle se dena padta hai</li><li>K-Means se slow; outliers se sensitive</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="apriori">
+<h2><span class="chev">▾</span> 7. Association Rule Mining &amp; Apriori Algorithm</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>Association rule mining finds rules of the form <strong>X → Y</strong> (if itemset X occurs in a transaction, itemset Y tends to occur too) from transaction data. <strong>Apriori</strong> finds frequent itemsets level by level using the <strong>Apriori property</strong>: every subset of a frequent itemset must also be frequent.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Supermarket ke bills (transactions) dekho. Agar bahut bills mein milk aur bread saath aate hain to rule banta hai milk → bread. Apriori pehle 1 item wale frequent sets nikaalta hai, phir unhe jodkar 2 item wale, phir 3 item wale. Trick: agar koi chhota set kam aata hai (infrequent), to usse bana bada set bhi kabhi frequent nahi hoga, use pehle hi kaat do (prune).</p></div>
+<div class="formula"><span class="cap">Measures</span>Support(X→Y) = count(X∪Y)/N   |   Confidence = sup(X∪Y)/sup(X)   |   Lift = Confidence / sup(Y)</div>
+<div class="samjho"><span class="label">Measures Samjho</span><p><strong>Support:</strong> kitne % bills mein dono aaye. <strong>Confidence:</strong> X wale bills mein se kitno mein Y bhi tha. <strong>Lift:</strong> &gt;1 matlab positive link, =1 independent, &lt;1 negative link.</p></div>
+<h3>Algorithm</h3>
+<ol class="step-list"><li>Min support aur min confidence set karo.</li><li>C₁ banao (sab items ki count), min support se kam wale hata ke <strong>L₁</strong> lo.</li><li>Lₖ₋₁ ko join karke Cₖ banao; <strong>prune:</strong> jis candidate ka koi subset infrequent hai use hata do.</li><li>Database scan karke Cₖ ki counts nikaalo, min support se kam hata ke Lₖ lo.</li><li>Jab tak Lₖ khali na ho, step 3-4 repeat.</li><li>Har frequent itemset se rules banao, confidence ≥ min confidence wale rakho.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Transactions:</strong> T1 {Milk, Bread}, T2 {Milk, Eggs}, T3 {Bread, Eggs, Milk}, T4 {Bread}. Min support count = 2 (50%). Rule Milk → Bread ki confidence aur lift nikaalo.</p><table><tr><th>Itemset</th><th>Count</th><th>Frequent?</th></tr><tr><td>Milk</td><td>3</td><td>Haan</td></tr><tr><td>Bread</td><td>3</td><td>Haan</td></tr><tr><td>Eggs</td><td>2</td><td>Haan</td></tr><tr><td>Milk,Bread</td><td>2 (T1,T3)</td><td>Haan</td></tr><tr><td>Milk,Eggs</td><td>2 (T2,T3)</td><td>Haan</td></tr><tr><td>Bread,Eggs</td><td>1 (T3)</td><td>Nahi, prune</td></tr></table>
+<p>Milk, Bread, Eggs: koi 3-itemset nahi ban sakta kyunki {Bread,Eggs} infrequent hai (Apriori property).</p><p><strong>Rule Milk → Bread:</strong> Support = 2/4 = 50%. Confidence = 2/3 = 66.7%. Lift = 0.667 / (3/4) = 0.667/0.75 = <strong>0.89</strong>. Lift &lt; 1 hai, matlab milk aur bread ek dusre ko khaas promote nahi karte.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Transactions:</strong> T1 {A, C, D}, T2 {B, C, E}, T3 {A, B, C, E}, T4 {B, E}. Min support count = 2, min confidence = 70%.</p><p><strong>Step 1 — C₁ → L₁:</strong> A:2, B:3, C:3, D:1, E:3. D (1 &lt; 2) hat gaya. L₁ = {A, B, C, E}.</p><p><strong>Step 2 — C₂ → L₂:</strong></p><table><tr><th>Itemset</th><th>Count</th><th>Frequent?</th></tr><tr><td>AB</td><td>1 (T3)</td><td>Nahi</td></tr><tr><td>AC</td><td>2 (T1,T3)</td><td>Haan</td></tr><tr><td>AE</td><td>1 (T3)</td><td>Nahi</td></tr><tr><td>BC</td><td>2 (T2,T3)</td><td>Haan</td></tr><tr><td>BE</td><td>3 (T2,T3,T4)</td><td>Haan</td></tr><tr><td>CE</td><td>2 (T2,T3)</td><td>Haan</td></tr></table>
+<p>L₂ = {AC, BC, BE, CE}.</p><p><strong>Step 3 — C₃ (join + prune):</strong> AC+BC → ABC: subset AB infrequent → <strong>prune</strong>. AC+CE → ACE: subset AE infrequent → <strong>prune</strong>. BC+BE → BCE: subsets BC, BE, CE sab frequent ✓. C₃ = {BCE}. Count: T2, T3 = 2 → <strong>L₃ = {BCE}</strong>.</p><p><strong>Step 4 — Rules from {B, C, E}</strong> (sup = 2):</p><table><tr><th>Rule</th><th>Confidence</th><th>≥ 70%?</th></tr><tr><td>B → CE</td><td>2/3 = 66.7%</td><td>Nahi</td></tr><tr><td>C → BE</td><td>2/3 = 66.7%</td><td>Nahi</td></tr><tr><td>E → BC</td><td>2/3 = 66.7%</td><td>Nahi</td></tr><tr><td>BC → E</td><td>2/2 = 100%</td><td><strong>Haan</strong></td></tr><tr><td>BE → C</td><td>2/3 = 66.7%</td><td>Nahi</td></tr><tr><td>CE → B</td><td>2/2 = 100%</td><td><strong>Haan</strong></td></tr></table>
+<p><strong>Strong rules:</strong> BC → E aur CE → B. Lift(BC → E) = 1.0 / (3/4) = <strong>1.33</strong> &gt; 1 (positive correlation).</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Simple aur samajhne mein aasan</li><li>Apriori property se search space kaat deta hai</li><li>Rules interpretable hote hain</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Bar-bar database scan (har level par)</li><li>Bahut saare candidates ban sakte hain</li><li>Bade data par slow</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="fpgrowth">
+<h2><span class="chev">▾</span> 8. FP-Growth (Frequent Pattern Growth)</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>FP-Growth finds frequent itemsets <strong>without candidate generation</strong>. It compresses the database into an <strong>FP-tree</strong> (frequency-ordered prefix tree) in two scans, then mines the tree by building <strong>conditional pattern bases</strong> for each item.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Apriori har level par candidates banata hai aur database baar-baar padhta hai. FP-Growth database ko ek chhote tree mein dabaa deta hai (jo items zyada aate hain wo upar, aur common hissa share hota hai). Phir tree se hi patterns nikaal leta hai. Jaise bahut saari kahani ko ek short summary notes mein badal diya.</p></div>
+<h3>Algorithm</h3>
+<ol class="step-list"><li>Pehla scan: har item ki count nikaalo, min support se kam hata do, baaki ko count ke ghatte hue order mein sort karo.</li><li>Dusra scan: har transaction ko is order mein arrange karke FP-tree mein insert karo. Common prefix par count +1.</li><li>Har item ke liye (sabse kam count se shuru) <strong>conditional pattern base</strong> (us item tak ke prefix paths) nikaalo.</li><li>Conditional base se <strong>conditional FP-tree</strong> banao (min support se kam items hata ke).</li><li>Item ko conditional tree ke items ke saath jodkar frequent patterns lo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Transactions:</strong> T1 {A,B}, T2 {B,C,D}, T3 {A,B,C}, T4 {B,C}. Min support count = 2. FP-tree banao.</p><p><strong>Step 1:</strong> counts: B:4, C:3, A:2, D:1 (D hata). Order: B, C, A.</p><table><tr><th>Transaction</th><th>Ordered (frequent only)</th></tr><tr><td>T1</td><td>B, A</td></tr><tr><td>T2</td><td>B, C</td></tr><tr><td>T3</td><td>B, C, A</td></tr><tr><td>T4</td><td>B, C</td></tr></table>
+<p><strong>Step 2 — Insert:</strong> T1: root → B:1 → A:1. T2: B:2 → C:1. T3: B:3 → C:2 → A:1. T4: B:4 → C:3.</p><p><strong>FP-tree:</strong></p><pre class="mono">root
+ └─ B:4
+     ├─ A:1
+     └─ C:3
+         └─ A:1</pre><p>Common prefix B ek hi baar store hua (count 4). Isse tree chhota rehta hai.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Transactions:</strong> T1 {A,C,D}, T2 {B,C,E}, T3 {A,B,C,E}, T4 {B,E}. Min support count = 2. FP-Growth se saare frequent itemsets nikaalo.</p><p><strong>Step 1 — Counts:</strong> B:3, C:3, E:3, A:2, D:1 (hata). Order: B, C, E, A.</p><table><tr><th>Transaction</th><th>Ordered</th></tr><tr><td>T1</td><td>C, A</td></tr><tr><td>T2</td><td>B, C, E</td></tr><tr><td>T3</td><td>B, C, E, A</td></tr><tr><td>T4</td><td>B, E</td></tr></table>
+<p><strong>Step 2 — FP-tree:</strong></p><pre class="mono">root
+ ├─ C:1 ─ A:1
+ └─ B:3
+     ├─ C:2 ─ E:2 ─ A:1
+     └─ E:1</pre><p><strong>Step 3 — Mining (sabse kam count A se shuru):</strong></p><table><tr><th>Item</th><th>Conditional pattern base</th><th>Conditional counts (≥2 rakho)</th><th>Frequent patterns</th></tr><tr><td>A</td><td>{C}:1, {B,C,E}:1</td><td>C:2 (B:1, E:1 hat gaye)</td><td><strong>AC:2</strong></td></tr><tr><td>E</td><td>{B,C}:2, {B}:1</td><td>B:3, C:2</td><td><strong>EB:3, EC:2, EBC:2</strong></td></tr><tr><td>C</td><td>{B}:2, {}:1</td><td>B:2</td><td><strong>CB:2</strong></td></tr><tr><td>B</td><td>— (root ke paas)</td><td>—</td><td>—</td></tr></table>
+<p><strong>Final frequent itemsets:</strong> A:2, B:3, C:3, E:3, AC:2, BE:3, CE:2, BC:2, BCE:2. Ye Apriori ke result se bilkul match karta hai, par bina candidate generation ke.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Candidate generation nahi</li><li>Sirf 2 database scans</li><li>Apriori se usually bahut tez</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>FP-tree memory mein bada ho sakta hai</li><li>Implement karna thoda mushkil</li><li>Sparse/diverse data mein tree compress nahi hota</li></ul>
+</div></div>
+<table><tr><th>Feature</th><th>Apriori</th><th>FP-Growth</th></tr><tr><td>Candidates</td><td>Banata hai (level-wise)</td><td>Nahi banata</td></tr><tr><td>DB scans</td><td>Har level par ek</td><td>Sirf 2</td></tr><tr><td>Structure</td><td>Candidate sets</td><td>FP-tree</td></tr><tr><td>Speed</td><td>Slow</td><td>Fast</td></tr></table>
+</div>
+</section>
+
+<section class="topic" id="elbow">
+<h2><span class="chev">▾</span> 9. Elbow Method</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>The Elbow Method chooses the number of clusters k by plotting <strong>WCSS (within-cluster sum of squares)</strong> against k. WCSS always decreases as k increases; the <strong>elbow</strong>, the point after which the decrease becomes slow, is taken as the best k.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Jitne zyada clusters, utna kam WCSS (har point apne centre ke paas). Par k = n karne par WCSS 0 ho jaata hai, jo bekaar hai. To dekho ki kahan se graph ka girna achanak dheema ho jaata hai, jaise haath ki kohni (elbow). Wahi k sahi hai: aur clusters badhane ka fayda bahut kam.</p></div>
+<div class="diagram-wrap"><svg class="diagram" viewBox="0 0 380 170"><line x1="40" y1="140" x2="360" y2="140" stroke="var(--ink-soft)"/><line x1="40" y1="20" x2="40" y2="140" stroke="var(--ink-soft)"/><polyline points="60,30 120,85 180,115 240,125 300,130 350,132" fill="none" stroke="var(--blue)" stroke-width="3"/><circle cx="60" cy="30" r="6" fill="var(--blue)"/><circle cx="120" cy="85" r="6" fill="var(--blue)"/><circle cx="180" cy="115" r="6" fill="var(--blue)"/><circle cx="240" cy="125" r="6" fill="var(--blue)"/><circle cx="300" cy="130" r="6" fill="var(--blue)"/><circle cx="350" cy="132" r="6" fill="var(--blue)"/><circle cx="180" cy="115" r="13" fill="none" stroke="var(--danger)" stroke-width="3"/><text x="200" y="100" font-size="12" text-anchor="start" fill="var(--ink-soft)">elbow (k = 3)</text><text x="200" y="162" font-size="12" text-anchor="middle" fill="var(--ink-soft)">k (clusters ki sankhya)</text><text x="14" y="80" font-size="11" text-anchor="middle" fill="var(--ink-soft)">WCSS</text></svg><div class="diagram-cap">WCSS vs k. Kohni k = 3 par</div></div>
+<div class="formula"><span class="cap">WCSS</span>WCSS(k) = Σₖ Σ_{x∈Cₖ} ‖x − μₖ‖²</div>
+<h3>Steps</h3>
+<ol class="step-list"><li>k = 1, 2, 3, … K ke liye K-Means chalao.</li><li>Har k ka WCSS note karo.</li><li>k vs WCSS ka graph banao.</li><li>Jahan curve mod leta hai (drop chhota ho jaaye), wo k choose karo.</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>WCSS values:</strong> k=1: 100, k=2: 60, k=3: 30, k=4: 25, k=5: 22, k=6: 20. Best k kya hai?</p><table><tr><th>k</th><th>WCSS</th><th>Drop (pichle k se)</th></tr><tr><td>1</td><td>100</td><td>—</td></tr><tr><td>2</td><td>60</td><td>40</td></tr><tr><td>3</td><td>30</td><td>30</td></tr><tr><td>4</td><td>25</td><td>5</td></tr><tr><td>5</td><td>22</td><td>3</td></tr><tr><td>6</td><td>20</td><td>2</td></tr></table>
+<p>k = 3 tak drop bada (40, 30), uske baad achanak chhota (5, 3, 2). Kohni <strong>k = 3</strong> par hai. Isliye best k = 3.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Data (1D):</strong> 1, 2, 3, 10, 11, 12. k = 1, 2, 3 ke liye best clustering ka WCSS nikaalo aur elbow batao.</p><p><strong>k = 1:</strong> mean = 39/6 = 6.5. WCSS = (5.5)² + (4.5)² + (3.5)² + (3.5)² + (4.5)² + (5.5)² = 30.25 + 20.25 + 12.25 + 12.25 + 20.25 + 30.25 = <strong>125.5</strong>.</p><p><strong>k = 2:</strong> {1,2,3}: mean 2 → 1 + 0 + 1 = 2. {10,11,12}: mean 11 → 1 + 0 + 1 = 2. WCSS = <strong>4</strong>.</p><p><strong>k = 3:</strong> best split e.g. {1,2,3}, {10,11}, {12}: 2 + 0.5 + 0 = <strong>2.5</strong> (ya {1,2},{3},{10,11,12} = 0.5 + 0 + 2 = 2.5).</p><table><tr><th>k</th><th>WCSS</th><th>Drop</th></tr><tr><td>1</td><td>125.5</td><td>—</td></tr><tr><td>2</td><td>4</td><td>121.5</td></tr><tr><td>3</td><td>2.5</td><td>1.5</td></tr></table>
+<p><strong>Elbow k = 2:</strong> 1 → 2 par bahut bada drop (121.5), 2 → 3 par almost kuch nahi (1.5). Data mein 2 natural groups hain (1-3 aur 10-12), jo elbow ne sahi pakda.</p></div>
+<div class="adv-lim"><div class="box adv"><h4>Advantages</h4><ul><li>Simple aur visual</li><li>K-Means ke saath seedha use hota hai</li></ul>
+</div><div class="box lim"><h4>Limitations</h4><ul><li>Kohni kai baar saaf nahi dikhti (subjective)</li><li>Sirf WCSS dekhta hai, cluster separation nahi</li><li>Spherical clusters maanta hai</li></ul>
+</div></div>
+</div>
+</section>
+
+<section class="topic" id="silhouette">
+<h2><span class="chev">▾</span> 10. Silhouette Score</h2>
+<div class="topic-body">
+<div class="card definition"><span class="label">Definition</span><p>The Silhouette score measures how well each point fits its own cluster compared with the nearest other cluster. For a point i: <strong>a(i)</strong> = average distance to other points in its own cluster, <strong>b(i)</strong> = average distance to points of the nearest other cluster. The score ranges from −1 to +1.</p></div>
+<div class="samjho"><span class="label">Samjho</span><p>Har point khud se poochta hai: &quot;main apne cluster ke saathiyon ke kitna paas hoon (a), aur sabse nazdeeki doosre cluster se kitna door hoon (b)?&quot; Agar b bada aur a chhota hai to point apni jagah sahi hai (score 1 ke paas). Agar a bada aur b chhota to point galat cluster mein hai (negative).</p></div>
+<div class="formula"><span class="cap">Silhouette</span>s(i) = (b(i) − a(i)) / max( a(i), b(i) )   |   Average s = (1/n) Σ s(i)</div>
+<table><tr><th>Score</th><th>Meaning</th></tr><tr><td>≈ +1</td><td>Point apne cluster mein bilkul fit, doosre se door</td></tr><tr><td>≈ 0</td><td>Do clusters ki border par</td></tr><tr><td>&lt; 0</td><td>Shayad galat cluster mein</td></tr></table>
+<h3>Steps</h3>
+<ol class="step-list"><li>Point i ke apne cluster ke baaki points se average distance = a(i).</li><li>Har doosre cluster tak average distance nikaalo; sabse chhota = b(i).</li><li>s(i) = (b − a)/max(a, b).</li><li>Saare points ka average = clustering ka silhouette score; k ko compare karne ke liye use karo (zyada achha).</li></ol>
+<div class="example"><span class="label">Medium Example</span>
+<p><strong>Data (1D):</strong> clusters C1 = {1, 2} aur C2 = {8, 9, 10}. Point 2 ka silhouette nikaalo.</p><p><strong>a(2):</strong> apne cluster mein sirf 1: |2−1| = <strong>1</strong>.</p><p><strong>b(2):</strong> C2 tak average distance = (6 + 7 + 8)/3 = <strong>7</strong>.</p><p><strong>s(2)</strong> = (7 − 1)/max(1, 7) = 6/7 = <strong>0.857</strong>. Score 1 ke paas, matlab point 2 apne cluster mein sahi baitha hai.</p></div>
+<div class="hardnum"><span class="label">Hard Numerical</span>
+<p><strong>Data (1D):</strong> 1, 2, 3, 10, 11. Clustering X: C1 = {1, 2, 3}, C2 = {10, 11}. Poora silhouette nikaalo. Phir galat clustering Y: C1 = {1, 2}, C2 = {3, 10, 11} mein point 3 ka score.</p><p><strong>Clustering X:</strong></p><table><tr><th>Point</th><th>a (own cluster avg)</th><th>b (other cluster avg)</th><th>s = (b−a)/max</th></tr><tr><td>1</td><td>(1+2)/2 = 1.5</td><td>(9+10)/2 = 9.5</td><td>8/9.5 = 0.842</td></tr><tr><td>2</td><td>(1+1)/2 = 1</td><td>(8+9)/2 = 8.5</td><td>7.5/8.5 = 0.882</td></tr><tr><td>3</td><td>(2+1)/2 = 1.5</td><td>(7+8)/2 = 7.5</td><td>6/7.5 = 0.800</td></tr><tr><td>10</td><td>1 (to 11)</td><td>(9+8+7)/3 = 8</td><td>7/8 = 0.875</td></tr><tr><td>11</td><td>1 (to 10)</td><td>(10+9+8)/3 = 9</td><td>8/9 = 0.889</td></tr></table>
+<p><strong>Average silhouette (X)</strong> = (0.842 + 0.882 + 0.800 + 0.875 + 0.889)/5 = 4.288/5 ≈ <strong>0.86</strong> → bahut achhi clustering.</p><p><strong>Clustering Y, point 3:</strong> a = average distance to {10, 11} = (7 + 8)/2 = <strong>7.5</strong>. b = average distance to C1 {1, 2} = (2 + 1)/2 = <strong>1.5</strong>. s = (1.5 − 7.5)/max(7.5, 1.5) = −6/7.5 = <strong>−0.8</strong>.</p><p><strong>Seekh:</strong> Negative score matlab point 3 ko galat cluster mein daala gaya hai; wo C1 ke zyada paas tha. Silhouette ye galti pakad leta hai.</p></div>
+<table><tr><th>Elbow vs Silhouette</th><th>Elbow</th><th>Silhouette</th></tr><tr><td>Kya naapta hai</td><td>Compactness (WCSS)</td><td>Compactness + separation</td></tr><tr><td>Output</td><td>Graph (kohni dekhni padti hai)</td><td>Ek number −1 se +1</td></tr><tr><td>Best k</td><td>Kohni wala k</td><td>Sabse zyada average score</td></tr></table>
+</div>
+</section>
+
+<section class="topic" id="comparisons">
+<h2><span class="chev">▾</span> Important Comparison Tables</h2>
+<div class="topic-body">
+<h3>K-Means vs K-Medoids</h3>
+<table><tr><th>Point</th><th>K-Means</th><th>K-Medoids</th></tr><tr><td>Centre</td><td>Mean (point hona zaroori nahi)</td><td>Medoid (asli data point)</td></tr><tr><td>Outliers</td><td>Sensitive</td><td>Robust</td></tr><tr><td>Speed</td><td>Fast</td><td>Slow</td></tr><tr><td>Distance</td><td>Euclidean (squared)</td><td>Koi bhi</td></tr></table>
+<h3>Single vs Complete Linkage</h3>
+<table><tr><th>Point</th><th>Single</th><th>Complete</th></tr><tr><td>Distance</td><td>Min (closest pair)</td><td>Max (farthest pair)</td></tr><tr><td>Shape</td><td>Chains, lambe clusters</td><td>Compact clusters</td></tr><tr><td>Outliers</td><td>Chaining ka risk</td><td>Outliers se sensitive</td></tr></table>
+<h3>K-Means vs DBSCAN vs GMM</h3>
+<table><tr><th>Point</th><th>K-Means</th><th>DBSCAN</th><th>GMM</th></tr><tr><td>k chahiye?</td><td>Haan</td><td>Nahi</td><td>Haan</td></tr><tr><td>Assignment</td><td>Hard</td><td>Hard + noise</td><td>Soft (probability)</td></tr><tr><td>Shape</td><td>Spherical</td><td>Arbitrary</td><td>Elliptical</td></tr><tr><td>Noise handle</td><td>Nahi</td><td>Haan</td><td>Kam</td></tr></table>
+<h3>Apriori vs FP-Growth</h3>
+<table><tr><th>Point</th><th>Apriori</th><th>FP-Growth</th></tr><tr><td>Candidates</td><td>Haan</td><td>Nahi</td></tr><tr><td>Scans</td><td>Kai</td><td>2</td></tr><tr><td>Memory</td><td>Kam (par candidates zyada)</td><td>FP-tree</td></tr></table>
+</div>
+</section>
+
+<section class="topic" id="mistakes">
+<h2><span class="chev">▾</span> Common Mistakes</h2>
+<div class="topic-body">
+<div class="tip"><span class="label">Dhyan Rakho</span>K-Means mein tie ka rule likhna bhool jana · centroid update karne ke baad assignment dobara na karna · K-Medoids mein medoid ko average maan lena · Single aur Complete linkage mix kar dena · DBSCAN mein MinPts count mein khud ko na ginna · Border point ko core samajhna · GMM ko hard clustering kehna · EM mein E aur M step ulat dena · Apriori mein prune step chhod dena · Confidence aur Support ko confuse karna · Lift = 1 ko positive samajhna · FP-tree mein items ko count ke order mein na rakhna · Elbow par WCSS ko sirf chhota karne wala k chun lena · Silhouette ka b (nearest <em>other</em> cluster) galat nikaalna.</div></div>
+</section>
+
+<section class="topic" id="examq">
+<h2><span class="chev">▾</span> Important Exam Questions</h2>
+<div class="topic-body">
+<h3>2-Mark Questions</h3>
+<ul><li>Unsupervised learning aur clustering define karo.</li><li>K-Means ka objective function (WCSS) likho.</li><li>Medoid kya hota hai?</li><li>Core, Border aur Noise point kya hain?</li><li>Soft clustering kya hai?</li><li>Support, Confidence aur Lift define karo.</li><li>Apriori property likho.</li><li>Silhouette score ki range aur matlab.</li></ul>
+<h3>5-Mark Questions</h3>
+<ul><li>K-Means algorithm steps ke saath samjhao. Limitations likho.</li><li>K-Means aur K-Medoids ka comparison.</li><li>Agglomerative clustering aur dendrogram samjhao; linkage types.</li><li>DBSCAN ke parameters aur algorithm.</li><li>GMM aur EM algorithm ka E-step aur M-step.</li><li>Elbow method se k kaise choose karte hain.</li><li>Apriori vs FP-Growth.</li></ul>
+<h3>10-Mark Questions</h3>
+<ul><li>Apriori algorithm ek example ke saath (L1, L2, L3, rules).</li><li>FP-tree banao aur FP-Growth se frequent patterns nikaalo.</li><li>K-Means ka numerical (2-3 iterations) aur WCSS.</li><li>Hierarchical clustering numerical (distance matrix, single/complete).</li><li>DBSCAN numerical: core, border, noise batao.</li><li>Silhouette score ka poora numerical.</li></ul>
+<h3>Numerical Questions (practice)</h3>
+<ul><li>K-Means: points 2,4,10,12,3,11; k=2; c=2,4.</li><li>K-Medoids PAM: 6 points, Manhattan, swap cost.</li><li>Complete/Single linkage: 5x5 distance matrix.</li><li>DBSCAN: ε=1.5, MinPts=4 aur 3.</li><li>GMM: ek E-step aur M-step.</li><li>Apriori: 4 transactions, min support 2, min confidence 70%.</li><li>Silhouette: a, b nikaal kar s.</li></ul>
+</div>
+</section>
+
+<section class="topic" id="revision">
+<h2><span class="chev">▾</span> One-Day Revision Sheet</h2>
+<div class="topic-body">
+<h3>Algorithm Names &amp; Core Idea</h3>
+<table><tr><th>Algorithm</th><th>Core idea</th></tr><tr><td>K-Means</td><td>Nearest centroid, mean update, repeat</td></tr><tr><td>K-Medoids</td><td>Centre = asli point, swap se cost kam</td></tr><tr><td>Hierarchical</td><td>Closest clusters merge, dendrogram, cut</td></tr><tr><td>DBSCAN</td><td>ε + MinPts: core, border, noise</td></tr><tr><td>GMM</td><td>Gaussians ka mixture, EM, soft clustering</td></tr><tr><td>Apriori</td><td>Level-wise L1, L2, …, prune by subset</td></tr><tr><td>FP-Growth</td><td>FP-tree + conditional pattern base</td></tr><tr><td>Elbow</td><td>WCSS vs k, kohni</td></tr><tr><td>Silhouette</td><td>(b−a)/max(a,b), −1 se +1</td></tr></table>
+<h3>All Key Formulas</h3>
+<div class="formula"><span class="cap">Formulas</span>d = √Σ(xᵢ−cᵢ)²  ·  WCSS = Σₖ Σ ‖x−μₖ‖²<br>Support = count(X∪Y)/N  ·  Confidence = sup(X∪Y)/sup(X)  ·  Lift = Conf/sup(Y)<br>γᵢₖ = πₖN(xᵢ|μₖ,σₖ²) / ΣⱼπⱼN(xᵢ|μⱼ,σⱼ²)  ·  μₖ = Σγxᵢ/Nₖ  ·  s = (b−a)/max(a,b)</div>
+<h3>Quick Steps</h3>
+<table><tr><th>Topic</th><th>Steps</th></tr><tr><td>K-Means</td><td>Init → assign → update mean → repeat</td></tr><tr><td>PAM</td><td>Medoids → cost → swap → keep if cost kam</td></tr><tr><td>Agglomerative</td><td>Distance matrix → merge min → update → repeat</td></tr><tr><td>DBSCAN</td><td>Neighbours count → core → expand cluster → rest noise</td></tr><tr><td>EM</td><td>E: responsibilities → M: μ, σ², π → repeat</td></tr><tr><td>Apriori</td><td>L1 → join → prune → L2 → … → rules</td></tr><tr><td>FP-Growth</td><td>Sort items → build tree → conditional base → patterns</td></tr></table>
+</div>
+</section>
+
+    <footer class="notesfoot">
+      Study notes generated for exam preparation · Print via Ctrl/Cmd + P for a PDF booklet version.
+    </footer>
+  </main>
+</div>
+
+<button id="backTop" aria-label="Back to top">↑</button>
+
+<script>
+// Progress bar
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = scrolled + '%';
+  document.getElementById('backTop').style.display = h.scrollTop > 400 ? 'flex' : 'none';
+});
+
+// Dark mode
+const darkToggle = document.getElementById('darkToggle');
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('ul-theme', t); }
+darkToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(cur);
+});
+applyTheme(localStorage.getItem('ul-theme') || 'light');
+
+// Back to top
+document.getElementById('backTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+// Mobile sidebar
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+document.getElementById('hamburger').addEventListener('click', () => {
+  sidebar.classList.add('open'); overlay.classList.add('show');
+});
+overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+document.querySelectorAll('#navlist a').forEach(a => a.addEventListener('click', () => {
+  sidebar.classList.remove('open'); overlay.classList.remove('show');
+}));
+
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('section.topic');
+const navLinks = document.querySelectorAll('#navlist a');
+function setActive(){
+  let idx = null;
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if(rect.top <= 120) idx = sec.id;
+  });
+  navLinks.forEach(l => l.classList.remove('active'));
+  if(idx){
+    const link = document.querySelector('#navlist a[href="#'+idx+'"]');
+    if(link) link.classList.add('active');
+  }
+}
+window.addEventListener('scroll', setActive);
+setActive();
+
+// Collapsible sections
+document.querySelectorAll('section.topic > h2').forEach(h => {
+  h.addEventListener('click', () => {
+    h.parentElement.classList.toggle('collapsed');
+  });
+});
+
+// Search
+const searchBox = document.getElementById('search');
+let lastMarks = [];
+searchBox.addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  lastMarks.forEach(m => { m.outerHTML = m.innerHTML; });
+  lastMarks = [];
+  sections.forEach(s => s.classList.remove('collapsed'));
+  if(q.length < 2) return;
+  sections.forEach(sec => {
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let n;
+    while(n = walker.nextNode()){ if(n.textContent.toLowerCase().includes(q)) textNodes.push(n); }
+    textNodes.forEach(node => {
+      const span = document.createElement('span');
+      const regex = new RegExp('('+q.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+')','ig');
+      span.innerHTML = node.textContent.replace(regex, '<mark class="hit">$1</mark>');
+      node.parentNode.replaceChild(span, node);
+      lastMarks.push(...span.querySelectorAll('mark'));
+    });
+  });
+  const first = document.querySelector('mark.hit');
+  if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+</body>
+</html>

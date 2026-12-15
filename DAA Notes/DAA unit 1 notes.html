@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAA Study Notes — Algorithm Basics &amp; Divide and Conquer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#EEF0F2;
+  --panel:#FFFFFF;
+  --ink:#101828;
+  --ink-soft:#454E5C;
+  --line:#D7DBE0;
+  --navy:#1D2A44;
+  --navy-tint:#E7EAF1;
+  --teal:#0F6B66;
+  --teal-tint:#E3F1EF;
+  --marigold:#C9861A;
+  --marigold-tint:#FBEFD8;
+  --brick:#A3402A;
+  --brick-tint:#F7E7E2;
+  --code-bg:#101828;
+  --code-ink:#E7E5DD;
+  --shadow: 0 1px 2px rgba(16,24,40,0.06);
+  --radius:3px;
+}
+[data-theme="dark"]{
+  --bg:#0E1420;
+  --panel:#151D2C;
+  --ink:#E7E5DD;
+  --ink-soft:#AEB6C4;
+  --line:#2A3345;
+  --navy:#9FB1D8;
+  --navy-tint:#1C2740;
+  --teal:#4FC3B8;
+  --teal-tint:#123330;
+  --marigold:#E7B155;
+  --marigold-tint:#332711;
+  --brick:#E28568;
+  --brick-tint:#3A1F17;
+  --code-bg:#080C14;
+  --code-ink:#E7E5DD;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:15.5px;
+  line-height:1.55;
+  transition:background .2s ease,color .2s ease;
+}
+h1,h2,h3,h4{
+  font-family:'Fraunces',serif;
+  color:var(--ink);
+  line-height:1.15;
+  margin:0 0 .4em 0;
+  font-weight:600;
+}
+p{margin:.4em 0;}
+a{color:var(--teal);}
+::selection{background:var(--marigold-tint);}
+
+/* ---------- Layout shell ---------- */
+.shell{display:flex;min-height:100vh;max-width:1400px;margin:0 auto;}
+.sidebar{
+  width:270px;flex:0 0 270px;
+  position:sticky;top:0;align-self:flex-start;height:100vh;
+  border-right:1px solid var(--line);
+  background:var(--panel);
+  display:flex;flex-direction:column;
+  padding:18px 14px;
+  overflow-y:auto;
+}
+.brand{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+.brand small{display:block;font-family:'IBM Plex Sans';font-weight:400;font-size:.72rem;color:var(--ink-soft);margin-top:2px;}
+
+.tool-row{display:flex;gap:6px;margin-bottom:10px;}
+.search-box{
+  flex:1;position:relative;
+}
+.search-box input{
+  width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans';font-size:.82rem;
+}
+.icon-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:var(--radius);padding:7px 9px;cursor:pointer;font-size:.85rem;
+}
+.icon-btn:hover{border-color:var(--teal);}
+#search-results{
+  position:absolute;top:36px;left:0;right:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);max-height:260px;overflow-y:auto;
+  z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.15);display:none;
+}
+#search-results div{padding:7px 10px;font-size:.78rem;border-bottom:1px solid var(--line);cursor:pointer;}
+#search-results div:hover{background:var(--navy-tint);}
+#search-results mark{background:var(--marigold-tint);color:var(--ink);}
+
+.progress-wrap{margin:6px 2px 14px;}
+.progress-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-soft);margin-bottom:4px;}
+.progress-track{height:6px;background:var(--line);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--teal);width:0%;transition:width .3s ease;}
+
+nav.toc{flex:1;overflow-y:auto;}
+nav.toc a{
+  display:flex;align-items:center;gap:8px;
+  text-decoration:none;color:var(--ink-soft);font-size:.83rem;font-weight:500;
+  padding:6px 8px;border-radius:var(--radius);margin-bottom:1px;
+}
+nav.toc a .num{
+  font-family:'IBM Plex Mono';font-size:.68rem;color:var(--ink-soft);
+  width:16px;flex:0 0 16px;
+}
+nav.toc a.done{color:var(--teal);}
+nav.toc a.done .num{color:var(--teal);}
+nav.toc a:hover{background:var(--navy-tint);color:var(--ink);}
+nav.toc a.active{background:var(--navy);color:#fff;}
+nav.toc a.active .num{color:var(--marigold);}
+nav.toc input[type=checkbox]{margin-left:auto;accent-color:var(--teal);}
+
+main{flex:1;min-width:0;padding:26px 40px 80px;max-width:920px;}
+.page-hero{
+  border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:26px;
+}
+.page-hero h1{font-size:2rem;}
+.page-hero p{color:var(--ink-soft);font-size:.95rem;max-width:60ch;}
+
+section.topic{margin-bottom:46px;padding-top:8px;scroll-margin-top:14px;}
+section.topic > h2{
+  font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;
+  display:flex;align-items:baseline;gap:10px;
+}
+section.topic > h2 .chno{font-family:'IBM Plex Mono';font-size:1rem;color:var(--marigold);}
+h3{font-size:1.12rem;margin-top:20px;color:var(--navy);}
+[data-theme="dark"] h3{color:var(--navy);}
+h4{font-size:.95rem;margin-top:14px;}
+
+/* content blocks */
+.block{border-left:3px solid var(--line);background:var(--panel);padding:10px 14px;margin:10px 0;border-radius:0 var(--radius) var(--radius) 0;box-shadow:var(--shadow);}
+.def{border-left-color:var(--navy);}
+.def .tag{color:var(--navy);}
+.samjho{border-left-color:var(--teal);background:var(--teal-tint);}
+.samjho .tag{color:var(--teal);}
+.tag{font-family:'IBM Plex Mono';font-weight:600;font-size:.72rem;letter-spacing:.02em;display:block;margin-bottom:4px;}
+.block p{margin:2px 0;}
+.block ul{margin:4px 0;padding-left:18px;}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.86rem;background:var(--panel);}
+table caption{text-align:left;font-size:.78rem;color:var(--ink-soft);margin-bottom:4px;font-style:italic;}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;}
+th{background:var(--navy);color:#fff;font-family:'IBM Plex Sans';font-weight:600;font-size:.8rem;}
+tr:nth-child(even) td{background:var(--bg);}
+
+pre{
+  background:var(--code-bg);color:var(--code-ink);padding:12px 14px;border-radius:var(--radius);
+  overflow-x:auto;font-family:'IBM Plex Mono';font-size:.8rem;line-height:1.5;margin:10px 0;
+}
+code{font-family:'IBM Plex Mono';background:var(--navy-tint);padding:1px 5px;border-radius:3px;font-size:.86em;}
+pre code{background:none;padding:0;}
+
+.analogy{border-left-color:var(--marigold);background:var(--marigold-tint);}
+.analogy .tag{color:var(--marigold);}
+
+details.hardp{
+  border:1px solid var(--marigold);border-radius:var(--radius);margin:14px 0;background:var(--panel);
+  box-shadow:var(--shadow);
+}
+details.hardp[open]{}
+details.hardp summary{
+  cursor:pointer;list-style:none;padding:10px 14px;font-family:'Fraunces';font-weight:600;
+  background:var(--marigold-tint);border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;
+}
+details.hardp summary::-webkit-details-marker{display:none;}
+details.hardp summary:after{content:"+";font-family:'IBM Plex Mono';font-weight:400;}
+details.hardp[open] summary:after{content:"–";}
+.hardp-body{padding:12px 16px;}
+.hardp-body ol{padding-left:20px;}
+.hardp-body ol li{margin-bottom:6px;}
+
+details.try{border:1px dashed var(--teal);border-radius:var(--radius);margin:10px 0;background:var(--teal-tint);}
+details.try summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--teal);font-size:.85rem;}
+.try-body{padding:0 12px 12px;font-size:.88rem;}
+
+.mistake-list{border-left-color:var(--brick);background:var(--brick-tint);}
+.mistake-list .tag{color:var(--brick);}
+
+.badge{display:inline-block;font-family:'IBM Plex Mono';font-size:.68rem;padding:1px 6px;border-radius:10px;background:var(--navy);color:#fff;margin-left:6px;}
+.star{color:var(--marigold);}
+
+.topnav-controls{
+  position:sticky;top:0;background:var(--bg);padding:8px 0;margin-bottom:6px;
+  display:flex;justify-content:flex-end;gap:8px;z-index:5;
+}
+.pill-btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;
+  border-radius:20px;font-size:.78rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.pill-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+.backtotop{
+  position:fixed;bottom:22px;right:26px;background:var(--navy);color:#fff;border:none;
+  width:42px;height:42px;border-radius:50%;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.25);
+  display:none;z-index:60;
+}
+.hamburger{display:none;}
+
+.audit-status{color:var(--teal);font-weight:700;}
+
+.svgwrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin:12px 0;text-align:center;}
+.svgwrap svg{max-width:100%;height:auto;}
+.svgwrap figcaption{font-size:.76rem;color:var(--ink-soft);margin-top:6px;font-style:italic;}
+
+.mustdo{border-left-color:var(--brick);}
+.shoulddo{border-left-color:var(--marigold);background:var(--marigold-tint);}
+.iftime{border-left-color:var(--teal);background:var(--teal-tint);}
+
+@media (max-width: 880px){
+  .sidebar{position:fixed;left:-280px;top:0;z-index:100;transition:left .25s ease;width:260px;box-shadow:0 0 30px rgba(0,0,0,.3);}
+  .sidebar.open{left:0;}
+  main{padding:18px 16px 80px;}
+  .hamburger{display:block;position:fixed;top:12px;left:12px;z-index:110;background:var(--navy);color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:1.1rem;}
+  .page-hero h1{font-size:1.5rem;}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  @page{ size:A4; margin:14mm 13mm; }
+  body{background:#fff;color:#000;font-size:10.3px;line-height:1.38;}
+  .sidebar,.topnav-controls,.backtotop,.hamburger,#search-results,.tool-row,.progress-wrap{display:none !important;}
+  .shell{display:block;max-width:100%;}
+  main{padding:0;max-width:100%;}
+  section.topic{page-break-inside:auto;margin-bottom:14px;}
+  h2{page-break-after:avoid;}
+  h3,h4{page-break-after:avoid;}
+  table, details.hardp, .block, pre, .svgwrap{page-break-inside:avoid;}
+  details.hardp{border:1px solid #999;}
+  details:not([open]) > *:not(summary){display:block !important;}
+  details.hardp summary:after, details.try summary:after{content:"" !important;}
+  details.hardp summary, details.try summary{background:#eee !important;color:#000 !important;}
+  a{color:#000;text-decoration:none;}
+  .block{box-shadow:none;background:#fafafa !important;}
+  th{background:#333 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  tr:nth-child(even) td{background:#f3f3f3 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .marigold-tint,.analogy,.mistake-list,.samjho{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  pre{background:#1a1a1a !important;color:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9px;}
+}
+</style>
+</head>
+<body>
+<button class="hamburger" id="hamburgerBtn">&#9776;</button>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">DAA Notes<small>Algorithm Basics &amp; Divide and Conquer</small></div>
+  <div class="tool-row">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search notes...">
+      <div id="search-results"></div>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Toggle dark/light">&#9788;</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progress</span><span id="progressPct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <nav class="toc" id="tocNav">
+    <a href="#algo-basics" data-id="algo-basics"><span class="num">01</span>Algorithm Basics<input type="checkbox" data-track="algo-basics"></a>
+    <a href="#complexity" data-id="complexity"><span class="num">02</span>Complexity<input type="checkbox" data-track="complexity"></a>
+    <a href="#notations" data-id="notations"><span class="num">03</span>Complexity Notations<input type="checkbox" data-track="notations"></a>
+    <a href="#recurrences" data-id="recurrences"><span class="num">04</span>Recurrences<input type="checkbox" data-track="recurrences"></a>
+    <a href="#substitution" data-id="substitution"><span class="num">05</span>Substitution Method<input type="checkbox" data-track="substitution"></a>
+    <a href="#rec-tree" data-id="rec-tree"><span class="num">06</span>Recursion Tree<input type="checkbox" data-track="rec-tree"></a>
+    <a href="#master" data-id="master"><span class="num">07</span>Master Method<input type="checkbox" data-track="master"></a>
+    <a href="#dac-intro" data-id="dac-intro"><span class="num">08</span>Divide &amp; Conquer<input type="checkbox" data-track="dac-intro"></a>
+    <a href="#binary-search" data-id="binary-search"><span class="num">09</span>Binary Search<input type="checkbox" data-track="binary-search"></a>
+    <a href="#merge-sort" data-id="merge-sort"><span class="num">10</span>Merge Sort<input type="checkbox" data-track="merge-sort"></a>
+    <a href="#quick-sort" data-id="quick-sort"><span class="num">11</span>Quick Sort<input type="checkbox" data-track="quick-sort"></a>
+    <a href="#strassen" data-id="strassen"><span class="num">12</span>Strassen's Algo<input type="checkbox" data-track="strassen"></a>
+    <a href="#comparisons" data-id="comparisons"><span class="num">13</span>Comparisons<input type="checkbox" data-track="comparisons"></a>
+    <a href="#cheatsheet" data-id="cheatsheet"><span class="num">14</span>Cheat Sheet<input type="checkbox" data-track="cheatsheet"></a>
+    <a href="#mistakes" data-id="mistakes"><span class="num">15</span>Exam Mistakes<input type="checkbox" data-track="mistakes"></a>
+    <a href="#exam-qs" data-id="exam-qs"><span class="num">16</span>Exam Questions<input type="checkbox" data-track="exam-qs"></a>
+    <a href="#revision" data-id="revision"><span class="num">17</span>1-Day Revision<input type="checkbox" data-track="revision"></a>
+    <a href="#audit" data-id="audit"><span class="num">18</span>Coverage Audit<input type="checkbox" data-track="audit"></a>
+  </nav>
+</aside>
+<main id="mainContent">
+<div class="page-hero">
+  <h1>Design &amp; Analysis of Algorithms</h1>
+  <p>Compact B.Tech notes for Algorithm Basics and Divide &amp; Conquer — every definition in exam English, every intuition in Hinglish "Samjho", every hard problem worked step-by-step. Built to print under 20 A4 pages.</p>
+</div>
+<section class="topic" id="algo-basics">
+<h2><span class="chno">01</span> Review of Algorithm</h2>
+
+<div class="block def"><span class="tag">DEFINITION</span>
+<p>An algorithm is a finite sequence of well-defined, unambiguous steps that takes some input and produces a desired output in a finite amount of time.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span>
+<p>Algorithm basically kisi problem ko solve karne ka step-by-step plan hai — bilkul recipe jaisa. Recipe mein jaise "pehle pani ubalo, phir chawal daalo" hota hai, waise hi algorithm mein "pehle input lo, phir process karo, phir result do" hota hai. Steps clear aur limited hone chahiye — confusion nahi hona chahiye.</p></div>
+
+<h3>Characteristics of an Algorithm</h3>
+<table>
+<tr><th>Property</th><th>English meaning</th><th>Samjho</th></tr>
+<tr><td>Input</td><td>Zero or more well-defined inputs</td><td>Kabhi input nahi bhi ho sakta, but jo bhi ho clearly defined ho</td></tr>
+<tr><td>Output</td><td>At least one well-defined output</td><td>Har algorithm se kam se kam ek result zaroor milna chahiye</td></tr>
+<tr><td>Definiteness</td><td>Every step must be clear and unambiguous</td><td>Ek step ka matlab do tarah se nahi nikalna chahiye</td></tr>
+<tr><td>Finiteness</td><td>Must terminate after finite steps</td><td>Algorithm hamesha ke liye chalte nahi reh sakta, kabhi na kabhi rukna chahiye</td></tr>
+<tr><td>Effectiveness</td><td>Each step must be basic enough to be carried out</td><td>Har step itna simple ho ki ek insaan haath se bhi kar sake</td></tr>
+<tr><td>Correctness</td><td>Must produce the correct output for all valid inputs</td><td>Har valid input pe sahi answer aana chahiye, ek bhi galat case nahi</td></tr>
+</table>
+
+<div class="block analogy"><span class="tag">REAL-LIFE ANALOGY</span>
+<p>ATM se paisa nikalna ek algorithm hai: card daalo &rarr; PIN enter karo &rarr; amount choose karo &rarr; cash lo &rarr; card wapas lo. Har step fixed aur finite hai — yehi ek algorithm ka structure hai.</p></div>
+
+<h3>Why Algorithm Analysis is Required</h3>
+<div class="block def"><span class="tag">WHY</span>
+<p>A problem can usually be solved by more than one algorithm. Analysis tells us which algorithm uses less time and memory, so we can choose the most efficient one before actually coding it.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span>
+<p>Agar ek hi problem ke 3 solutions hain, to analysis se pata chalta hai kaunsa fastest hai aur kaunsa kam memory leta hai — bina asal machine pe run kiye hi.</p></div>
+
+<h3>Algorithm vs Program</h3>
+<table>
+<tr><th>Algorithm</th><th>Program</th></tr>
+<tr><td>Language-independent, conceptual</td><td>Written in a specific programming language</td></tr>
+<tr><td>Described in plain English / pseudocode</td><td>Executable by a computer</td></tr>
+<tr><td>Focuses on logic and steps</td><td>Focuses on syntax and implementation</td></tr>
+</table>
+</section>
+
+<section class="topic" id="complexity">
+<h2><span class="chno">02</span> Complexity</h2>
+
+<div class="block def"><span class="tag">DEFINITION</span>
+<p><b>Time complexity</b> measures the amount of time an algorithm takes as a function of input size. <b>Space complexity</b> measures the total memory used, including input and extra (auxiliary) memory.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span>
+<p>Time complexity batati hai algorithm "kitna time" lega jaise-jaise input size (n) badhta hai. Space complexity batati hai algorithm ko chalne ke liye "kitni memory" chahiye. Hume asal seconds nahi, balki growth pattern chahiye — isiliye hum n ke function ke roop mein likhte hain, jaise n&sup2;, n log n, etc.</p></div>
+
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Input size (n)</td><td>Number of elements / bits in the input</td></tr>
+<tr><td>Running time</td><td>Number of basic operations executed as a function of n</td></tr>
+<tr><td>Basic operation</td><td>The dominant operation whose count decides overall time (e.g. comparison, addition)</td></tr>
+<tr><td>Best case</td><td>Minimum time over all inputs of size n</td></tr>
+<tr><td>Average case</td><td>Expected time over all inputs of size n</td></tr>
+<tr><td>Worst case</td><td>Maximum time over all inputs of size n — used most in exams</td></tr>
+<tr><td>Auxiliary space</td><td>Extra space used besides the input itself (e.g. temp arrays, recursion stack)</td></tr>
+</table>
+
+<h3>How to Calculate Complexity — Method</h3>
+<div class="block def"><span class="tag">METHOD</span><p>Algorithm/code &rarr; count each operation &rarr; add up counts &rarr; simplify by dropping constants &amp; low-order terms &rarr; final Big-O.</p></div>
+
+<pre><code>for (i = 1; i &lt;= n; i++)      // runs n times
+    for (j = 1; j &lt;= n; j++)  // runs n times for EACH i
+        sum = sum + 1;         // basic operation, runs n*n times</code></pre>
+<p><b>Operation count:</b> outer loop runs n times &rarr; inner loop runs n times each &rarr; total basic operations = n &times; n = n&sup2;. Adding constant-time setup (1-2 ops) does not change growth. <b>Simplify:</b> n&sup2; + c &rarr; drop constant &rarr; <b>Final: O(n&sup2;)</b>.</p>
+
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Best/average/worst-case sirf tab matter karte hain jab algorithm ka time input ke <i>arrangement</i> pe depend kare (jaise linear search — best case pehle hi element mil jaye, worst case last mein). Agar loops fixed hain (jaise upar wala nested loop), best=average=worst same hoga.</p></div>
+</section>
+<section class="topic" id="notations">
+<h2><span class="chno">03</span> Complexity Measures &amp; Notations</h2>
+
+<div class="block def"><span class="tag">DEFINITION</span><p><b>Asymptotic analysis</b> describes an algorithm's running time growth as input size approaches infinity, ignoring machine-dependent constants.</p></div>
+
+<table>
+<tr><th>Notation</th><th>Bound type</th><th>Meaning</th><th>Samjho</th></tr>
+<tr><td>Big-O, O(g(n))</td><td>Upper bound</td><td>f(n) grows no faster than g(n)</td><td>Worst-case guarantee — "yeh kabhi isse zyada slow nahi hoga"</td></tr>
+<tr><td>Big-&Omega;, &Omega;(g(n))</td><td>Lower bound</td><td>f(n) grows at least as fast as g(n)</td><td>Best-case guarantee — "yeh kabhi isse fast nahi hoga"</td></tr>
+<tr><td>Big-&Theta;, &Theta;(g(n))</td><td>Tight bound</td><td>f(n) grows exactly at the rate of g(n)</td><td>Upper aur lower dono bound match karte hain — exact growth</td></tr>
+</table>
+
+<h3>Growth of Functions (increasing order)</h3>
+<table>
+<tr><th>Order</th><th>Notation</th><th>Name</th></tr>
+<tr><td>1</td><td>O(1)</td><td>Constant</td></tr>
+<tr><td>2</td><td>O(log n)</td><td>Logarithmic</td></tr>
+<tr><td>3</td><td>O(n)</td><td>Linear</td></tr>
+<tr><td>4</td><td>O(n log n)</td><td>Linearithmic</td></tr>
+<tr><td>5</td><td>O(n&sup2;)</td><td>Quadratic</td></tr>
+<tr><td>6</td><td>O(n&sup3;)</td><td>Cubic</td></tr>
+<tr><td>7</td><td>O(2&sup n;)</td><td>Exponential</td></tr>
+<tr><td>8</td><td>O(n!)</td><td>Factorial</td></tr>
+</table>
+
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Yeh order hamesha yaad rakho: <code>1 &lt; log n &lt; n &lt; n log n &lt; n&sup2; &lt; n&sup3; &lt; 2&sup n; &lt; n!</code>. Jitna upar table mein niche jaoge, utna slow algorithm hoga bade n ke liye.</p></div>
+
+<h3>Common Rules of Asymptotic Notation</h3>
+<div class="block def"><span class="tag">RULES</span>
+<ul>
+<li>Ignore constants: O(5n) = O(n)</li>
+<li>Ignore lower-order terms: O(n&sup2; + n) = O(n&sup2;)</li>
+<li>Only the dominant (fastest-growing) term determines overall growth</li>
+<li>Log base is generally ignored: O(log&#8322; n) = O(log n) since bases differ only by a constant factor</li>
+</ul></div>
+
+<h3 style="margin-top:26px;">Hard Complexity-Analysis Problems</h3>
+<p style="font-size:.85rem;color:var(--ink-soft);">Exactly 2 problems, worked fully using: input size &rarr; basic operation &rarr; count iterations &rarr; simplify &rarr; final complexity.</p>
+
+<details class="hardp">
+<summary>Problem 1 — Concept Building (Nested loop with condition) <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<pre><code>for (i = 1; i &lt;= n; i++) {
+    if (i % 2 == 0) {
+        for (j = 1; j &lt;= n; j++)
+            count++;
+    } else {
+        for (j = 1; j &lt;= n/2; j++)
+            count++;
+    }
+}</code></pre>
+<ol>
+<li><b>Input size:</b> n (size of the range the loops run over)</li>
+<li><b>Basic operation:</b> <code>count++</code></li>
+<li><b>Count iterations:</b> Outer loop runs n times. For even i (n/2 of the values), inner loop runs n times each &rarr; (n/2)&times;n. For odd i (n/2 of the values), inner loop runs n/2 times each &rarr; (n/2)&times;(n/2).</li>
+<li><b>Intermediate reasoning:</b> Total = (n/2)(n) + (n/2)(n/2) = n&sup2;/2 + n&sup2;/4 = (3n&sup2;)/4</li>
+<li><b>Simplify:</b> drop the constant 3/4 &rarr; grows as n&sup2;</li>
+<li><b>Final complexity: &Theta;(n&sup2;)</b></li>
+<li><b>Why:</b> Even though one branch does half the work, both branches are still linear in n, and they execute across n outer iterations, so the dominant term remains quadratic.</li>
+<li><b>Common mistake:</b> Students often assume the "if" halves total complexity to O(n), forgetting the outer loop still multiplies by n.</li>
+<li><b>Exam trick:</b> When a loop bound depends on a condition, split the outer loop into the two cases and sum their contributions separately before simplifying.</li>
+</ol>
+<details class="try"><summary>Try Yourself first, then reveal</summary><div class="try-body">Attempt the operation count yourself for n=6 (compute actual count and compare to 3n&sup2;/4 = 27) before reading the solution above.</div></details>
+</div>
+</details>
+
+<details class="hardp">
+<summary>Problem 2 — Exam Level (Logarithmic + changing loop variable) <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<pre><code>for (i = 1; i &lt;= n; i = i * 2) {       // outer: i doubles
+    for (j = n; j &gt;= 1; j = j / 2) {   // inner: j halves
+        count++;
+    }
+}</code></pre>
+<ol>
+<li><b>Input size:</b> n</li>
+<li><b>Basic operation:</b> <code>count++</code></li>
+<li><b>Count iterations — outer loop:</b> i takes values 1, 2, 4, 8, ... n. It doubles each time, so it runs &lceil;log&#8322; n&rceil; + 1 times.</li>
+<li><b>Count iterations — inner loop:</b> j takes values n, n/2, n/4, ... 1. It halves each time, so it also runs &lceil;log&#8322; n&rceil; + 1 times — and this is <i>independent</i> of the outer loop's current i.</li>
+<li><b>Intermediate reasoning:</b> Since the inner loop always runs the full log&#8322;n times regardless of i, total count = (outer iterations) &times; (inner iterations) = (log n) &times; (log n)</li>
+<li><b>Simplify:</b> = log&sup2; n</li>
+<li><b>Final complexity: &Theta;(log&sup2; n)</b></li>
+<li><b>Why:</b> Both loop variables change multiplicatively (doubling/halving) rather than by a fixed step, which converts a normally-linear n range into a logarithmic count of iterations.</li>
+<li><b>Common mistake:</b> Treating the inner loop as depending on the current value of i (it does not here — it always restarts from n), or wrongly writing the answer as O(n log n).</li>
+<li><b>Exam trick:</b> Whenever a loop variable is multiplied or divided (not added/subtracted) each iteration, immediately suspect O(log n) for that loop alone.</li>
+</ol>
+<details class="try"><summary>Try Yourself first, then reveal</summary><div class="try-body">For n = 16, manually count outer iterations (i = 1,2,4,8,16 &rarr; 5 times) and inner iterations per pass (also 5), then verify total &asymp; log&sup2;16 = 16.</div></details>
+</div>
+</details>
+</section>
+<section class="topic" id="recurrences">
+<h2><span class="chno">04</span> Recurrence Relations</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>A recurrence is an equation that defines the running time of an algorithm on an input of size n in terms of its running time on smaller inputs.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Divide-and-conquer algorithms apne aap ko chhote sub-problems mein tod dete hain, aur jab ek function khud apne chhote version ko call karta hai, to uska time equation bhi khud ko refer karta hai — isi ko recurrence kehte hain. Algorithm se recurrence nikalne ke liye dekho: problem kitne parts mein divide hota hai, har part ka size kya hai, aur divide/combine karne mein kitna extra kaam lagta hai.</p></div>
+
+<h3>General Structure</h3>
+<div class="block def" style="text-align:center;font-family:'IBM Plex Mono';font-size:1.05rem;">T(n) = a&middot;T(n/b) + f(n)</div>
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Samjho</th></tr>
+<tr><td>a</td><td>Number of subproblems created</td><td>Problem kitne tukdon mein baant rahe ho (recursive calls ki ginti)</td></tr>
+<tr><td>b</td><td>Factor by which input size shrinks</td><td>Har subproblem ka size original ka 1/b hissa hai</td></tr>
+<tr><td>T(n/b)</td><td>Time to solve one subproblem</td><td>Ek chhote subproblem ko solve karne ka time (recursive part)</td></tr>
+<tr><td>f(n)</td><td>Cost of dividing + combining results</td><td>Divide karne aur answers ko jodne (combine) mein lagne wala extra kaam (non-recursive work)</td></tr>
+</table>
+<p><b>Base condition:</b> when n is small enough (usually n = 1), T(n) = O(1) — the recursion stops here.</p>
+</section>
+
+<section class="topic" id="substitution">
+<h2><span class="chno">05</span> Substitution Method</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>The substitution method solves a recurrence by repeatedly expanding T(n) using the recurrence itself, spotting the pattern after a few expansions, generalizing it for k expansions, then substituting the base-case value of k to get a closed-form solution.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>T(n) ke andar T(n/2) ko uski hi formula se replace karo, fir usme se aaya naya T(n/4) ko bhi replace karo — isi tarah baar-baar expand karte jao. 2-3 baar expand karne ke baad ek <b>pattern</b> dikhne lagta hai (jaise k-th step pe kya form aa raha hai). Fir us pattern ko general form mein likho ("after k expansions"), pata karo k ki value kab base case (n=1) aayega, aur wo value wapas daal ke final answer nikaal lo.</p></div>
+
+<h3>Steps</h3>
+<div class="block def"><span class="tag">METHOD</span><p>Expand T(n) using the recurrence &rarr; expand the resulting T(n/b) again &rarr; expand again and observe the pattern &rarr; write the general k-th expansion T(n) = a<sup>k</sup>T(n/b<sup>k</sup>) + (sum of f terms) &rarr; use base case n/b<sup>k</sup>=1 to find k &rarr; substitute k back &rarr; simplify to final complexity.</p></div>
+
+<h3>Solved Example</h3>
+<p><b>Recurrence:</b> T(n) = 2T(n/2) + n, with T(1) = 1</p>
+
+<p><b>Step 1 — Expand once:</b> replace T(n/2) using the same formula (with n/2 in place of n):</p>
+<pre><code>T(n/2) = 2T(n/4) + n/2
+&there4; T(n) = 2[2T(n/4) + n/2] + n
+           = 4T(n/4) + n + n
+           = 4T(n/4) + 2n</code></pre>
+
+<p><b>Step 2 — Expand again:</b> replace T(n/4) the same way:</p>
+<pre><code>T(n/4) = 2T(n/8) + n/4
+&there4; T(n) = 4[2T(n/8) + n/4] + 2n
+           = 8T(n/8) + n + 2n
+           = 8T(n/8) + 3n</code></pre>
+
+<p><b>Step 3 — Spot the pattern:</b> after 1 expansion &rarr; 2T(n/2)+n, after 2 &rarr; 4T(n/4)+2n, after 3 &rarr; 8T(n/8)+3n. The coefficient of T and the denominator are both powers of 2, and the extra term is (expansion number)&times;n.</p>
+
+<p><b>Step 4 — Generalize for k expansions:</b></p>
+<div class="block def" style="text-align:center;font-family:'IBM Plex Mono';">T(n) = 2<sup>k</sup>&middot;T(n/2<sup>k</sup>) + k&middot;n</div>
+
+<p><b>Step 5 — Apply base case:</b> recursion stops when n/2<sup>k</sup> = 1, i.e. <b>k = log&#8322;n</b>.</p>
+
+<p><b>Step 6 — Substitute k back:</b></p>
+<pre><code>T(n) = 2<sup>log&#8322;n</sup>&middot;T(1) + (log&#8322;n)&middot;n
+     = n&middot;T(1) + n&middot;log&#8322;n        (since 2<sup>log&#8322;n</sup> = n)
+     = n&middot;1 + n log n
+     = n + n log n</code></pre>
+
+<p><b>Step 7 — Simplify:</b> n log n dominates n for large n, so drop the lower-order term. <b>Final: T(n) = O(n log n)</b>.</p>
+
+<h3 style="margin-top:26px;">Hard Substitution Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — T(n) = 3T(n/4) + n <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>Given recurrence:</b> T(n) = 3T(n/4) + n, with T(1) = 1</li>
+<li><b>Expand once:</b> T(n/4) = 3T(n/16) + n/4 &rArr; T(n) = 3[3T(n/16)+n/4] + n = 9T(n/16) + 3n/4 + n</li>
+<li><b>Expand again:</b> T(n/16) = 3T(n/64) + n/16 &rArr; T(n) = 9[3T(n/64)+n/16] + 3n/4 + n = 27T(n/64) + 9n/16 + 3n/4 + n</li>
+<li><b>Pattern:</b> after k expansions, T(n) = 3<sup>k</sup>T(n/4<sup>k</sup>) + n&middot;&sum;<sub>i=0</sub><sup>k-1</sup>(3/4)<sup>i</sup></li>
+<li><b>Base case:</b> n/4<sup>k</sup> = 1 &rArr; k = log&#8324;n</li>
+<li><b>Substitute k back:</b> 3<sup>k</sup> = 3<sup>log&#8324;n</sup> = n<sup>log&#8324;3</sup> &asymp; n<sup>0.79</sup>. The sum &sum;(3/4)<sup>i</sup> is a geometric series with ratio &lt; 1, so as k grows it stays bounded by a constant (1/(1-3/4) = 4) &rArr; n&middot;O(1) = O(n)</li>
+<li><b>Combine:</b> T(n) = n<sup>0.79</sup>&middot;T(1) + O(n) = O(n<sup>0.79</sup>) + O(n)</li>
+<li><b>Simplify:</b> O(n) grows faster than O(n<sup>0.79</sup>), so the linear term dominates.</li>
+<li><b>Final complexity: O(n)</b></li>
+<li><b>Why correct:</b> Because the geometric series (3/4)<sup>i</sup> shrinks each level (ratio &lt; 1), the extra work is concentrated near the top of the recursion and never blows up — so f(n)=n alone decides the final order.</li>
+</ol>
+</div>
+</details>
+
+<details class="hardp">
+<summary>Problem 2 — T(n) = 2T(n/2) + n&sup2; <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>Given recurrence:</b> T(n) = 2T(n/2) + n&sup2;, with T(1) = 1</li>
+<li><b>Expand once:</b> T(n/2) = 2T(n/4) + n&sup2;/4 &rArr; T(n) = 2[2T(n/4)+n&sup2;/4] + n&sup2; = 4T(n/4) + n&sup2;/2 + n&sup2;</li>
+<li><b>Expand again:</b> T(n/4) = 2T(n/8) + n&sup2;/16 &rArr; T(n) = 4[2T(n/8)+n&sup2;/16] + n&sup2;/2 + n&sup2; = 8T(n/8) + n&sup2;/4 + n&sup2;/2 + n&sup2;</li>
+<li><b>Pattern:</b> after k expansions, T(n) = 2<sup>k</sup>T(n/2<sup>k</sup>) + n&sup2;&middot;&sum;<sub>i=0</sub><sup>k-1</sup>(1/2)<sup>i</sup></li>
+<li><b>Base case:</b> n/2<sup>k</sup> = 1 &rArr; k = log&#8322;n</li>
+<li><b>Substitute k back:</b> 2<sup>k</sup> = 2<sup>log&#8322;n</sup> = n. The sum &sum;(1/2)<sup>i</sup> is a geometric series with ratio &lt; 1, bounded by a constant (1/(1-1/2) = 2) &rArr; n&sup2;&middot;O(1) = O(n&sup2;)</li>
+<li><b>Combine:</b> T(n) = n&middot;T(1) + O(n&sup2;) = O(n) + O(n&sup2;)</li>
+<li><b>Simplify:</b> O(n&sup2;) dominates O(n), so drop the lower-order term.</li>
+<li><b>Final complexity: O(n&sup2;)</b></li>
+<li><b>Why correct:</b> Here the non-recursive cost n&sup2; is already large at the very first level, and even though it shrinks by half each level down, the sum still stays proportional to n&sup2; — so the root level's cost decides the whole recurrence.</li>
+</ol>
+</div>
+</details>
+</section>
+<section class="topic" id="rec-tree">
+<h2><span class="chno">06</span> Recursion Tree Method</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>A recursion tree represents a recurrence as a tree where each node is the cost of one subproblem; summing the cost of every level gives the total running time.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Root pe original problem T(n) hota hai. Har node apne aap ko "a" bachchon mein todta hai, aur har bachche ka size n/b ho jata hai. Jab tak size 1 na ho jaye (leaf tak), tree neeche badhta rehta hai. Har level ka total cost nikal ke sabko jod do — wahi answer hai.</p></div>
+
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Root</td><td>Original problem, cost f(n)</td></tr>
+<tr><td>Child nodes</td><td>Subproblems created at next level (a children per node)</td></tr>
+<tr><td>Levels</td><td>Depth of tree = log&#8324; n (until subproblem size reaches 1)</td></tr>
+<tr><td>Cost per level</td><td>Sum of costs of all nodes at that level</td></tr>
+<tr><td>Leaf cost</td><td>Cost at the bottom level, usually &Theta;(1) per leaf</td></tr>
+<tr><td>Total cost</td><td>Sum of cost across all levels (level 0 to leaves)</td></tr>
+</table>
+
+<h3>Example Tree: T(n) = 2T(n/2) + n</h3>
+<table>
+<caption>Recursion tree breakdown</caption>
+<tr><th>Level</th><th>No. of nodes</th><th>Cost per node</th><th>Total cost at level</th></tr>
+<tr><td>0</td><td>1</td><td>n</td><td>n</td></tr>
+<tr><td>1</td><td>2</td><td>n/2</td><td>n</td></tr>
+<tr><td>2</td><td>4</td><td>n/4</td><td>n</td></tr>
+<tr><td>...</td><td>...</td><td>...</td><td>n (each level)</td></tr>
+<tr><td>log n (leaves)</td><td>n</td><td>&Theta;(1)</td><td>n</td></tr>
+</table>
+<p>Number of levels = log&#8322;n + 1. Each level costs n, so <b>Total = n &times; (log n + 1) = &Theta;(n log n)</b>.</p>
+
+<div class="svgwrap">
+<svg viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg">
+<circle cx="260" cy="25" r="18" fill="none" stroke="currentColor"/><text x="260" y="30" text-anchor="middle" font-size="11" fill="currentColor">n</text>
+<line x1="260" y1="43" x2="150" y2="82" stroke="currentColor"/><line x1="260" y1="43" x2="370" y2="82" stroke="currentColor"/>
+<circle cx="150" cy="100" r="16" fill="none" stroke="currentColor"/><text x="150" y="104" text-anchor="middle" font-size="10" fill="currentColor">n/2</text>
+<circle cx="370" cy="100" r="16" fill="none" stroke="currentColor"/><text x="370" y="104" text-anchor="middle" font-size="10" fill="currentColor">n/2</text>
+<line x1="150" y1="116" x2="90" y2="155" stroke="currentColor"/><line x1="150" y1="116" x2="210" y2="155" stroke="currentColor"/>
+<line x1="370" y1="116" x2="310" y2="155" stroke="currentColor"/><line x1="370" y1="116" x2="430" y2="155" stroke="currentColor"/>
+<circle cx="90" cy="172" r="13" fill="none" stroke="currentColor"/><text x="90" y="176" text-anchor="middle" font-size="9" fill="currentColor">n/4</text>
+<circle cx="210" cy="172" r="13" fill="none" stroke="currentColor"/><text x="210" y="176" text-anchor="middle" font-size="9" fill="currentColor">n/4</text>
+<circle cx="310" cy="172" r="13" fill="none" stroke="currentColor"/><text x="310" y="176" text-anchor="middle" font-size="9" fill="currentColor">n/4</text>
+<circle cx="430" cy="172" r="13" fill="none" stroke="currentColor"/><text x="430" y="176" text-anchor="middle" font-size="9" fill="currentColor">n/4</text>
+<text x="10" y="30" font-size="10" fill="currentColor">L0: n</text>
+<text x="10" y="104" font-size="10" fill="currentColor">L1: n</text>
+<text x="10" y="176" font-size="10" fill="currentColor">L2: n</text>
+</svg>
+<figcaption>Recursion tree for T(n)=2T(n/2)+n — every level sums to n</figcaption>
+</div>
+
+<h3 style="margin-top:26px;">Hard Recursion Tree Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — T(n) = 3T(n/2) + n <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>Recurrence:</b> T(n) = 3T(n/2) + n (a=3, b=2, f(n)=n)</li>
+<li><b>Tree:</b> Root cost n; splits into 3 children each of size n/2; each of those splits into 3 more of size n/4, and so on.</li>
+<li><b>Cost at level i:</b> number of nodes = 3<sup>i</sup>, cost per node = n/2<sup>i</sup>, so level cost = 3<sup>i</sup> &times; n/2<sup>i</sup> = n&middot;(3/2)<sup>i</sup></li>
+<li><b>Number of levels:</b> tree ends when n/2<sup>i</sup>=1 &rArr; i = log&#8322;n</li>
+<li><b>Leaf cost:</b> at i = log&#8322;n, nodes = 3<sup>log&#8322;n</sup> = n<sup>log&#8322;3</sup> &asymp; n<sup>1.585</sup>, each leaf &Theta;(1) &rArr; leaf level cost = n<sup>log&#8322;3</sup></li>
+<li><b>Sum all levels:</b> &sum; n(3/2)<sup>i</sup> for i=0 to log n is a geometric series with ratio &gt;1, so it is dominated by its <i>last</i> term, &Theta;(n<sup>log&#8322;3</sup>)</li>
+<li><b>Final complexity: &Theta;(n<sup>log&#8322;3</sup>) &asymp; &Theta;(n<sup>1.585</sup>)</b></li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — T(n) = T(n/3) + T(2n/3) + n <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>Recurrence:</b> T(n) = T(n/3) + T(2n/3) + n (unequal split — a classic tricky case)</li>
+<li><b>Tree:</b> Each node of cost n splits into one child of size n/3 and one of size 2n/3; every level's costs still sum to n, because the branch costs at any level always add back up to the parent's input size.</li>
+<li><b>Cost per level:</b> exactly n at every level (n/3 + 2n/3 = n at level 1, and so on down the tree)</li>
+<li><b>Number of levels:</b> the tree is <i>not balanced</i> — the shortest path (always taking n/3) reaches a leaf in log&#8323;n levels; the longest path (always taking 2n/3) reaches a leaf in log<sub>3/2</sub>n levels</li>
+<li><b>Leaf cost:</b> since every level costs n regardless of shape, we only need the number of levels to bound total cost</li>
+<li><b>Sum all levels:</b> total cost &le; n &times; (number of levels on longest path) = n &times; log<sub>3/2</sub>n = &Theta;(n log n)</li>
+<li><b>Final complexity: &Theta;(n log n)</b></li>
+</ol>
+<p style="font-size:.85rem;color:var(--ink-soft);"><b>Why:</b> Even with an unbalanced split, since every level's total cost is exactly n and the tree depth is still &Theta;(log n) (bounded by the longer branch), the overall answer stays n log n — this is a very common trick question.</p>
+</div>
+</details>
+</section>
+<section class="topic" id="master">
+<h2><span class="chno">07</span> Master Method / Master Theorem</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>The Master Theorem gives a direct formula for the solution of recurrences of the form T(n) = aT(n/b) + f(n), by comparing f(n) with n<sup>log&#8324;a</sup>, without drawing a tree or substituting.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Master theorem ek "shortcut formula" hai — teen cases hote hain, bas yeh dekhna hai ki f(n) (combine cost) aur n<sup>log&#8324;a</sup> (recursive cost) mein kaun bada hai, aur seedha answer mil jata hai, bina tree banaye.</p></div>
+
+<h3>Decision Flow</h3>
+<div class="block def" style="text-align:center;">Find a, b, f(n) &rarr; Calculate n<sup>log&#8324;a</sup> &rarr; Compare with f(n) &rarr; Select Case &rarr; Final T(n)</div>
+
+<table>
+<tr><th>Case</th><th>Condition</th><th>Result</th><th>Samjho</th></tr>
+<tr><td>1</td><td>f(n) = O(n<sup>log&#8324;a - &epsilon;</sup>) for some &epsilon;&gt;0 (f(n) is polynomially smaller)</td><td>T(n) = &Theta;(n<sup>log&#8324;a</sup>)</td><td>Recursive part heavy hai, isliye n<sup>log&#8324;a</sup> jeet jata hai</td></tr>
+<tr><td>2</td><td>f(n) = &Theta;(n<sup>log&#8324;a</sup>) (same order)</td><td>T(n) = &Theta;(n<sup>log&#8324;a</sup> log n)</td><td>Dono barabar hain, isliye ek extra log n factor lagta hai</td></tr>
+<tr><td>3</td><td>f(n) = &Omega;(n<sup>log&#8324;a + &epsilon;</sup>) AND regularity: a&middot;f(n/b) &le; k&middot;f(n) for some k&lt;1</td><td>T(n) = &Theta;(f(n))</td><td>Combine cost hi heavy hai, isliye f(n) khud answer ban jata hai</td></tr>
+</table>
+
+<h3>Small Examples per Case</h3>
+<p><b>Case 1:</b> T(n)=8T(n/2)+n&sup2; &rarr; a=8,b=2 &rarr; n<sup>log&#8322;8</sup>=n&sup3; &gt; n&sup2; &rarr; <b>T(n)=&Theta;(n&sup3;)</b></p>
+<p><b>Case 2:</b> T(n)=2T(n/2)+n &rarr; n<sup>log&#8322;2</sup>=n = f(n) &rarr; <b>T(n)=&Theta;(n log n)</b></p>
+<p><b>Case 3:</b> T(n)=T(n/2)+n&sup2; &rarr; n<sup>log&#8322;1</sup>=n&#8304;=1 &lt; n&sup2; &rarr; regularity holds since (1/2)&middot;f(n) &le; k&middot;f(n) &rarr; <b>T(n)=&Theta;(n&sup2;)</b></p>
+
+<h3 style="margin-top:26px;">Hard Master Method Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — T(n) = 4T(n/2) + n&sup2; <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>a</b> = 4</li>
+<li><b>b</b> = 2</li>
+<li><b>f(n)</b> = n&sup2;</li>
+<li><b>Calculate n<sup>log&#8324;a</sup>:</b> log&#8322;4 = 2 &rarr; n&sup2;</li>
+<li><b>Compare:</b> f(n) = n&sup2; and n<sup>log&#8324;a</sup> = n&sup2; — they are equal in order</li>
+<li><b>Case:</b> Case 2 (f(n) = &Theta;(n<sup>log&#8324;a</sup>))</li>
+<li><b>Apply theorem:</b> T(n) = &Theta;(n<sup>log&#8324;a</sup> log n) = &Theta;(n&sup2; log n)</li>
+<li><b>Final answer: T(n) = &Theta;(n&sup2; log n)</b></li>
+<li><b>Why:</b> Both the recursive branching cost and the combine cost grow at exactly n&sup2;, so neither dominates alone — the tie contributes the extra log n factor.</li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — T(n) = 2T(n/2) + n log n <span class="badge">★★★ (careful comparison)</span></summary>
+<div class="hardp-body">
+<ol>
+<li><b>a</b> = 2</li>
+<li><b>b</b> = 2</li>
+<li><b>f(n)</b> = n log n</li>
+<li><b>Calculate n<sup>log&#8324;a</sup>:</b> log&#8322;2 = 1 &rarr; n<sup>1</sup> = n</li>
+<li><b>Compare:</b> f(n) = n log n vs n<sup>log&#8324;a</sup> = n. Here f(n) is <i>larger</i> than n, but NOT by a polynomial factor n<sup>&epsilon;</sup> — log n grows slower than any n<sup>&epsilon;</sup>. So this does <b>not</b> satisfy Case 3's polynomial-gap condition, and it is not exactly equal either, so it does not satisfy Case 2 directly.</li>
+<li><b>Case:</b> This is the classic borderline case solved by the extended Master Theorem: when f(n) = n<sup>log&#8324;a</sup>&middot;log<sup>k</sup>n (here k=1), the result is T(n) = &Theta;(n<sup>log&#8324;a</sup> log<sup>k+1</sup>n).</li>
+<li><b>Apply theorem:</b> T(n) = &Theta;(n log&sup2; n)</li>
+<li><b>Final answer: T(n) = &Theta;(n log&sup2; n)</b></li>
+<li><b>Why:</b> Straightforward Case 1/2/3 substitution fails here because f(n)/n<sup>log&#8324;a</sup> = log n, which is neither constant (Case 2) nor polynomial (Case 3) — this is exactly why blindly plugging into Case 2 or 3 is a common exam trap; recognising the log-factor form is essential.</li>
+</ol>
+</div>
+</details>
+</section>
+
+<section class="topic" id="dac-intro">
+<h2><span class="chno">08</span> Divide and Conquer — Introduction</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>Divide and Conquer is a design strategy that splits a problem into smaller subproblems of the same type, solves each recursively, and combines their solutions into the final answer.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Bade problem ko todna aasan bana deta hai kyunki chhote subproblems solve karna simpler hota hai, aur agar subproblem bhi bada raha to usko wapas todte raho jab tak base case (chhota-sa direct-solve-able part) na aa jaye.</p></div>
+
+<div class="block def" style="text-align:center;">Problem &rarr; Divide &rarr; Solve Subproblems (recursively) &rarr; Combine &rarr; Solution</div>
+
+<table>
+<tr><th>Step</th><th>What happens</th></tr>
+<tr><td>Divide</td><td>Break the problem into smaller subproblems of the same type</td></tr>
+<tr><td>Conquer</td><td>Solve subproblems recursively; solve directly if small enough (base case)</td></tr>
+<tr><td>Combine</td><td>Merge the subproblem solutions into a solution for the original problem</td></tr>
+</table>
+
+<p>General recurrence: <code>T(n) = aT(n/b) + f(n)</code> where a = subproblems, n/b = subproblem size, f(n) = divide+combine cost.</p>
+
+<table>
+<tr><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Often gives efficient O(n log n)-type algorithms</td><td>Recursion has function-call overhead</td></tr>
+<tr><td>Naturally parallelisable (independent subproblems)</td><td>Extra space may be needed (e.g. Merge Sort)</td></tr>
+<tr><td>Simplifies complex problems via recursion</td><td>Not efficient if subproblems overlap heavily (better solved by Dynamic Programming)</td></tr>
+</table>
+</section>
+<section class="topic" id="binary-search">
+<h2><span class="chno">09</span> Binary Search</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>Binary Search finds a target value in a <b>sorted</b> array by repeatedly comparing the target with the middle element and eliminating half the remaining search space.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Array sorted honi chahiye — warna beech wala element compare karke half hissa discard karna galat ho jayega. Har step pe search space aadha ho jata hai, isliye yeh bahut fast hai.</p></div>
+
+<h3>Idea</h3>
+<ul>
+<li>Find <code>mid = (low + high) / 2</code></li>
+<li>If <code>arr[mid] == target</code>: found</li>
+<li>If <code>target &lt; arr[mid]</code>: search left half</li>
+<li>If <code>target &gt; arr[mid]</code>: search right half</li>
+</ul>
+
+<h3>Pseudocode</h3>
+<pre><code>// Iterative
+BinarySearch(arr, n, target):
+    low = 0; high = n - 1
+    while low &le; high:
+        mid = (low + high) / 2
+        if arr[mid] == target: return mid
+        else if target &lt; arr[mid]: high = mid - 1
+        else: low = mid + 1
+    return -1
+
+// Recursive
+BinarySearch(arr, low, high, target):
+    if low &gt; high: return -1
+    mid = (low + high) / 2
+    if arr[mid] == target: return mid
+    else if target &lt; arr[mid]: return BinarySearch(arr, low, mid-1, target)
+    else: return BinarySearch(arr, mid+1, high, target)</code></pre>
+
+<h3>Dry Run</h3>
+<p>Array: [2, 5, 8, 12, 16, 23, 38, 45], Target = 23</p>
+<table>
+<tr><th>Step</th><th>low</th><th>high</th><th>mid</th><th>arr[mid]</th><th>Action</th></tr>
+<tr><td>1</td><td>0</td><td>7</td><td>3</td><td>12</td><td>23&gt;12 &rarr; go right</td></tr>
+<tr><td>2</td><td>4</td><td>7</td><td>5</td><td>23</td><td>Found at index 5</td></tr>
+</table>
+
+<h3>Complexity</h3>
+<table>
+<tr><th></th><th>Value</th></tr>
+<tr><td>Recurrence</td><td>T(n) = T(n/2) + O(1)</td></tr>
+<tr><td>Time (best)</td><td>O(1) — target is the middle element</td></tr>
+<tr><td>Time (worst/average)</td><td>O(log n)</td></tr>
+<tr><td>Space (iterative)</td><td>O(1)</td></tr>
+<tr><td>Space (recursive)</td><td>O(log n) — recursion stack</td></tr>
+</table>
+<p style="font-size:.85rem;color:var(--ink-soft);"><b>Common mistakes:</b> using on an unsorted array; infinite loop from wrong mid update; off-by-one in low/high bounds.</p>
+
+<h3 style="margin-top:26px;">Hard Binary Search Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — Full trace with comparisons <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<p>Array: [3, 7, 11, 19, 24, 30, 41, 55, 63, 70], Target = 55</p>
+<ol>
+<li><b>Sorted array, n=10, indices 0-9</b></li>
+<li><b>Target:</b> 55</li>
+<li><b>Trace:</b>
+<table>
+<tr><th>low</th><th>high</th><th>mid</th><th>arr[mid]</th><th>Comparison</th></tr>
+<tr><td>0</td><td>9</td><td>4</td><td>24</td><td>55&gt;24 &rarr; low=5</td></tr>
+<tr><td>5</td><td>9</td><td>7</td><td>55</td><td>Match! return 7</td></tr>
+</table></li>
+<li><b>Number of comparisons:</b> 2</li>
+<li><b>Final answer:</b> found at index 7</li>
+<li><b>Complexity:</b> O(log n); here log&#8322;10 &asymp; 3.3, so 2 comparisons is within the worst-case bound.</li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — Target not present (edge-case handling) <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<p>Array: [1, 4, 6, 9, 13, 18, 22], Target = 10</p>
+<ol>
+<li><b>n=7, indices 0-6</b></li>
+<li><b>Target:</b> 10 (not in array — tests boundary handling)</li>
+<li><b>Trace:</b>
+<table>
+<tr><th>low</th><th>high</th><th>mid</th><th>arr[mid]</th><th>Comparison</th></tr>
+<tr><td>0</td><td>6</td><td>3</td><td>9</td><td>10&gt;9 &rarr; low=4</td></tr>
+<tr><td>4</td><td>6</td><td>5</td><td>18</td><td>10&lt;18 &rarr; high=4</td></tr>
+<tr><td>4</td><td>4</td><td>4</td><td>13</td><td>10&lt;13 &rarr; high=3</td></tr>
+<tr><td>4</td><td>3</td><td>—</td><td>—</td><td>low&gt;high &rarr; loop ends</td></tr>
+</table></li>
+<li><b>Number of comparisons:</b> 3</li>
+<li><b>Final answer:</b> -1 (not found)</li>
+<li><b>Complexity:</b> O(log n) even for the not-found case; the key edge case is correctly terminating when low &gt; high rather than looping forever or reading out of bounds.</li>
+</ol>
+</div>
+</details>
+</section>
+<section class="topic" id="merge-sort">
+<h2><span class="chno">10</span> Merge Sort</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>Merge Sort recursively divides the array into halves until single elements remain, then merges sorted halves back together in sorted order.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Pehle array ko baar-baar aadha karte jao jab tak single element na bache (wo already sorted hai). Fir do sorted halves ko compare karke ek sorted array mein wapas jodo — isi ko "merge" kehte hain.</p></div>
+
+<h3>Merge Operation</h3>
+<div class="block def" style="text-align:center;">Two sorted arrays &rarr; Compare front elements &rarr; Pick smaller &rarr; Move pointer &rarr; Append remaining elements</div>
+
+<h3>Pseudocode</h3>
+<pre><code>MergeSort(arr, low, high):
+    if low &lt; high:
+        mid = (low + high) / 2
+        MergeSort(arr, low, mid)
+        MergeSort(arr, mid+1, high)
+        Merge(arr, low, mid, high)
+
+Merge(arr, low, mid, high):
+    L = arr[low..mid]; R = arr[mid+1..high]
+    i=0; j=0; k=low
+    while i&lt;len(L) and j&lt;len(R):
+        if L[i] &le; R[j]: arr[k++] = L[i++]
+        else: arr[k++] = R[j++]
+    copy remaining elements of L and R into arr</code></pre>
+
+<table>
+<tr><th></th><th>Value</th></tr>
+<tr><td>Recurrence</td><td>T(n) = 2T(n/2) + O(n)</td></tr>
+<tr><td>Best / Average / Worst</td><td>All &Theta;(n log n) — merge sort's time does not depend on input arrangement</td></tr>
+<tr><td>Auxiliary space</td><td>O(n) — temporary arrays during merge</td></tr>
+<tr><td>Stability</td><td>Stable — equal elements keep their relative order (using &le; in merge)</td></tr>
+</table>
+
+<h3 style="margin-top:26px;">Hard Merge Sort Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — Full split &amp; merge trace <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<p>Array: [38, 27, 43, 3, 9, 82, 10]</p>
+<ol>
+<li><b>Splitting:</b> [38,27,43,3,9,82,10] &rarr; [38,27,43] + [3,9,82,10]</li>
+<li><b>Recursive divisions:</b> [38,27,43] &rarr; [38] + [27,43] &rarr; [27]+[43]. [3,9,82,10] &rarr; [3,9] + [82,10] &rarr; [3]+[9] and [82]+[10]</li>
+<li><b>Single-element arrays:</b> [38],[27],[43],[3],[9],[82],[10]</li>
+<li><b>Merge 1:</b> [27] + [43] &rarr; compare 27,43 &rarr; [27,43]</li>
+<li><b>Merge 2:</b> [38] + [27,43] &rarr; compare 38,27&rarr;27; compare 38,43&rarr;38; append 43 &rarr; [27,38,43]</li>
+<li><b>Merge 3:</b> [3] + [9] &rarr; [3,9]. <b>Merge 4:</b> [82]+[10] &rarr; compare 82,10&rarr;10; append 82 &rarr; [10,82]</li>
+<li><b>Merge 5:</b> [3,9] + [10,82] &rarr; compare 3,10&rarr;3; compare 9,10&rarr;9; append 10,82 &rarr; [3,9,10,82]</li>
+<li><b>Final merge:</b> [27,38,43] + [3,9,10,82] &rarr; compare 27,3&rarr;3; compare 27,9&rarr;9; compare 27,10&rarr;10; compare 27,82&rarr;27; compare 38,82&rarr;38; compare 43,82&rarr;43; append 82</li>
+<li><b>Final sorted array:</b> [3, 9, 10, 27, 38, 43, 82] — Complexity: &Theta;(n log n)</li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — Larger array, count all comparisons <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<p>Array: [12, 4, 78, 23, 45, 1, 9, 6]</p>
+<ol>
+<li><b>Splitting:</b> [12,4,78,23,45,1,9,6] &rarr; [12,4,78,23] + [45,1,9,6]</li>
+<li><b>Recursive divisions:</b> [12,4,78,23]&rarr;[12,4]+[78,23]&rarr;[12]+[4] and [78]+[23]. [45,1,9,6]&rarr;[45,1]+[9,6]&rarr;[45]+[1] and [9]+[6]</li>
+<li><b>Single elements reached:</b> [12],[4],[78],[23],[45],[1],[9],[6]</li>
+<li><b>Merge level 1:</b> [12]+[4]&rarr;(1 comp)&rarr;[4,12]. [78]+[23]&rarr;(1 comp)&rarr;[23,78]. [45]+[1]&rarr;(1 comp)&rarr;[1,45]. [9]+[6]&rarr;(1 comp)&rarr;[6,9]</li>
+<li><b>Merge level 2:</b> [4,12]+[23,78]&rarr;compare 4,23&rarr;4; compare 12,23&rarr;12; append 23,78 (2 comps)&rarr;[4,12,23,78]. [1,45]+[6,9]&rarr;compare1,6&rarr;1; compare45,6&rarr;6; compare45,9&rarr;9; append45 (3 comps)&rarr;[1,6,9,45]</li>
+<li><b>Final merge:</b> [4,12,23,78]+[1,6,9,45]&rarr;compare4,1&rarr;1;compare4,6&rarr;4;compare12,6&rarr;6;compare12,9&rarr;9;compare12,45&rarr;12;compare23,45&rarr;23;compare78,45&rarr;45;append78 (7 comps)</li>
+<li><b>Total comparisons:</b> 4+2+3+7 = 16</li>
+<li><b>Final sorted array: [1, 4, 6, 9, 12, 23, 45, 78]</b> — Complexity: &Theta;(n log n) = &Theta;(8 log 8) = &Theta;(24) order</li>
+</ol>
+</div>
+</details>
+</section>
+<section class="topic" id="quick-sort">
+<h2><span class="chno">11</span> Quick Sort</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>Quick Sort picks a pivot element, partitions the array so smaller elements go left and larger go right of the pivot, then recursively sorts each side.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Ek pivot choose karo (jaise last element), fir array ko is tarah rearrange karo ki pivot se chhote elements uske left mein aur bade right mein aa jayein. Pivot apni final sorted position pe pahunch jata hai. Fir yehi cheez left aur right subarrays pe recursively repeat karo.</p></div>
+
+<h3>Partitioning (Lomuto scheme)</h3>
+<pre><code>Partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j = low to high-1:
+        if arr[j] &lt; pivot:
+            i++; swap(arr[i], arr[j])
+    swap(arr[i+1], arr[high])
+    return i+1   // pivot's final index
+
+QuickSort(arr, low, high):
+    if low &lt; high:
+        pi = Partition(arr, low, high)
+        QuickSort(arr, low, pi-1)
+        QuickSort(arr, pi+1, high)</code></pre>
+
+<table>
+<tr><th></th><th>Value</th></tr>
+<tr><td>Recurrence (best/avg)</td><td>T(n) = 2T(n/2) + O(n) &rarr; O(n log n)</td></tr>
+<tr><td>Recurrence (worst)</td><td>T(n) = T(n-1) + O(n) &rarr; O(n&sup2;)</td></tr>
+<tr><td>Best case</td><td>O(n log n) — pivot always splits array evenly</td></tr>
+<tr><td>Average case</td><td>O(n log n)</td></tr>
+<tr><td>Worst case</td><td>O(n&sup2;) — happens on already sorted/reverse-sorted input with last-element pivot, since partition creates a 0-size and (n-1)-size split every time</td></tr>
+<tr><td>Space</td><td>O(log n) avg (recursion stack); in-place partitioning (no extra array)</td></tr>
+</table>
+<p style="font-size:.85rem;color:var(--ink-soft);"><b>Why sorted input is worst case:</b> if pivot = last element and array is already sorted, every partition puts all remaining elements on one side, giving n, n-1, n-2, ... recursive calls instead of balanced halves.</p>
+
+<h3 style="margin-top:26px;">Hard Quick Sort Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — Full partition trace with swaps <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<p>Array: [10, 80, 30, 90, 40, 50, 70], pivot = last element = 70</p>
+<ol>
+<li><b>Array:</b> [10, 80, 30, 90, 40, 50, 70]</li>
+<li><b>Pivot:</b> 70 (index 6), i = -1</li>
+<li><b>Partition steps:</b>
+<table>
+<tr><th>j</th><th>arr[j]</th><th>arr[j]&lt;70?</th><th>Action</th><th>Array after</th></tr>
+<tr><td>0</td><td>10</td><td>yes</td><td>i=0, swap(0,0)</td><td>[10,80,30,90,40,50,70]</td></tr>
+<tr><td>1</td><td>80</td><td>no</td><td>—</td><td>[10,80,30,90,40,50,70]</td></tr>
+<tr><td>2</td><td>30</td><td>yes</td><td>i=1, swap(1,2)</td><td>[10,30,80,90,40,50,70]</td></tr>
+<tr><td>3</td><td>90</td><td>no</td><td>—</td><td>[10,30,80,90,40,50,70]</td></tr>
+<tr><td>4</td><td>40</td><td>yes</td><td>i=2, swap(2,4)</td><td>[10,30,40,90,80,50,70]</td></tr>
+<tr><td>5</td><td>50</td><td>yes</td><td>i=3, swap(3,5)</td><td>[10,30,40,50,80,90,70]</td></tr>
+</table></li>
+<li><b>Swaps performed:</b> shown above (4 swaps total)</li>
+<li><b>Place pivot:</b> swap(i+1=4, high=6) &rarr; [10,30,40,50,70,90,80]</li>
+<li><b>Divide subarrays:</b> pivot at index 4 &rarr; left=[10,30,40,50], right=[90,80]</li>
+<li><b>Continue recursively</b> on both subarrays (each sorts independently by the same process)</li>
+<li><b>Final sorted array: [10, 30, 40, 50, 70, 80, 90]</b> — Complexity: O(n log n) (this split was well-balanced)</li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — Worst-case partition (sorted input) <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<p>Array: [1, 2, 3, 4, 5] (already sorted), pivot = last element each time</p>
+<ol>
+<li><b>Array:</b> [1,2,3,4,5], pivot=5</li>
+<li><b>Partition:</b> every element (1,2,3,4) is &lt; 5, so i increments each time and swap(i,j) swaps each element with itself — no actual movement</li>
+<li><b>Swaps:</b> all "swaps" are self-swaps since array is already in order relative to pivot</li>
+<li><b>Place pivot:</b> swap(i+1=4, high=4) &rarr; pivot 5 stays at index 4 (its correct sorted place)</li>
+<li><b>Divide subarrays:</b> left=[1,2,3,4] (size 4), right=[] (size 0) — a completely unbalanced split</li>
+<li><b>Continue recursively</b> on [1,2,3,4]: pivot=4, split becomes [1,2,3] and [], again unbalanced. This repeats down to size 1.</li>
+<li><b>Pattern:</b> subarray sizes go n, n-1, n-2, ..., 1 — this is the signature of worst-case Quick Sort</li>
+<li><b>Final sorted array: [1,2,3,4,5]</b> (already sorted, so output is unchanged)</li>
+<li><b>Complexity: O(n&sup2;)</b> — recurrence T(n) = T(n-1) + O(n), which sums to n+(n-1)+...+1 = O(n&sup2;). This demonstrates exactly why sorted/reverse-sorted input with a fixed last-element pivot is the worst case.</li>
+</ol>
+</div>
+</details>
+</section>
+<section class="topic" id="strassen">
+<h2><span class="chno">12</span> Strassen's Matrix Multiplication</h2>
+<div class="block def"><span class="tag">DEFINITION</span><p>Strassen's algorithm multiplies two n&times;n matrices using only 7 recursive multiplications of half-size submatrices instead of the usual 8, reducing overall time complexity.</p></div>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Normal matrix multiplication mein 2&times;2 matrices ko multiply karne ke liye 8 multiplications lagti hain (4 output cells &times; 2 multiplications each). Strassen ne ek clever trick nikala jisse sirf 7 multiplications se hi kaam chal jata hai — multiplication addition se zyada costly hoti hai, isliye multiplications kam karna faayde ka hai.</p></div>
+
+<h3>Why Ordinary Multiplication Needs 8</h3>
+<p>For 2&times;2 matrices, each of the 4 result cells (C11,C12,C21,C22) needs 2 multiplications and 1 addition &rarr; 4&times;2 = <b>8 multiplications</b> total. For n&times;n matrices split into n/2 blocks, this gives recurrence T(n)=8T(n/2)+O(n&sup2;) &rarr; O(n&sup3;), same as naive multiplication.</p>
+
+<h3>Divide &amp; Conquer Split</h3>
+<p>Split A and B into four n/2 &times; n/2 submatrices each:</p>
+<div class="block def" style="font-family:'IBM Plex Mono';font-size:.85rem;text-align:center;">A = [A11 A12; A21 A22] &nbsp;&nbsp; B = [B11 B12; B21 B22]</div>
+
+<h3>Strassen's 7 Products</h3>
+<table>
+<tr><th>Product</th><th>Formula</th></tr>
+<tr><td>M1</td><td>(A11 + A22) &times; (B11 + B22)</td></tr>
+<tr><td>M2</td><td>(A21 + A22) &times; B11</td></tr>
+<tr><td>M3</td><td>A11 &times; (B12 - B22)</td></tr>
+<tr><td>M4</td><td>A22 &times; (B21 - B11)</td></tr>
+<tr><td>M5</td><td>(A11 + A12) &times; B22</td></tr>
+<tr><td>M6</td><td>(A21 - A11) &times; (B11 + B12)</td></tr>
+<tr><td>M7</td><td>(A12 - A22) &times; (B21 + B22)</td></tr>
+</table>
+
+<h3>Combining Results</h3>
+<table>
+<tr><th>Output block</th><th>Formula</th></tr>
+<tr><td>C11</td><td>M1 + M4 - M5 + M7</td></tr>
+<tr><td>C12</td><td>M3 + M5</td></tr>
+<tr><td>C21</td><td>M2 + M4</td></tr>
+<tr><td>C22</td><td>M1 - M2 + M3 + M6</td></tr>
+</table>
+<div class="block samjho"><span class="tag">SAMJHO</span><p>Har M value ek combination hai A aur B ke blocks ka. Yeh 7 products alag-alag calculate karke, sirf addition/subtraction se hi C11, C12, C21, C22 mil jaate hain — koi extra multiplication nahi chahiye.</p></div>
+
+<table>
+<tr><th></th><th>Value</th></tr>
+<tr><td>Recurrence</td><td>T(n) = 7T(n/2) + O(n&sup2;)</td></tr>
+<tr><td>Time complexity</td><td>By Master Theorem: n<sup>log&#8322;7</sup> &asymp; n<sup>2.81</sup> &gt; n&sup2; (Case 1) &rarr; O(n<sup>2.81</sup>)</td></tr>
+<tr><td>Advantage</td><td>Asymptotically faster than naive O(n&sup3;) for large matrices</td></tr>
+<tr><td>Limitation</td><td>More additions/subtractions, higher constant factor, more memory, numerically less stable — often slower in practice for small n</td></tr>
+</table>
+
+<h3 style="margin-top:26px;">Hard Strassen Problems</h3>
+<details class="hardp">
+<summary>Problem 1 — Complete 2&times;2 Strassen multiplication <span class="badge">★★</span></summary>
+<div class="hardp-body">
+<p>A = [1 2; 3 4], B = [5 6; 7 8]</p>
+<ol>
+<li><b>A11=1, A12=2, A21=3, A22=4</b></li>
+<li><b>B11=5, B12=6, B21=7, B22=8</b></li>
+<li><b>Calculate 7 products:</b>
+<table>
+<tr><th>Product</th><th>Computation</th><th>Value</th></tr>
+<tr><td>M1</td><td>(1+4)(5+8)=5&times;13</td><td>65</td></tr>
+<tr><td>M2</td><td>(3+4)&times;5=7&times;5</td><td>35</td></tr>
+<tr><td>M3</td><td>1&times;(6-8)=1&times;(-2)</td><td>-2</td></tr>
+<tr><td>M4</td><td>4&times;(7-5)=4&times;2</td><td>8</td></tr>
+<tr><td>M5</td><td>(1+2)&times;8=3&times;8</td><td>24</td></tr>
+<tr><td>M6</td><td>(3-1)(5+6)=2&times;11</td><td>22</td></tr>
+<tr><td>M7</td><td>(2-4)(7+8)=(-2)&times;15</td><td>-30</td></tr>
+</table></li>
+<li><b>C11</b> = M1+M4-M5+M7 = 65+8-24-30 = 19</li>
+<li><b>C12</b> = M3+M5 = -2+24 = 22</li>
+<li><b>C21</b> = M2+M4 = 35+8 = 43</li>
+<li><b>C22</b> = M1-M2+M3+M6 = 65-35-2+22 = 50</li>
+<li><b>Final matrix: C = [19 22; 43 50]</b></li>
+<li><b>Verify:</b> Direct multiplication: C11=1&times;5+2&times;7=19 &check;, C12=1&times;6+2&times;8=22 &check;, C21=3&times;5+4&times;7=43 &check;, C22=3&times;6+4&times;8=50 &check; — matches exactly.</li>
+</ol>
+</div>
+</details>
+<details class="hardp">
+<summary>Problem 2 — 2&times;2 with negative entries (recursive-style application) <span class="badge">★★★</span></summary>
+<div class="hardp-body">
+<p>A = [2 0; -1 3], B = [1 4; 2 -2]</p>
+<ol>
+<li><b>A11=2, A12=0, A21=-1, A22=3; B11=1, B12=4, B21=2, B22=-2</b></li>
+<li><b>M1</b> = (A11+A22)(B11+B22) = (2+3)(1-2) = 5&times;(-1) = -5</li>
+<li><b>M2</b> = (A21+A22)&times;B11 = (-1+3)&times;1 = 2</li>
+<li><b>M3</b> = A11&times;(B12-B22) = 2&times;(4-(-2)) = 2&times;6 = 12</li>
+<li><b>M4</b> = A22&times;(B21-B11) = 3&times;(2-1) = 3</li>
+<li><b>M5</b> = (A11+A12)&times;B22 = (2+0)&times;(-2) = -4</li>
+<li><b>M6</b> = (A21-A11)(B11+B12) = (-1-2)(1+4) = -3&times;5 = -15</li>
+<li><b>M7</b> = (A12-A22)(B21+B22) = (0-3)(2-2) = -3&times;0 = 0</li>
+<li><b>C11</b> = M1+M4-M5+M7 = -5+3+4+0 = 2</li>
+<li><b>C12</b> = M3+M5 = 12+(-4) = 8</li>
+<li><b>C21</b> = M2+M4 = 2+3 = 5</li>
+<li><b>C22</b> = M1-M2+M3+M6 = -5-2+12-15 = -10</li>
+<li><b>Final matrix: C = [2 8; 5 -10]</b></li>
+<li><b>Verify:</b> C11=2&times;1+0&times;2=2 &check;, C12=2&times;4+0&times;(-2)=8 &check;, C21=-1&times;1+3&times;2=5 &check;, C22=-1&times;4+3&times;(-2)=-10 &check;</li>
+</ol>
+<p style="font-size:.85rem;color:var(--ink-soft);"><b>Why Strassen reduces count:</b> Ordinary block multiplication needs 8 separate A&times;B block products. Strassen algebraically combines blocks with addition/subtraction <i>before</i> multiplying, so the same 4 outputs can be reconstructed from only 7 products — trading a few cheap additions for one expensive multiplication saved, which matters more as matrices get large (multiplication recurses, addition doesn't).</p>
+</div>
+</details>
+</section>
+<section class="topic" id="comparisons">
+<h2><span class="chno">13</span> Algorithm Comparisons</h2>
+
+<h3>Binary Search vs Linear Search</h3>
+<table>
+<tr><th>Feature</th><th>Linear Search</th><th>Binary Search</th></tr>
+<tr><td>Requires sorted array</td><td>No</td><td>Yes</td></tr>
+<tr><td>Time complexity</td><td>O(n)</td><td>O(log n)</td></tr>
+<tr><td>Approach</td><td>Checks each element sequentially</td><td>Divide and conquer on sorted range</td></tr>
+</table>
+
+<h3>Merge Sort vs Quick Sort</h3>
+<table>
+<tr><th>Feature</th><th>Merge Sort</th><th>Quick Sort</th></tr>
+<tr><td>Strategy</td><td>Divide, sort, then merge</td><td>Partition around pivot, then divide</td></tr>
+<tr><td>Best</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+<tr><td>Average</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+<tr><td>Worst</td><td>O(n log n)</td><td>O(n&sup2;)</td></tr>
+<tr><td>Space</td><td>O(n) auxiliary</td><td>O(log n) avg (in-place)</td></tr>
+<tr><td>Stable</td><td>Yes</td><td>No (standard version)</td></tr>
+<tr><td>In-place</td><td>No</td><td>Yes</td></tr>
+</table>
+
+<h3>Conventional vs Strassen's Matrix Multiplication</h3>
+<table>
+<tr><th>Feature</th><th>Conventional</th><th>Strassen</th></tr>
+<tr><td>Multiplications (2&times;2)</td><td>8</td><td>7</td></tr>
+<tr><td>Basic idea</td><td>Direct row&times;column dot products</td><td>Divide into blocks, combine via 7 clever products</td></tr>
+<tr><td>Complexity</td><td>O(n&sup3;)</td><td>O(n<sup>2.81</sup>)</td></tr>
+<tr><td>Advantage</td><td>Simple, numerically stable</td><td>Asymptotically faster for large n</td></tr>
+<tr><td>Limitation</td><td>Slow for very large matrices</td><td>Higher constants, more memory, less stable</td></tr>
+</table>
+</section>
+
+<section class="topic" id="cheatsheet">
+<h2><span class="chno">14</span> Complexity Cheat Sheet</h2>
+<table>
+<tr><th>Algorithm/Method</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th></tr>
+<tr><td>Binary Search</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td><td>O(1) iter / O(log n) rec</td></tr>
+<tr><td>Merge Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td></tr>
+<tr><td>Quick Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n&sup2;)</td><td>O(log n)</td></tr>
+<tr><td>Strassen's Multiplication</td><td colspan="3" style="text-align:center;">O(n<sup>2.81</sup>) (all cases)</td><td>O(n&sup2;)</td></tr>
+</table>
+
+<h3>Notation Quick Recall</h3>
+<table>
+<tr><th>Notation</th><th>Bound</th></tr>
+<tr><td>Big-O</td><td>Upper bound (worst case guarantee)</td></tr>
+<tr><td>Big-&Omega;</td><td>Lower bound (best case guarantee)</td></tr>
+<tr><td>Big-&Theta;</td><td>Tight bound (upper = lower)</td></tr>
+</table>
+
+<h3>Master Method Cases</h3>
+<table>
+<tr><th>Case</th><th>Condition</th><th>Result</th></tr>
+<tr><td>1</td><td>f(n) &lt; n<sup>log&#8324;a</sup> (polynomially)</td><td>&Theta;(n<sup>log&#8324;a</sup>)</td></tr>
+<tr><td>2</td><td>f(n) = n<sup>log&#8324;a</sup></td><td>&Theta;(n<sup>log&#8324;a</sup> log n)</td></tr>
+<tr><td>3</td><td>f(n) &gt; n<sup>log&#8324;a</sup> (polynomially) + regularity</td><td>&Theta;(f(n))</td></tr>
+</table>
+
+<h3>Important Recurrence Results</h3>
+<table>
+<tr><th>Recurrence</th><th>Result</th></tr>
+<tr><td>T(n) = T(n/2) + O(1)</td><td>O(log n) — Binary Search</td></tr>
+<tr><td>T(n) = 2T(n/2) + O(n)</td><td>O(n log n) — Merge Sort</td></tr>
+<tr><td>T(n) = T(n-1) + O(n)</td><td>O(n&sup2;) — Quick Sort worst case</td></tr>
+<tr><td>T(n) = 7T(n/2) + O(n&sup2;)</td><td>O(n<sup>2.81</sup>) — Strassen</td></tr>
+<tr><td>T(n) = 8T(n/2) + O(n&sup2;)</td><td>O(n&sup3;) — Naive matrix multiplication</td></tr>
+</table>
+</section>
+
+<section class="topic" id="mistakes">
+<h2><span class="chno">15</span> Common Exam Mistakes</h2>
+<div class="block mistake-list"><span class="tag">AVOID THESE</span>
+<ul>
+<li>Confusing O (upper bound) with &Theta; (tight bound) — O is not always the exact growth rate</li>
+<li>Forgetting Binary Search requires a <b>sorted</b> array</li>
+<li>Writing the Merge Sort recurrence wrong — it is T(n)=2T(n/2)+O(n), not O(n&sup2;) or T(n/2)+O(n)</li>
+<li>Writing Quick Sort's worst case recurrence as T(n/2)+T(n/2) instead of the correct T(n-1)+T(0)</li>
+<li>Incorrectly tracing partition — forgetting to track index i separately from j</li>
+<li>Applying Master Theorem without first clearly identifying a, b, and f(n)</li>
+<li>Choosing the wrong Master Theorem case by comparing f(n) and n<sup>log&#8324;a</sup> incorrectly</li>
+<li>Missing the regularity condition check required for Case 3</li>
+<li>Confusing Strassen's 7 multiplications with the normal 8 — and mixing up which formula uses which blocks</li>
+<li>Arithmetic slips while computing Strassen's M1–M7 (sign errors in subtraction terms are the most common)</li>
+</ul></div>
+</section>
+
+<section class="topic" id="exam-qs">
+<h2><span class="chno">16</span> Exam-Ready Question Bank</h2>
+
+<h3>2 Marks</h3>
+<table>
+<tr><th>Question</th><th>Importance</th></tr>
+<tr><td>Define algorithm and list its characteristics.</td><td class="star">⭐⭐</td></tr>
+<tr><td>Differentiate Big-O, Big-&Omega;, Big-&Theta;.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>What is a recurrence relation?</td><td class="star">⭐⭐</td></tr>
+<tr><td>State the general form of the Master Theorem.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>What is the time complexity of Binary Search?</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Is Merge Sort stable? Why?</td><td class="star">⭐⭐</td></tr>
+</table>
+
+<h3>5 Marks</h3>
+<table>
+<tr><th>Question</th><th>Importance</th></tr>
+<tr><td>Explain the recursion tree method with a suitable example.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Solve T(n) = 3T(n/4) + n using the substitution method.</td><td class="star">⭐⭐</td></tr>
+<tr><td>Compare Merge Sort and Quick Sort.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Explain why Quick Sort's worst case is O(n&sup2;).</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Explain the three cases of the Master Theorem with examples.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Explain Divide and Conquer strategy with its advantages and limitations.</td><td class="star">⭐⭐</td></tr>
+</table>
+
+<h3>10 Marks</h3>
+<table>
+<tr><th>Question</th><th>Importance</th></tr>
+<tr><td>Trace Merge Sort completely on a given 7–8 element array, showing every split and merge.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Trace Quick Sort partitioning step-by-step on a given array, showing all swaps.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Multiply two given 2&times;2 matrices using Strassen's algorithm, showing all 7 products.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Solve a given recurrence using recursion tree and verify with the Master Theorem.</td><td class="star">⭐⭐⭐</td></tr>
+<tr><td>Given a nested-loop algorithm, derive its time complexity with full operation counting.</td><td class="star">⭐⭐</td></tr>
+<tr><td>Explain Binary Search with pseudocode, dry run, and full complexity analysis.</td><td class="star">⭐⭐</td></tr>
+</table>
+</section>
+
+<section class="topic" id="revision">
+<h2><span class="chno">17</span> One-Day DAA Revision Plan</h2>
+<table>
+<tr><th>Time</th><th>Topics</th></tr>
+<tr><td>Morning</td><td>Algorithm Basics + Complexity + Asymptotic Notations</td></tr>
+<tr><td>Afternoon</td><td>Recurrences (Substitution, Recursion Tree, Master Method) + Divide &amp; Conquer intro</td></tr>
+<tr><td>Evening</td><td>Hard Problems — Binary Search, Merge Sort, Quick Sort, Strassen</td></tr>
+<tr><td>Night</td><td>Complexity Cheat Sheet + Formulas + Important Exam Questions</td></tr>
+</table>
+
+<div class="block mustdo"><span class="tag">MUST DO</span><p>Master Method (3 cases + decision flow), Merge Sort &amp; Quick Sort recurrences and comparison table, Binary Search complexity, Strassen's 7 products.</p></div>
+<div class="block shoulddo"><span class="tag">SHOULD DO</span><p>Recursion tree practice problems, Substitution method proofs, all Hard Problems in this notes.</p></div>
+<div class="block iftime"><span class="tag">IF TIME REMAINS</span><p>Re-derive nested-loop complexity problems from scratch, revise common exam mistakes list, skim 2-mark definitions once more.</p></div>
+</section>
+
+<section class="topic" id="audit">
+<h2><span class="chno">18</span> Final Coverage Audit</h2>
+<table>
+<tr><th>Official Topic</th><th>Covered</th><th>Hard Problems</th><th>Status</th></tr>
+<tr><td>Review of Algorithm</td><td class="audit-status">&check;</td><td>&mdash;</td><td class="audit-status">&check;</td></tr>
+<tr><td>Complexity</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Complexity Measures &amp; Notations</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Substitution Method</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Recursion Tree</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Master Method</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Divide and Conquer (Intro)</td><td class="audit-status">&check;</td><td>&mdash;</td><td class="audit-status">&check;</td></tr>
+<tr><td>Binary Search</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Merge Sort</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Quick Sort</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+<tr><td>Strassen's Matrix Multiplication</td><td class="audit-status">&check;</td><td>2</td><td class="audit-status">&check;</td></tr>
+</table>
+<p style="font-size:.85rem;color:var(--ink-soft);">All syllabus topics covered &middot; every problem-solving topic has exactly 2 hard problems &middot; pseudocode, dry runs and complexity included throughout &middot; cheat sheet and exam bank included &middot; designed to print within 20 A4 pages.</p>
+</section>
+
+<button class="backtotop" id="backToTop" title="Back to top">&uarr;</button>
+</main>
+</div>
+<script>
+(function(){
+  const root = document.documentElement;
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  let dark = false;
+  themeBtn.addEventListener('click', function(){
+    dark = !dark;
+    body.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.innerHTML = dark ? '&#9789;' : '&#9788;';
+  });
+
+  // Hamburger / mobile sidebar
+  const sidebar = document.getElementById('sidebar');
+  const hamburger = document.getElementById('hamburgerBtn');
+  hamburger.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  document.querySelectorAll('nav.toc a').forEach(a=>{
+    a.addEventListener('click', function(){ sidebar.classList.remove('open'); });
+  });
+
+  // Sections & nav links
+  const sections = Array.from(document.querySelectorAll('section.topic'));
+  const navLinks = Array.from(document.querySelectorAll('nav.toc a'));
+  const linkById = {};
+  navLinks.forEach(l => linkById[l.dataset.id] = l);
+
+  // Active link highlight on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const id = entry.target.id;
+      if(entry.isIntersecting){
+        navLinks.forEach(l=>l.classList.remove('active'));
+        if(linkById[id]) linkById[id].classList.add('active');
+      }
+    });
+  }, {rootMargin:'-15% 0px -70% 0px', threshold:0});
+  sections.forEach(s=>observer.observe(s));
+
+  // Progress tracker (checkboxes)
+  const checkboxes = Array.from(document.querySelectorAll('nav.toc input[type=checkbox]'));
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  function updateProgress(){
+    const total = checkboxes.length;
+    const done = checkboxes.filter(c=>c.checked).length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+    progressFill.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+  }
+  checkboxes.forEach(cb=>{
+    cb.addEventListener('change', function(e){
+      e.stopPropagation();
+      const id = cb.dataset.track;
+      if(linkById[id]) linkById[id].classList.toggle('done', cb.checked);
+      updateProgress();
+    });
+    cb.addEventListener('click', function(e){ e.stopPropagation(); });
+  });
+
+  // Back to top
+  const backBtn = document.getElementById('backToTop');
+  window.addEventListener('scroll', function(){
+    backBtn.style.display = window.scrollY > 500 ? 'block' : 'none';
+  });
+  backBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  // Prev/Next + top controls per section
+  sections.forEach((sec, idx)=>{
+    const controls = document.createElement('div');
+    controls.className = 'topnav-controls';
+    const prev = idx > 0 ? sections[idx-1] : null;
+    const next = idx < sections.length-1 ? sections[idx+1] : null;
+    let html = '';
+    if(prev) html += '<a class="pill-btn" href="#'+prev.id+'">&larr; Prev</a>';
+    if(next) html += '<a class="pill-btn" href="#'+next.id+'">Next &rarr;</a>';
+    html += '<a class="pill-btn" href="#top-anchor">Top</a>';
+    controls.innerHTML = html;
+    sec.insertBefore(controls, sec.firstChild);
+  });
+  const topAnchor = document.createElement('div');
+  topAnchor.id = 'top-anchor';
+  document.getElementById('mainContent').insertBefore(topAnchor, document.getElementById('mainContent').firstChild);
+
+  // Search across all content
+  const searchInput = document.getElementById('searchInput');
+  const resultsBox = document.getElementById('search-results');
+  const searchIndex = sections.map(sec=>({
+    id: sec.id,
+    title: sec.querySelector('h2') ? sec.querySelector('h2').textContent.trim() : sec.id,
+    text: sec.textContent.toLowerCase()
+  }));
+
+  searchInput.addEventListener('input', function(){
+    const q = searchInput.value.trim().toLowerCase();
+    if(q.length < 2){ resultsBox.style.display='none'; resultsBox.innerHTML=''; return; }
+    const matches = searchIndex.filter(s => s.text.includes(q));
+    if(matches.length === 0){
+      resultsBox.innerHTML = '<div>No matches found</div>';
+    } else {
+      resultsBox.innerHTML = matches.slice(0,10).map(m=>{
+        const t = m.title.replace(/^\d+\s*/,'');
+        return '<div data-goto="'+m.id+'">'+t+'</div>';
+      }).join('');
+    }
+    resultsBox.style.display = 'block';
+  });
+
+  resultsBox.addEventListener('click', function(e){
+    const target = e.target.closest('[data-goto]');
+    if(target){
+      const id = target.getAttribute('data-goto');
+      document.getElementById(id).scrollIntoView({behavior:'smooth'});
+      resultsBox.style.display = 'none';
+      searchInput.value = '';
+      // open any collapsed details in that section so content is visible
+      const sec = document.getElementById(id);
+      sec.querySelectorAll('details').forEach(d=>d.open=true);
+    }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.search-box')) resultsBox.style.display = 'none';
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
